@@ -69,7 +69,7 @@ main{padding-bottom:20px}
 .tile .do{margin-top:auto;padding-top:10px;align-self:flex-end;display:flex}
 .tile .do button{min-height:44px;padding:4px 16px;font-size:15px;border-color:transparent}
 .tile .do svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tile:nth-child(8n+1){--c:#e3d6ec}.tile:nth-child(8n+2){--c:#fae3d6}.tile:nth-child(8n+3){--c:#dbe6ee}.tile:nth-child(8n+4){--c:#f5dce3}.tile:nth-child(8n+5){--c:#f6ebcd}.tile:nth-child(8n+6){--c:#dce8db}.tile:nth-child(8n+7){--c:#ead9e0}.tile:nth-child(8n){--c:#dddff1}
+.tile.w{--c:#e3d8ee;--e:#a98bc4}.tile.c{--c:#d8e6ef;--e:#7fa8c2}.tile.h{--c:#f7dce2;--e:#d58c9f}.tile.m{--c:#dce9da;--e:#86ab84}.tile.g{--c:#f7eacb;--e:#cfab5c}
 .tile:last-child:nth-child(odd){grid-column:1/-1}
 .shot{color:#fff;justify-content:flex-end}.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.shot img:not([src]){visibility:hidden}.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(#2a1b3100 30%,#2a1b31d0)}.shot .meta,.shot b{position:relative;z-index:1;color:#fff}
 .next{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -210,6 +210,8 @@ button:disabled{opacity:.45;cursor:default}
 .top.first{margin-top:10px}
 input[type=time],input[type=date],input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}input::-webkit-date-and-time-value{text-align:left;min-height:1.5em}label,fieldset,.two,.two>*{min-width:0}
 .staffbar .btn,.staffbar button{text-align:center}
+.line .tile:not(.shot){background:#fff;border:2px solid var(--e);padding:14px}.line .tile .meta{color:color-mix(in srgb,var(--e) 55%,#32213a)}
+.line .tile .do button:not(.fill){background:var(--c)}
 
 /* 들어오기와 설정 */
 .out nav{display:none}.gate{max-width:440px;margin:auto;padding:calc(var(--w)*.2) 20px 40px}.motto2{text-align:center;margin-bottom:34px}.motto2 p{color:var(--hot);font-size:15px;font-weight:500;margin-bottom:.8em}.motto2 h2{font:600 26px/1.5 var(--serif);letter-spacing:-.05em}
@@ -599,9 +601,10 @@ const dropPhoto = x => setTimeout(() => { if (!data.photos.some(y => y.path === 
 /*END*/
 const urls = {};                               // 이미 불러온 사진 주소
 const photoTile = x => `<button class="ph" data-photo="${esc(x.id)}" aria-label="${esc(x.title||nice(x.date))} 사진 크게 보기"><img alt="" data-src="${esc(x.path)}-s" ${urls[x.path+'-s']?`src="${esc(urls[x.path+'-s'])}"`:''}></button>`;
-const galleryTile = () => { const x = data.photos[0]; return x ? `<a class="tile shot" href="#gallery"><img alt="" data-src="${esc(x.path)}-s" ${urls[x.path+'-s']?`src="${esc(urls[x.path+'-s'])}"`:''}><span class="meta">갤러리</span><b>사진 ${data.photos.length}장</b></a>` : tile('갤러리', '우리 사진', canPhoto()?'첫 사진을 올려 보세요':'곧 올라와요', '', '', '#gallery'); };
+const galleryTile = () => { const x = data.photos[0]; return x ? `<a class="tile g shot" href="#gallery"><img alt="" data-src="${esc(x.path)}-s" ${urls[x.path+'-s']?`src="${esc(urls[x.path+'-s'])}"`:''}><span class="meta">갤러리</span><b>사진 ${data.photos.length}장</b></a>` : tile('갤러리', '우리 사진', canPhoto()?'첫 사진을 올려 보세요':'곧 올라와요', '', '', '#gallery'); };
+const HUE = {'오늘의 말씀':'w', '주일 말씀':'w', '현장캠프':'c', '월별 일정':'m', '갤러리':'g', '교회 홈페이지':'g'};
 /* 첫 화면의 네모 칸: 크기는 모두 같고 색만 달라요 */
-const tile = (name, big, sub, act, note, to) => `<${to?`a href="${to}"`:'section'} class="tile"><span class="meta">${esc(name)}</span><b>${esc(big)}</b>${sub?`<span class="sub1">${esc(sub)}</span>`:''}${note?`<span class="sub1">${esc(note)}</span>`:''}${act?`<div class="do">${act}</div>`:to?`<i class="do">${ARROW}</i>`:''}</${to?'a':'section'}>`;
+const tile = (name, big, sub, act, note, to) => `<${to?`a href="${to}"${/^https/.test(to)?' target="_blank" rel="noopener"':''}`:'section'} class="tile ${HUE[name]||(/할게요|신청 취소/.test(act||'')?'h':'c')}"><span class="meta">${esc(name)}</span><b>${esc(big)}</b>${sub?`<span class="sub1">${esc(sub)}</span>`:''}${note?`<span class="sub1">${esc(note)}</span>`:''}${act?`<div class="do">${act}</div>`:to?`<i class="do">${ARROW}</i>`:''}</${to?'a':'section'}>`;
 async function fillPhotos() {                   // 화면에 보이는 사진만 불러오기
   const need = [...document.querySelectorAll('img[data-src]:not([src])')], seen = new IntersectionObserver(async list => {
     const now = list.filter(x => x.isIntersecting).map(x => x.target); now.forEach(x => seen.unobserve(x)); if (!now.length) return;
@@ -818,20 +821,22 @@ const draw = {
     const p = nextPrayer(), t = p.time ? half(p.time) : null, pins = sorted().filter(n => n.pin).slice(0,3), soon = sorted().filter(n => !n.parts && !pins.includes(n) && n.when && n.when.slice(0,10) >= key(new Date())).sort((a,b) => a.when.localeCompare(b.when)).slice(0,3);
     const word = data.reading?.date === key(new Date()) ? data.reading.text : '';
     const off = data.prayers.find(x => x.offline && !x.hidden), none = data.prayers.some(x => x.hidden), post = (p.i >= 0 && !p.tomorrow && todays(data.prayers[p.i])) || bundles().find(n => n.date === key(new Date()));
+    const month = tile('월별 일정', nextStar() ? nextStar().title : '한 달 일정', nextStar() ? dayName(nextStar().date) : '미리 볼 수 있어요', '', '', '#month');
     return `<div class="motto"><p>2027년 표어</p><h2>그리스도의 부활을<br>널리 알리는<br>매력적인 그리스도인</h2></div>
     <div class="wrap"><div class="cards">
       <section class="card lift"><div class="next"><div><span class="meta" style="font-size:15px">${p.tomorrow?'내일 ':''}${esc(p.name)}${t&&!p.name.includes(t.ap)?', '+t.ap:''}</span>${t?`<span class="big">${t.t}</span>`:''}<span class="now">${p.text}</span>${lead()&&!p.tomorrow?`<span class="meta" style="display:block">오늘 진행 ${esc(lead())}</span>`:''}</div>${zoomBtn(p,'줌 입장')}</div>
         ${post?`<a class="btn wide" style="margin-top:16px" href="#bundle/${esc(post.id)}">${post.title===p.name&&!p.tomorrow?'함께 읽을 글 보기':`오늘 ${esc(post.title)} 글 보기`}</a>`:''}</section>
       ${poster()?`<div class="staffbar"><a class="btn fill" href="#post">정시기도 글 올리기</a>${staff()?'<button data-do="urgent">급한 알림 띄우기</button>':''}</div>`:''}
       ${pins.length?`<div class="top first"><h2>중요한 공지</h2><a class="btn" href="#notices">모두 보기</a></div>${pins.map(noticeHtml).join('')}`:`<a class="card go" href="#notices"><span><b>중요한 공지</b><span class="meta">지금은 없어요</span></span>${ARROW}</a>`}
-      <div class="tiles">${[
-        tile('현장캠프', camp().date ? `${dayName(camp().date)}${camp().time?' '+clock(camp().time):''}` : '날짜 미정', camp().place || '장소 미정', staff() ? `<button data-do="camp">${camp().date?'고치기':'넣기'}</button>` : '', camp().note),
+      <div class="tiles">${[               // 비슷한 것끼리 나란히: 말씀, 현장, 헌신, 일정과 사진
         tile('오늘의 말씀', word || '아직 없어요', '', poster() ? `<button data-do="reading">${word?'고치기':'넣기'}</button>` : ''),
-        none&&!off ? '' : tile(off?.name || '현장 기도회', off?.time ? clock(off.time) : '시간 미정', off?.place || '장소 미정'),
+        tile('주일 말씀', `${short(data.sermon.date)} 말씀`, '제목과 언약기도', '', '', '#word'),
+        tile('현장캠프', camp().date ? `${dayName(camp().date)}${camp().time?' '+clock(camp().time):''}` : '날짜 미정', camp().place || '장소 미정', staff() ? `<button data-do="camp">${camp().date?'고치기':'넣기'}</button>` : '', camp().note),
+        ...(none&&!off ? [month] : [tile(off?.name || '현장 기도회', off?.time ? clock(off.time) : '시간 미정', off?.place || '장소 미정')]),
         ...helps().filter(h => !teach(h)).slice(0,2).map(h => tile(h.date ? helpWhen(h) : '헌신', h.what, helpCount(h), joinBtn(h))),
-        tile('월별 일정', nextStar() ? nextStar().title : '한 달 일정', nextStar() ? dayName(nextStar().date) : '미리 볼 수 있어요', '', '', '#month'),
+        ...(none&&!off ? [] : [month]),
         galleryTile(),
-        tile('주일 말씀', `${short(data.sermon.date)} 말씀`, '제목과 언약기도', '', '', '#word')].join('')}</div>
+        ...(none&&!off ? [tile('교회 홈페이지', '예수사랑교회', '예배와 교회 소식', '', '', 'https://www.jxlovechurch.com/')] : [])].join('')}</div>
       ${soon.length?`<div class="top"><h2>다가오는 일정</h2></div>${soon.map(noticeHtml).join('')}`:''}
       <a class="card dark wish" href="#mission"><div><b>기도를 행동으로 보여주는 1여전도회<br>콩고에 필라델피아 교회를 세울 1여전도회</b><span>함께 모을 1억 4천만원</span></div>${picture}</a>
       </div></div>`;
