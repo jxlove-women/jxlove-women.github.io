@@ -512,6 +512,22 @@ async function start() {
   if (draft && base && (staff() || (poster() && ['fixed','sermon','reading','duty'].includes(draft.type)))) { open(draft.type, draft.v); drawRoster(); }
   tidyFiles().catch(() => {});
 }
+
+/* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
+const VER = '5d0911b2b4cb';
+const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
+let checking = false;
+async function fresh() {
+  if (checking || document.hidden || !navigator.onLine) return; checking = true;
+  try {
+    const r = await fetch('version.txt?' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.text()).trim() : '';
+    if (!/^[0-9a-f]{12}$/.test(v) || v === VER || sessionStorage.getItem('yw-ver') === v) return;
+    const h = await (await fetch(location.pathname + location.search, {cache:'reload'})).text();      // 휴대폰에 남은 예전 화면을 새것으로 바꿔 두기
+    if (!h.includes(v) || !idle()) return;
+    sessionStorage.setItem('yw-ver', v); location.reload();
+  } catch (e) { console.warn(e); } finally { checking = false; }
+}
+document.addEventListener('visibilitychange', fresh); addEventListener('pageshow', fresh); setInterval(fresh, 5*60000);
 const size = n => n < 1048576 ? Math.max(1, Math.round(n/1024)) + 'KB' : (n/1048576).toFixed(1) + 'MB';
 const fileRow = (x, note, btn) => `<li><span><b>${esc(x.name)}</b><span class="meta">${note?esc(note)+' · ':''}${size(x.size)}</span></span>${btn}</li>`;
 const getBtn = x => `<button type="button" data-get="${esc(x.id)}">받기</button>`;
