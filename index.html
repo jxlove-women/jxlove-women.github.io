@@ -388,15 +388,22 @@ let door = 'code', doorMsg = '';
 const UA = navigator.userAgent, talk = /KAKAOTALK/i.test(UA), iphone = /iPhone|iPod/.test(UA), icon = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 let here = false, sent = false, maker;
 const outside = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); };
+addEventListener('online', () => { if ($('[data-in=retry]')) location.reload(); });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); maker = e; const x = $('#maker'); if (x) x.hidden = false; });
 const motto = '<div class="motto2"><p>2027년 표어</p><h2>그리스도의 부활을<br>널리 알리는<br>매력적인 그리스도인</h2></div>';
-const share = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+const pic = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const share = pic('M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2'), li = (x, more) => `<li><span>${x}${more ? `<small>${more}</small>` : ''}</span></li>`;
+/* 공유 버튼 자리는 아이폰 버전마다 달라요. 26부터는 iPhone OS 숫자가 멈춰 있어서 사파리의 Version 숫자를 봐요 */
+const ver = +(UA.match(/Version\/(\d+)/)?.[1] || 0), seen = `공유 버튼 ${share}이 바로 보이면 그걸 눌러요`;
+const steps = () => (ver >= 27 ? li(`주소 칸 왼쪽의 ${pic('M4 7h16M4 12h16M4 17h10')} 누르기`, seen) + li('"공유" 누르기')
+  : ver === 26 ? li(`주소 칸 오른쪽의 점 세 개 ${pic('M5 12h.01M12 12h.01M19 12h.01')} 누르기`, seen) + li('"공유" 누르기') : li(`공유 버튼 ${share} 누르기`, '주소 칸 옆이나 화면 맨 아래에 있어요'))
+  + li('"홈 화면에 추가" 누르고 "추가" 누르기', '안 보이면 아래로 내리거나 "더 보기"를 눌러요') + li('새로 생긴 아이콘으로 열고 코드 넣기');
 const skip = '<div class="row" style="justify-content:center"><button type="button" data-in="here">여기서 바로 들어가기</button></div>';
 const gate = () => {
   if (here || icon() || !(talk || iphone)) return form();
   if (talk) { if (!sent) { sent = true; setTimeout(outside, 300); }
     return `<div class="gate">${motto}<section class="card lift"><b>휴대폰 인터넷에서 열어 주세요</b><p class="meta">그래야 코드를 다시 묻지 않아요.</p><button class="fill wide" data-in="outside">인터넷으로 열기</button></section>${skip}</div>`; }
-  return `<div class="gate">${motto}<section class="card lift"><b>먼저 홈 화면에 아이콘을 만들어 주세요</b><ol class="steps"><li><span>공유 버튼 ${share} 누르기<small>안 보이면 점 세 개(···)를 먼저 눌러요</small></span></li><li><span>"홈 화면에 추가" 누르기</span></li><li><span>새로 생긴 아이콘으로 열고 코드 넣기</span></li></ol><p class="meta">코드는 아이콘에서 한 번만 넣으면 돼요.</p></section>${skip}</div>`;
+  return `<div class="gate">${motto}<section class="card lift"><b>먼저 홈 화면에 아이콘을 만들어 주세요</b><ol class="steps">${steps()}</ol><p class="meta">코드는 아이콘에서 한 번만 넣으면 돼요.</p></section>${skip}</div>`;
 };
 const form = () => `<form class="gate" id="gate">${motto}<section class="card lift">
   ${door === 'code' ? `<label>입장 코드<input id="g-code" name="code" required autocomplete="off" autocapitalize="characters" placeholder="톡방에서 받은 코드"></label><button class="fill wide">들어가기</button><p class="meta">처음 한 번만 넣으면 돼요.</p>`
@@ -437,7 +444,7 @@ document.addEventListener('submit', async e => { if (e.target.id !== 'gate') ret
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   try {
-    if (d.in === 'retry') { b.disabled = true; await start(); }
+    if (d.in === 'retry') location.reload();
     else if (d.in === 'leave') { if (twice(b, 'leave', '한 번 더 누르면 나가요')) await leave(); }
     else if (d.in === 'invite') { const n = $('#s-name').value.trim(); if (!n) return toast('이름을 적어 주세요.'); newCode = await ok(sb.rpc('invite_staff', {name:n})); show(); }
     else if (d.in === 'outside') outside();
@@ -474,8 +481,13 @@ async function tidyFiles() {                    // 지운 공지의 파일은 �
   for (const f of dirs||[]) { const {data:l} = await sb.storage.from('photos').list(f.name, {limit:1000}), gone = (l||[]).filter(x => x.id && !keepIt.has(f.name+'/'+x.name) && Date.now()-new Date(x.created_at) > 86400000).map(x => f.name+'/'+x.name); if (gone.length) await sb.storage.from('photos').remove(gone); }
 }
 async function start() {
-  const {data:{session}} = await sb.auth.getSession(); uid = session?.user.id || '';
-  if (uid) await pull(true); else show();
+  // 로그인은 남아 있는데 인터넷이 끊긴 때: 다시 로그인하라고 하지 않고 기다려요
+  const lost = () => { $('#main').innerHTML = '<div class="gate"><p>인터넷 연결을 확인해 주세요.</p><button class="fill" data-in="retry">다시 해 보기</button></div>'; }, had = () => localStorage.getItem('yw-login');
+  const late = had() && setTimeout(lost, 5000), {data:{session}} = await sb.auth.getSession(); clearTimeout(late); uid = session?.user.id || '';
+  if (uid) await pull(true);
+  else if (had()) { lost(); return; }
+  else show();
+  if (uid) navigator.storage?.persist?.().catch(() => {});                       // 휴대폰이 로그인을 지우지 않게 부탁하기
   setInterval(() => { for (const k in urls) delete urls[k]; }, 20*3600000);
   if (draft && base && (staff() || (poster() && ['fixed','sermon','reading','duty'].includes(draft.type)))) { open(draft.type, draft.v); drawRoster(); }
   tidyFiles().catch(() => {});
