@@ -209,7 +209,8 @@ button:disabled{opacity:.45;cursor:default}
 .top.first{margin-top:10px}
 input[type=time],input[type=date],input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}input::-webkit-date-and-time-value{text-align:left;min-height:1.5em}label,fieldset,.two,.two>*{min-width:0}
 .staffbar .btn,.staffbar button{text-align:center}
-.vow{text-align:center;padding:30px 8px 26px;font:600 clamp(17px,calc(var(--w)*.052),25px)/1.75 var(--serif);letter-spacing:-.05em}.vow::before{content:"";display:block;width:34px;height:2px;border-radius:2px;background:#a98bc4;margin:0 auto 16px}
+.motto{padding-top:max(8px,calc(var(--w)*.31 - 56px))}.motto .vow{color:var(--ink);margin:0;font:600 calc(var(--w)*.0385)/1.7 var(--serif);letter-spacing:-.05em}.motto .vow::before{content:"";display:block;width:30px;height:2px;border-radius:2px;background:#a98bc4;margin:calc(var(--w)*.035) auto calc(var(--w)*.03)}
+body:not(.out) .home h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}body:not(.out) .home header .wrap{justify-content:flex-end}
 .tiles+.tiles{margin-top:14px}a.tile{padding-right:52px}
 
 /* 들어오기와 설정 */
@@ -822,7 +823,7 @@ const draw = {
     const post = (p.i >= 0 && !p.tomorrow && todays(data.prayers[p.i])) || bundles().find(n => n.date === key(new Date()));
     const times = data.prayers.filter(x => x.time && !x.hidden).sort((a,b) => a.time.localeCompare(b.time)).map(x => `${half(x.time).ap} ${half(x.time).t}`).join(', ');
     const month = tile('월별 일정', nextStar() ? nextStar().title : '한 달 일정', nextStar() ? dayName(nextStar().date) : '미리 볼 수 있어요', '', '', '#month');
-    return `<div class="motto"><p>2027년 표어</p><h2>그리스도의 부활을<br>널리 알리는<br>매력적인 그리스도인</h2></div>
+    return `<div class="motto"><p>2027년 표어</p><h2>그리스도의 부활을<br>널리 알리는<br>매력적인 그리스도인</h2><p class="vow">하나님을 쉬지 않게 하는 1여전도회<br>개인복음화로 인생개혁하는 2027년</p></div>
     <div class="wrap"><div class="cards">
       <section class="card lift"><div class="next"><div><span class="meta" style="font-size:15px">${p.tomorrow?'내일 ':''}${esc(p.name)}${t&&!p.name.includes(t.ap)?', '+t.ap:''}</span>${t?`<span class="big">${t.t}</span>`:''}<span class="now">${p.text}</span>${lead()&&!p.tomorrow?`<span class="meta" style="display:block">오늘 진행 ${esc(lead())}</span>`:''}</div>${zoomBtn(p,'줌 입장')}</div>
         ${post?`<a class="btn wide" style="margin-top:16px" href="#bundle/${esc(post.id)}">${post.title===p.name&&!p.tomorrow?'함께 읽을 글 보기':`오늘 ${esc(post.title)} 글 보기`}</a>`:''}</section>
@@ -837,7 +838,6 @@ const draw = {
       <div class="tiles">${[month,
         galleryTile()].join('')}</div>
       ${soon.length?`<div class="top"><h2>다가오는 일정</h2></div>${soon.map(noticeHtml).join('')}`:''}
-      <p class="vow">하나님을 쉬지 않게 하는 1여전도회<br>개인복음화로 인생개혁하는 2027년</p>
       <a class="card dark wish" href="#mission"><div><b>기도를 행동으로 보여주는 1여전도회<br>콩고에 필라델피아 교회를 세울 1여전도회</b><span>함께 모을 1억 4천만원</span></div>${picture}</a>
       </div></div>`;
   },
