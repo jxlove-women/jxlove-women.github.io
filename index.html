@@ -74,7 +74,7 @@ main{padding-bottom:20px}
 .tile .do button::after{content:"";position:absolute;inset:-7px -6px}
 .tile [data-help=join]::before{content:"\2661";margin-right:5px;font-size:15px}.tile [data-help=join]:not(.fill){background:#75551d;color:#fff}.tile [data-help=join]:not(.fill)::before{content:"\2665\FE0E"}
 .tile .do svg{width:18px;height:18px;fill:none;stroke:#9a7638;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tile:nth-child(8n+1){--c:#f1e8dc}.tile:nth-child(8n+2){--c:#e9dfe6}.tile:nth-child(8n+3){--c:#fdfaf4}.tile:nth-child(8n+4){--c:#e9dfe6}.tile:nth-child(8n+5){--c:#f1e8dc}.tile:nth-child(8n+6){--c:#f1e8dc}.tile:nth-child(8n+7){--c:#fdfaf4}.tile:nth-child(8n+8){--c:#e9dfe6}
+.tile:nth-child(8n+1){--c:#f1e8dc}.tile:nth-child(8n+2){--c:#e9dfe6}.tile:nth-child(8n+3){--c:#fdfaf4}.tile:nth-child(8n+4){--c:#f1e8dc}.tile:nth-child(8n+5){--c:#f1e8dc}.tile:nth-child(8n+6){--c:#fdfaf4}.tile:nth-child(8n+7){--c:#e9dfe6}.tile:nth-child(8n+8){--c:#f1e8dc}
 .shot{min-height:154px;justify-content:flex-end}.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.shot img:not([src]){visibility:hidden}.shot::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(#2a1b3100 30%,#2a1b31d0)}.shot::after{content:"";position:absolute;z-index:1;inset:6px;border:1px solid #f1dcae;border-radius:17px}.shot .meta,.shot b{position:relative;z-index:2;color:#fff}
 .next{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .next .big{display:block;font:400 64px/1.1 var(--num);letter-spacing:-.04em;margin-top:4px}
@@ -159,7 +159,7 @@ fieldset{display:grid;gap:10px;margin:0;border:1px solid #cfc0cd;border-radius:1
 .row{display:flex;gap:8px;justify-content:flex-end}
 #toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:#fff;border-radius:22px;padding:10px 20px;display:flex;gap:12px;align-items:center;z-index:9}
 #toast[hidden]{display:none}#toast button{background:none;color:#ffd9c6;border:0;padding:4px}
-@media(min-width:900px){.wrap{max-width:920px}.home .lift,.home .staffbar,.home .wish{width:min(100%,560px);margin-inline:auto}.tile{grid-column:auto;min-height:124px}.tile.tile.shot,.tile:nth-child(-n+2){min-height:154px}.sub .narrow{max-width:592px}}
+@media(min-width:900px){.wrap{max-width:920px}.home .lift,.home .staffbar,.home .wish{width:min(100%,560px);margin-inline:auto}.tile{grid-column:auto;min-height:124px}.tile:last-child:nth-child(odd){grid-column:1/-1}.tile.tile.shot,.tile:nth-child(-n+2){min-height:154px}.sub .narrow{max-width:592px}}
 .clip{white-space:pre-line;max-height:150px;overflow:auto;margin-top:12px;padding:12px 14px;background:var(--bg);border-radius:14px;font-size:16px}
 #f-paste{min-height:64px;border:2px dashed #a86f8c;background:var(--bg)}
 .ask{border:2px solid var(--hot)}
@@ -515,7 +515,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = 'c4cae33b157d';
+const VER = '8193436f1354';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -844,7 +844,6 @@ const draw = {
   setup: () => setupHtml(),
   today() {
     const p = nextPrayer(), t = p.time ? half(p.time) : null, pins = sorted().filter(n => n.pin).slice(0,3), soon = sorted().filter(n => !n.parts && !pins.includes(n) && n.when && n.when.slice(0,10) >= key(new Date())).sort((a,b) => a.when.localeCompare(b.when)).slice(0,3);
-    const word = data.reading?.date === key(new Date()) ? data.reading.text : '';
     const post = (p.i >= 0 && !p.tomorrow && todays(data.prayers[p.i])) || bundles().find(n => n.date === key(new Date()));
     const times = data.prayers.filter(x => x.time && !x.hidden).sort((a,b) => a.time.localeCompare(b.time)).map(x => `${half(x.time).ap}\u00a0${half(x.time).t}`).join(', ');
     const month = tile('월별 일정', nextStar() ? nextStar().title : '한 달 일정', nextStar() ? dayName(nextStar().date) : '미리 볼 수 있어요', '', '', '#month');
@@ -855,9 +854,8 @@ const draw = {
       ${poster()?`<div class="staffbar"><a class="btn fill" href="#post">정시기도 글 올리기</a>${staff()?'<button data-do="urgent">급한 알림 띄우기</button>':''}</div>`:''}
       ${pins.length?`<div class="top first"><h2>중요한 공지</h2><a class="btn" href="#notices">모두 보기</a></div>${pins.map(noticeHtml).join('')}`:`<a class="card go" href="#notices"><span><b>중요한 공지</b><span class="meta">지금은 없어요</span></span>${ARROW}</a>`}
       <div class="tiles">${[               // 비슷한 것끼리: 말씀과 기도, 현장, 헌신, 일정과 사진
-        tile('오늘의 말씀', word || '아직 없어요', '', poster() ? `<button data-do="reading">${word?'고치기':'넣기'}</button>` : ''),
-        tile('정시기도회', times || '시간 미정', '시간과 줌 주소', '', '', '#prayer'),
         tile('주일 말씀', `${short(data.sermon.date)} 말씀`, '제목과 언약기도', '', '', '#word'),
+        tile('정시기도회', times || '시간 미정', '시간과 줌 주소', '', '', '#prayer'),
         tile('현장캠프', camp().date ? `${dayName(camp().date)}${camp().time?' '+clock(camp().time):''}` : '날짜 미정', camp().place || '장소 미정', staff() ? `<button data-do="camp">${camp().date?'고치기':'넣기'}</button>` : '', camp().note),
         ...helps().filter(h => !teach(h)).slice(0,2).map(h => tile(h.date ? helpWhen(h) : '헌신', h.what, helpCount(h), joinBtn(h))),
         month,
