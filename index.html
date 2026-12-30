@@ -515,7 +515,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '42c29fc4e67d';
+const VER = 'c4cae33b157d';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -848,7 +848,7 @@ const draw = {
     const post = (p.i >= 0 && !p.tomorrow && todays(data.prayers[p.i])) || bundles().find(n => n.date === key(new Date()));
     const times = data.prayers.filter(x => x.time && !x.hidden).sort((a,b) => a.time.localeCompare(b.time)).map(x => `${half(x.time).ap}\u00a0${half(x.time).t}`).join(', ');
     const month = tile('월별 일정', nextStar() ? nextStar().title : '한 달 일정', nextStar() ? dayName(nextStar().date) : '미리 볼 수 있어요', '', '', '#month');
-    return `<div class="motto"><p>2027년 표어</p><h2>그리스도 부활의<br>증거를 널리 알리는<br>매력적인 그리스도인</h2><p class="vow">잃어버린 양을 찾는 1여전도회<br>하나님을 쉬지 않게 하는 1여전도회<br>개인복음화로 인생개혁하는 1여전도회</p></div>
+    return `<div class="motto"><p>2027년 표어</p><h2>그리스도 부활의<br>증거를 널리 알리는<br>매력적인 그리스도인</h2><p class="vow">하나님을 쉬지 않게 하는 1여전도회<br>개인복음화로 인생개혁하는 1여전도회<br>잃어버린 양을 찾는 1여전도회</p></div>
     <div class="wrap"><div class="cards">
       <section class="card lift"><div class="next"><div><span class="meta" style="font-size:15px">${p.tomorrow?'내일 ':''}${esc(p.name)}${t&&!p.name.includes(t.ap)?', '+t.ap:''}</span>${t?`<span class="big">${t.t}</span>`:''}<span class="now">${p.text}</span>${lead()&&!p.tomorrow?`<span class="meta" style="display:block">오늘 진행 ${esc(lead())}</span>`:''}</div>${zoomBtn(p,'줌 입장')}</div>
         ${post?`<a class="btn wide" style="margin-top:16px" href="#bundle/${esc(post.id)}">${post.title===p.name&&!p.tomorrow?'함께 읽을 글 보기':`오늘 ${esc(post.title)} 글 보기`}</a>`:''}</section>
