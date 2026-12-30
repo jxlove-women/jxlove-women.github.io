@@ -200,6 +200,7 @@ button:disabled{opacity:.45;cursor:default}
 .ph{padding:0;border:0;border-radius:14px;overflow:hidden;aspect-ratio:1;min-height:0;background:var(--tint)}.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph img:not([src]){visibility:hidden}
 #photo{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:12px 12px max(12px,env(safe-area-inset-bottom));border:0;border-radius:0;background:#201626;color:#fff}#photo[open]{display:flex;flex-direction:column;gap:10px}
 #photo .view{flex:1;min-height:0;display:grid;place-items:center}#photo img{max-width:100%;max-height:100%;min-height:0;object-fit:contain;border-radius:8px}#photo p{text-align:center;font-size:15px}#photo .row{display:flex;justify-content:center;gap:8px;margin:0}#photo button{background:#ffffff1f;border-color:#ffffff40}
+.top.first{margin-top:10px}
 
 /* 들어오기와 설정 */
 .out nav{display:none}.gate{max-width:440px;margin:auto;padding:calc(var(--w)*.2) 20px 40px}.motto2{text-align:center;margin-bottom:34px}.motto2 p{color:var(--hot);font-size:15px;font-weight:500;margin-bottom:.8em}.motto2 h2{font:600 26px/1.5 var(--serif);letter-spacing:-.05em}
@@ -804,8 +805,8 @@ const head = (h, extra='') => `<div class="head"><h2>${h}</h2>${extra}</div>`;
 const draw = {
   setup: () => setupHtml(),
   today() {
-    const p = nextPrayer(), t = p.time ? half(p.time) : null, soon = sorted().filter(n => !n.parts && n.when && n.when.slice(0,10) >= key(new Date())).sort((a,b) => a.when.localeCompare(b.when)).slice(0,3);
-    const pins = sorted().filter(n => n.pin && !soon.includes(n)), word = data.reading?.date === key(new Date()) ? data.reading.text : '';
+    const p = nextPrayer(), t = p.time ? half(p.time) : null, pins = sorted().filter(n => n.pin).slice(0,3), soon = sorted().filter(n => !n.parts && !pins.includes(n) && n.when && n.when.slice(0,10) >= key(new Date())).sort((a,b) => a.when.localeCompare(b.when)).slice(0,3);
+    const word = data.reading?.date === key(new Date()) ? data.reading.text : '';
     const off = data.prayers.find(x => x.offline), post = (p.i >= 0 && !p.tomorrow && todays(data.prayers[p.i])) || bundles().find(n => n.date === key(new Date()));
     return `<div class="motto"><p>2027년 표어</p><h2>그리스도의 부활을<br>널리 알리는<br>매력적인 그리스도인</h2></div>
     <div class="wrap"><div class="cards">
@@ -813,18 +814,18 @@ const draw = {
         ${post?`<a class="btn wide" style="margin-top:16px" href="#bundle/${esc(post.id)}">${post.title===p.name&&!p.tomorrow?'함께 읽을 글 보기':`오늘 ${esc(post.title)} 글 보기`}</a>`:''}</section>
       <div class="col">
       ${poster()?`<div class="staffbar"><a class="btn fill" href="#post">정시기도 글 올리기</a>${staff()?'<button data-do="urgent">급한 알림 띄우기</button>':''}</div>`:''}
+      ${pins.length?`<div class="top first"><h2>중요한 공지</h2><a class="btn" href="#notices">모두 보기</a></div>${pins.map(noticeHtml).join('')}`:`<a class="card go" href="#notices"><span><b>중요한 공지</b><span class="meta">지금은 없어요</span></span>${ARROW}</a>`}
       <section class="card dark camp"><div><span class="meta">현장캠프</span><b>${camp().date?`${dayName(camp().date)}${camp().time?' '+clock(camp().time):''}`:'날짜 미정'}</b><span>${esc(camp().place || '장소 미정')}</span>${camp().note?`<span class="meta">${esc(camp().note)}</span>`:''}</div>${staff()?`<button data-do="camp">${camp().date?'고치기':'넣기'}</button>`:''}</section>
       <div class="duo"><section class="card tile"><span class="meta">오늘의 말씀</span><b>${word?esc(word):'아직 없어요'}</b>${poster()?`<button data-do="reading">${word?'고치기':'말씀 넣기'}</button>`:''}</section>
         <section class="card tile"><span class="meta">${esc(off?.name||'현장 기도회')}</span><b>${off?.time?clock(off.time):'시간 미정'}</b>${off?.place?`<span class="meta">${esc(off.place)}</span>`:''}</section></div>
       ${helps().filter(h => !teach(h)).slice(0,2).map(helpRow).join('')}
+      ${soon.length?`<div class="top"><h2>다가오는 일정</h2></div>${soon.map(noticeHtml).join('')}`:''}
+      </div><div class="col">
       <a class="card go" href="#month"><span><b>월별 일정</b><span class="meta">${monthLine()}</span></span>${ARROW}</a>
       ${galleryCard()}
       <a class="card go" href="#word"><span><b>${short(data.sermon.date)} 주일 말씀</b><span class="meta">1부, 2부, 3부 제목과 언약기도</span></span>${ARROW}</a>
       <a class="card dark wish" href="#mission"><div><b>기도를 행동으로 보여주는 1여전도회<br>콩고에 필라델피아 교회를 세울 1여전도회</b><span>함께 모을 1억 4천만원</span></div>${picture}</a>
-      </div><div class="col">
-      ${soon.length?`<div class="top"><h2>다가오는 일정</h2></div>${soon.map(noticeHtml).join('')}`:''}
-      <div class="top"><h2>중요한 공지</h2><a class="btn" href="#notices">모두 보기</a></div>
-      ${pins.map(noticeHtml).join('') || '<p class="empty">지금은 중요한 공지가 없어요.</p>'}</div></div></div>`;
+      </div></div></div>`;
   },
   word() {
     const s = data.sermon;
