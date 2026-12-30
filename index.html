@@ -62,17 +62,18 @@ main{padding-bottom:20px}
 .dark{background:var(--deep);color:#fff}
 /* 첫 화면 칸: 금테 초대장. 크기는 모두 같고 색만 달라요 */
 .tiles{--gold:#b08d4f;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:14px}
-.tile{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:190px;padding:25px 15px 21px;background:color-mix(in srgb,var(--c) 62%,#fffdf9);border:1px solid var(--gold);outline:1px solid #b08d4f80;outline-offset:-8px;color:var(--ink);text-decoration:none;overflow:hidden}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:190px;padding:25px 15px 21px;background:color-mix(in srgb,var(--c) 62%,#fffdf9);border:1px solid var(--gold);border-radius:24px;color:var(--ink);text-decoration:none;overflow:hidden}
+.tile:not(.shot)::before{content:"";position:absolute;inset:6px;border:1px solid #b08d4f80;border-radius:17px;pointer-events:none}
 .tile .meta{color:#4a3750;font-weight:600}.tile .meta::after{content:"";display:block;width:22px;height:1px;background:var(--gold);margin:7px auto 4px}
 .tile b{font:600 19px/1.4 var(--serif);letter-spacing:-.045em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .tile .sub1{font-size:14px;line-height:1.45;color:#4a3750;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .tile .do{margin-top:auto;padding-top:9px;line-height:0}
-.tile .do button{position:relative;min-height:32px;height:32px;padding:0 14px;border:1px solid var(--gold);border-radius:0;background:#fffdf9a6;color:#75551d;font-size:14px;line-height:1;white-space:nowrap}
+.tile .do button{position:relative;min-height:32px;height:32px;padding:0 14px;border:1px solid var(--gold);border-radius:99px;background:#fffdf9a6;color:#75551d;font-size:14px;line-height:1;white-space:nowrap}
 .tile .do button::after{content:"";position:absolute;inset:-7px -6px}
 .tile [data-help=join]::before{content:"\2661";margin-right:5px;font-size:15px}.tile [data-help=join]:not(.fill){background:#75551d;color:#fff}.tile [data-help=join]:not(.fill)::before{content:"\2665\FE0E"}
 .tile .do svg{width:17px;height:17px;fill:none;stroke:#9a7638;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tile:nth-child(8n+1){--c:#d3c0ec}.tile:nth-child(8n+2){--c:#f7ced9}.tile:nth-child(8n+3){--c:#c2dff2}.tile:nth-child(8n+4){--c:#fbdcc0}.tile:nth-child(8n+5){--c:#c9e6cf}.tile:nth-child(8n+6){--c:#f9e9b2}.tile:nth-child(8n+7){--c:#ebb6ca}.tile:nth-child(8n+8){--c:#b3a5de}
-.shot{justify-content:flex-end}.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.shot img:not([src]){visibility:hidden}.shot::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(#2a1b3100 30%,#2a1b31d0)}.shot::after{content:"";position:absolute;z-index:1;inset:7px;border:1px solid #f1dcae}.shot{outline:0}.shot .meta,.shot b{position:relative;z-index:2;color:#fff}
+.shot{justify-content:flex-end}.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.shot img:not([src]){visibility:hidden}.shot::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(#2a1b3100 30%,#2a1b31d0)}.shot::after{content:"";position:absolute;z-index:1;inset:6px;border:1px solid #f1dcae;border-radius:17px}.shot .meta,.shot b{position:relative;z-index:2;color:#fff}
 .next{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .next .big{display:block;font:400 64px/1.1 var(--num);letter-spacing:-.04em;margin-top:4px}
 .go{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -214,8 +215,8 @@ input[type=time],input[type=date],input[type=datetime-local]{-webkit-appearance:
 .motto{padding-top:max(8px,calc(var(--w)*.285 - 56px))}.motto .vow{color:var(--ink);margin:0;font:600 calc(var(--w)*.0385)/1.62 var(--serif);letter-spacing:-.05em}.motto .vow::before{content:"";display:block;width:30px;height:2px;border-radius:2px;background:#a98bc4;margin:calc(var(--w)*.026) auto calc(var(--w)*.022)}
 body:not(.out) .home h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}body:not(.out) .home header .wrap{justify-content:flex-end}
 /* 첫 화면의 다른 칸과 버튼도 금테와 어울리게 */
-.home .cards>.card,.home .cards>details{border-radius:0;border:1px solid #b08d4f}.home .lift{outline:1px solid #b08d4f80;outline-offset:-8px;padding:28px 26px}
-.home .cards .staffbar>*,.home .next .btn,.home .next button,.home .lift>.btn,.home .cards>.top .btn{border-radius:0;border:1px solid #b08d4f;font-size:16px}
+.home .cards>.card,.home .cards>details{border-radius:24px;border:1px solid #b08d4f}.home .lift{position:relative;padding:28px 26px}.home .lift::after{content:"";position:absolute;inset:6px;border:1px solid #b08d4f80;border-radius:17px;pointer-events:none}
+.home .cards .staffbar>*,.home .next .btn,.home .next button,.home .lift>.btn,.home .cards>.top .btn{border-radius:99px;border:1px solid #b08d4f;font-size:16px}
 .home .cards .fill:not(.tile *){background:#6b4a7c;color:#fff}.home .cards>.top .btn{min-height:36px;padding:2px 14px;font-size:14px;color:#75551d;background:#fffdf9}
 
 /* 들어오기와 설정 */
