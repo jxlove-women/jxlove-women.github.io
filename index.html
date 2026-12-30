@@ -63,13 +63,13 @@ main{padding-bottom:20px}
 /* 첫 화면 칸: 두 줄로 나란히, 크기는 모두 같고 칸 전체에 은은한 색 */
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:10px}
 .tile{position:relative;display:flex;flex-direction:column;min-height:158px;padding:16px;border-radius:24px;background:var(--c);color:var(--ink);text-decoration:none;overflow:hidden}
-.tile .meta{color:#5d4a62;font-weight:600}
+.tile .meta{color:#503d56;font-weight:600}
 .tile b{font:600 19px/1.4 var(--serif);letter-spacing:-.045em;margin-top:4px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.tile .sub1{font-size:14px;line-height:1.45;color:#5d4a62;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tile .sub1{font-size:14px;line-height:1.45;color:#503d56;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .tile div.do{margin-top:auto;padding-top:10px;align-self:flex-end}.tile i.do{position:absolute;right:14px;bottom:14px;line-height:0}
 .tile .do button{min-height:44px;padding:4px 16px;font-size:15px;border-color:transparent}
 .tile .do svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tile.w{--c:#e3d8ee}.tile.c{--c:#d8e6ef}.tile.h{--c:#f7dce2}.tile.m{--c:#dce9da}.tile.g{--c:#f7eacb}
+.tile.w{--c:#e5dbf1}.tile.c{--c:#d8cae9}.tile.h{--c:#c9b6df}.tile.m{--c:#ead9ea}.tile.g{--c:#f0e8f6}
 .shot{justify-content:flex-end}.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.shot img:not([src]){visibility:hidden}.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(#2a1b3100 30%,#2a1b31d0)}.shot .meta,.shot b{position:relative;z-index:1;color:#fff}
 .next{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .next .big{display:block;font:400 64px/1.1 var(--num);letter-spacing:-.04em;margin-top:4px}
@@ -209,7 +209,7 @@ button:disabled{opacity:.45;cursor:default}
 .top.first{margin-top:10px}
 input[type=time],input[type=date],input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}input::-webkit-date-and-time-value{text-align:left;min-height:1.5em}label,fieldset,.two,.two>*{min-width:0}
 .staffbar .btn,.staffbar button{text-align:center}
-.motto{padding-top:max(8px,calc(var(--w)*.31 - 56px))}.motto .vow{color:var(--ink);margin:0;font:600 calc(var(--w)*.0385)/1.7 var(--serif);letter-spacing:-.05em}.motto .vow::before{content:"";display:block;width:30px;height:2px;border-radius:2px;background:#a98bc4;margin:calc(var(--w)*.035) auto calc(var(--w)*.03)}
+.motto{padding-top:max(8px,calc(var(--w)*.285 - 56px))}.motto .vow{color:var(--ink);margin:0;font:600 calc(var(--w)*.0385)/1.62 var(--serif);letter-spacing:-.05em}.motto .vow::before{content:"";display:block;width:30px;height:2px;border-radius:2px;background:#a98bc4;margin:calc(var(--w)*.026) auto calc(var(--w)*.022)}
 body:not(.out) .home h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}body:not(.out) .home header .wrap{justify-content:flex-end}
 
 /* 들어오기와 설정 */
@@ -822,7 +822,7 @@ const draw = {
     const post = (p.i >= 0 && !p.tomorrow && todays(data.prayers[p.i])) || bundles().find(n => n.date === key(new Date()));
     const times = data.prayers.filter(x => x.time && !x.hidden).sort((a,b) => a.time.localeCompare(b.time)).map(x => `${half(x.time).ap}\u00a0${half(x.time).t}`).join(', ');
     const month = tile('월별 일정', nextStar() ? nextStar().title : '한 달 일정', nextStar() ? dayName(nextStar().date) : '미리 볼 수 있어요', '', '', '#month');
-    return `<div class="motto"><p>2027년 표어</p><h2>그리스도의 부활을<br>널리 알리는<br>매력적인 그리스도인</h2><p class="vow">하나님을 쉬지 않게 하는 1여전도회<br>개인복음화로 인생개혁하는 2027년</p></div>
+    return `<div class="motto"><p>2027년 표어</p><h2>그리스도의 부활을<br>널리 알리는<br>매력적인 그리스도인</h2><p class="vow">잃어버린 양을 찾는 1여전도회<br>하나님을 쉬지 않게 하는 1여전도회<br>개인복음화로 인생개혁하는 2027년</p></div>
     <div class="wrap"><div class="cards">
       <section class="card lift"><div class="next"><div><span class="meta" style="font-size:15px">${p.tomorrow?'내일 ':''}${esc(p.name)}${t&&!p.name.includes(t.ap)?', '+t.ap:''}</span>${t?`<span class="big">${t.t}</span>`:''}<span class="now">${p.text}</span>${lead()&&!p.tomorrow?`<span class="meta" style="display:block">오늘 진행 ${esc(lead())}</span>`:''}</div>${zoomBtn(p,'줌 입장')}</div>
         ${post?`<a class="btn wide" style="margin-top:16px" href="#bundle/${esc(post.id)}">${post.title===p.name&&!p.tomorrow?'함께 읽을 글 보기':`오늘 ${esc(post.title)} 글 보기`}</a>`:''}</section>
