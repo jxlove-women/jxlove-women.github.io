@@ -207,6 +207,7 @@ button:disabled{opacity:.45;cursor:default}
 .code{font:600 28px/1.4 'IBM Plex Sans KR',sans-serif;letter-spacing:.1em;user-select:all;overflow-wrap:anywhere}.mem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.warn{background:#9a2f4b!important;color:#fff!important}
 .lo{display:block;font:500 13px/1.5 'IBM Plex Sans KR',sans-serif;color:var(--hot);letter-spacing:0}
 header .wrap>span{display:flex;align-items:center;gap:8px}.music{width:44px;min-height:44px;padding:0;font-size:17px;background:#fffc}
+.gate section>b{text-align:center;font-size:18px}.steps{list-style:none;counter-reset:n;display:grid;gap:14px;margin:4px 0;padding:0}.steps li{counter-increment:n;display:flex;gap:12px;align-items:flex-start;font-weight:500}.steps li::before{content:counter(n);flex:none;width:26px;height:26px;border-radius:50%;background:#ecdfec;text-align:center;font-weight:600;line-height:26px}.steps svg{vertical-align:-4px}.steps small{display:block;font-size:14px;font-weight:400;color:var(--hot)}.gate [hidden]{display:none}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#e0cfe2"><meta name="apple-mobile-web-app-title" content="JXLOVE Women"><meta property="og:title" content="예수사랑교회 1여전도회"><meta property="og:description" content="공지, 정시기도, 일정, 헌신을 한곳에서"><meta property="og:image" content="https://jxlove-women.github.io/icon-512.png"><meta name="robots" content="noindex">
 <script src="config.js"></script><script src="supabase.js"></script>
@@ -383,12 +384,26 @@ async function pull(force) {
 
 /* 들어오기: 회원과 팀장은 코드 하나, 임원은 이메일 */
 let door = 'code', doorMsg = '';
-const gate = () => `<form class="gate" id="gate"><div class="motto2"><p>2027년 표어</p><h2>그리스도의 부활을<br>널리 알리는<br>매력적인 그리스도인</h2></div><section class="card lift">
+/* 카카오톡 안에서 열면 로그인이 따로 저장돼요. 그래서 휴대폰 인터넷으로 보내고, 아이폰은 홈 화면 아이콘에서 코드를 넣게 해요 (아이콘도 로그인이 따로예요) */
+const UA = navigator.userAgent, talk = /KAKAOTALK/i.test(UA), iphone = /iPhone|iPod/.test(UA), icon = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+let here = false, sent = false, maker;
+const outside = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); maker = e; const x = $('#maker'); if (x) x.hidden = false; });
+const motto = '<div class="motto2"><p>2027년 표어</p><h2>그리스도의 부활을<br>널리 알리는<br>매력적인 그리스도인</h2></div>';
+const share = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+const skip = '<div class="row" style="justify-content:center"><button type="button" data-in="here">여기서 바로 들어가기</button></div>';
+const gate = () => {
+  if (here || icon() || !(talk || iphone)) return form();
+  if (talk) { if (!sent) { sent = true; setTimeout(outside, 300); }
+    return `<div class="gate">${motto}<section class="card lift"><b>휴대폰 인터넷에서 열어 주세요</b><p class="meta">그래야 코드를 다시 묻지 않아요.</p><button class="fill wide" data-in="outside">인터넷으로 열기</button></section>${skip}</div>`; }
+  return `<div class="gate">${motto}<section class="card lift"><b>먼저 홈 화면에 아이콘을 만들어 주세요</b><ol class="steps"><li><span>공유 버튼 ${share} 누르기<small>안 보이면 점 세 개(···)를 먼저 눌러요</small></span></li><li><span>"홈 화면에 추가" 누르기</span></li><li><span>새로 생긴 아이콘으로 열고 코드 넣기</span></li></ol><p class="meta">코드는 아이콘에서 한 번만 넣으면 돼요.</p></section>${skip}</div>`;
+};
+const form = () => `<form class="gate" id="gate">${motto}<section class="card lift">
   ${door === 'code' ? `<label>입장 코드<input id="g-code" name="code" required autocomplete="off" autocapitalize="characters" placeholder="톡방에서 받은 코드"></label><button class="fill wide">들어가기</button><p class="meta">처음 한 번만 넣으면 돼요.</p>`
   : `<label>이메일<input id="g-mail" name="mail" type="email" required autocomplete="username"></label><label>비밀번호<input id="g-pw" name="pw" type="password" required minlength="8" autocomplete="${door==='new'?'new-password':'current-password'}"></label>
     ${door === 'new' ? '<label>임원 코드 (처음 한 번만)<input id="g-inv" name="inv" required autocomplete="off" autocapitalize="characters"></label>' : ''}<button class="fill wide">${door==='new'?'가입하고 들어가기':'들어가기'}</button>`}
   ${doorMsg ? `<p class="bad" role="alert">${esc(doorMsg)}</p>` : ''}</section>
-  <div class="row" style="justify-content:center;flex-wrap:wrap">${[['code','회원·팀장'],['mail','임원'],['new','임원 처음 가입']].filter(([k]) => k !== door).map(([k,v]) => `<button type="button" data-in="${k}">${v}</button>`).join('')}</div></form>`;
+  <div class="row" style="justify-content:center;flex-wrap:wrap">${[['code','회원·팀장'],['mail','임원'],['new','임원 처음 가입']].filter(([k]) => k !== door).map(([k,v]) => `<button type="button" data-in="${k}">${v}</button>`).join('')}<button type="button" id="maker" data-in="maker" ${maker ? '' : 'hidden'}>홈 화면에 아이콘 만들기</button></div></form>`;
 async function enter(v) {
   const wait = '여러 번 틀렸어요. 15분 뒤에 다시 해 주세요.'; doorMsg = '';
   try {
@@ -425,6 +440,9 @@ document.addEventListener('click', async e => {
     if (d.in === 'retry') { b.disabled = true; await start(); }
     else if (d.in === 'leave') { if (twice(b, 'leave', '한 번 더 누르면 나가요')) await leave(); }
     else if (d.in === 'invite') { const n = $('#s-name').value.trim(); if (!n) return toast('이름을 적어 주세요.'); newCode = await ok(sb.rpc('invite_staff', {name:n})); show(); }
+    else if (d.in === 'outside') outside();
+    else if (d.in === 'here') { here = true; show(); }
+    else if (d.in === 'maker') { const m = maker; maker = null; b.hidden = true; await m?.prompt(); }
     else if (d.in) { door = d.in; doorMsg = ''; show(); }
     if (d.code) copyText(`예수사랑교회 1여전도회 앱\n${LINK}\n${d.code==='lead'?'팀장':'입장'} 코드: ${codes[d.code]}`, d.code === 'lead');
     if (d.photoby && d.photoby !== data.photoBy) { await ok(sb.from('options').update({photo_by:d.photoby}).eq('only_one', true).select(), 1); data.photoBy = d.photoby; show(); toast(({staff:'임원만 사진을 올려요.',lead:'팀장과 임원이 사진을 올려요.',member:'이제 회원도 사진을 올릴 수 있어요.'})[d.photoby]); }
