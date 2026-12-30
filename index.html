@@ -74,7 +74,6 @@ main{padding-bottom:20px}
 .tile .do button::after{content:"";position:absolute;inset:-7px -6px}
 .tile [data-help=join]::before{content:"\2661";margin-right:5px;font-size:15px}.tile [data-help=join]:not(.fill){background:#75551d;color:#fff}.tile [data-help=join]:not(.fill)::before{content:"\2665\FE0E"}
 .tile .do svg{width:18px;height:18px;fill:none;stroke:#9a7638;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tile:nth-child(8n+1){--c:#f1e8dc}.tile:nth-child(8n+2){--c:#e9dfe6}.tile:nth-child(8n+3){--c:#fdfaf4}.tile:nth-child(8n+4){--c:#f1e8dc}.tile:nth-child(8n+5){--c:#f1e8dc}.tile:nth-child(8n+6){--c:#fdfaf4}.tile:nth-child(8n+7){--c:#e9dfe6}.tile:nth-child(8n+8){--c:#f1e8dc}
 .shot{min-height:154px;justify-content:flex-end}.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.shot img:not([src]){visibility:hidden}.shot::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(#2a1b3100 30%,#2a1b31d0)}.shot::after{content:"";position:absolute;z-index:1;inset:6px;border:1px solid #f1dcae;border-radius:17px}.shot .meta,.shot b{position:relative;z-index:2;color:#fff}
 .next{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .next .big{display:block;font:400 64px/1.1 var(--num);letter-spacing:-.04em;margin-top:4px}
@@ -515,7 +514,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '8193436f1354';
+const VER = '6fd3d7ff4ca6';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -629,6 +628,8 @@ const photoTile = x => `<button class="ph" data-photo="${esc(x.id)}" aria-label=
 const galleryTile = () => { const x = data.photos[0]; return x ? `<a class="tile g shot" href="#gallery"><img alt="" data-src="${esc(x.path)}-s" ${urls[x.path+'-s']?`src="${esc(urls[x.path+'-s'])}"`:''}><span class="meta">갤러리</span><b>사진 ${data.photos.length}장</b></a>` : tile('갤러리', '우리 사진', canPhoto()?'첫 사진을 올려 보세요':'곧 올라와요', '', '', '#gallery'); };
 const HUE = {'오늘의 말씀':'w', '주일 말씀':'w', '정시기도회':'w', '현장캠프':'c', '월별 일정':'m', '갤러리':'g'};
 /* 첫 화면의 네모 칸: 크기는 모두 같고 색만 달라요 */
+const TINT = {sun:'#f1e8dc', pray:'#e9dfe6', money:'#e4d8c6', camp:'#fdfaf4', clean:'#f3dfda', tea:'#e3e2d6', month:'#fdfaf4', photo:'#e9dfe6'};   // 은은하게, 가까운 칸끼리는 다른 색 (money는 회계 자리)
+const tint = (k, html) => html.replace(' class="tile', ` style="--c:${TINT[k]}" class="tile`);
 const tile = (name, big, sub, act, note, to) => `<${to?`a href="${to}"`:'section'} class="tile ${HUE[name]||(/할게요|신청 취소/.test(act||'')?'h':'c')}"><span class="meta">${esc(name)}</span><b>${esc(big)}</b>${sub?`<span class="sub1">${esc(sub)}</span>`:''}${note?`<span class="sub1">${esc(note)}</span>`:''}${act?`<div class="do">${act}</div>`:to?`<i class="do">${ARROW}</i>`:''}</${to?'a':'section'}>`;
 async function fillPhotos() {                   // 화면에 보이는 사진만 불러오기
   const need = [...document.querySelectorAll('img[data-src]:not([src])')], seen = new IntersectionObserver(async list => {
@@ -854,12 +855,12 @@ const draw = {
       ${poster()?`<div class="staffbar"><a class="btn fill" href="#post">정시기도 글 올리기</a>${staff()?'<button data-do="urgent">급한 알림 띄우기</button>':''}</div>`:''}
       ${pins.length?`<div class="top first"><h2>중요한 공지</h2><a class="btn" href="#notices">모두 보기</a></div>${pins.map(noticeHtml).join('')}`:`<a class="card go" href="#notices"><span><b>중요한 공지</b><span class="meta">지금은 없어요</span></span>${ARROW}</a>`}
       <div class="tiles">${[               // 비슷한 것끼리: 말씀과 기도, 현장, 헌신, 일정과 사진
-        tile('주일 말씀', `${short(data.sermon.date)} 말씀`, '제목과 언약기도', '', '', '#word'),
-        tile('정시기도회', times || '시간 미정', '시간과 줌 주소', '', '', '#prayer'),
-        tile('현장캠프', camp().date ? `${dayName(camp().date)}${camp().time?' '+clock(camp().time):''}` : '날짜 미정', camp().place || '장소 미정', staff() ? `<button data-do="camp">${camp().date?'고치기':'넣기'}</button>` : '', camp().note),
-        ...helps().filter(h => !teach(h)).slice(0,2).map(h => tile(h.date ? helpWhen(h) : '헌신', h.what, helpCount(h), joinBtn(h))),
-        month,
-        galleryTile()].join('')}</div>
+        tint('sun', tile('주일 말씀', `${short(data.sermon.date)} 말씀`, '제목과 언약기도', '', '', '#word')),
+        tint('pray', tile('정시기도회', times || '시간 미정', '시간과 줌 주소', '', '', '#prayer')),
+        tint('camp', tile('현장캠프', camp().date ? `${dayName(camp().date)}${camp().time?' '+clock(camp().time):''}` : '날짜 미정', camp().place || '장소 미정', staff() ? `<button data-do="camp">${camp().date?'고치기':'넣기'}</button>` : '', camp().note)),
+        ...helps().filter(h => !teach(h)).slice(0,2).map((h,i) => tint(i ? 'tea' : 'clean', tile(h.date ? helpWhen(h) : '헌신', h.what, helpCount(h), joinBtn(h)))),
+        tint('month', month),
+        tint('photo', galleryTile())].join('')}</div>
       ${soon.length?`<div class="top"><h2>다가오는 일정</h2></div>${soon.map(noticeHtml).join('')}`:''}
       <a class="card dark wish" href="#mission"><div><b>기도를 행동으로 보여주는 1여전도회<br>콩고에 필라델피아 교회를 세울 1여전도회</b><span>함께 모을 1억 4천만원</span></div>${picture}</a>
       </div></div>`;
