@@ -212,6 +212,7 @@ input[type=time],input[type=date],input[type=datetime-local]{-webkit-appearance:
 .staffbar .btn,.staffbar button{text-align:center}
 .line .tile:not(.shot){background:#fff;border:2px solid var(--e);padding:14px}.line .tile .meta{color:color-mix(in srgb,var(--e) 55%,#32213a)}
 .line .tile .do button:not(.fill){background:var(--c)}
+.vow{text-align:center;padding:30px 8px 26px;font:600 clamp(17px,calc(var(--w)*.052),25px)/1.75 var(--serif);letter-spacing:-.05em}.vow::before{content:"";display:block;width:34px;height:2px;border-radius:2px;background:#a98bc4;margin:0 auto 16px}
 
 /* 들어오기와 설정 */
 .out nav{display:none}.gate{max-width:440px;margin:auto;padding:calc(var(--w)*.2) 20px 40px}.motto2{text-align:center;margin-bottom:34px}.motto2 p{color:var(--hot);font-size:15px;font-weight:500;margin-bottom:.8em}.motto2 h2{font:600 26px/1.5 var(--serif);letter-spacing:-.05em}
@@ -838,6 +839,7 @@ const draw = {
         galleryTile(),
         ...(none&&!off ? [tile('교회 홈페이지', '예수사랑교회', '예배와 교회 소식', '', '', 'https://www.jxlovechurch.com/')] : [])].join('')}</div>
       ${soon.length?`<div class="top"><h2>다가오는 일정</h2></div>${soon.map(noticeHtml).join('')}`:''}
+      <p class="vow">하나님을 쉬지 않게 하는 1여전도회<br>개인복음화로 인생개혁하는 2027년</p>
       <a class="card dark wish" href="#mission"><div><b>기도를 행동으로 보여주는 1여전도회<br>콩고에 필라델피아 교회를 세울 1여전도회</b><span>함께 모을 1억 4천만원</span></div>${picture}</a>
       </div></div>`;
   },
