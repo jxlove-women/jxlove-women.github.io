@@ -268,6 +268,8 @@ form[data-type=notice] .row .fill{background:#6b4a7c;border:1px solid #b08d4f}
 header .wrap>span{display:flex;align-items:center;gap:8px}.music{width:44px;min-height:44px;padding:0;font-size:17px;background:#fffc}
 .gate section>b{text-align:center;font-size:18px}.steps{list-style:none;counter-reset:n;display:grid;gap:14px;margin:4px 0;padding:0}.steps li{counter-increment:n;display:flex;gap:12px;align-items:flex-start;font-weight:500}.steps li::before{content:counter(n);flex:none;width:26px;height:26px;border-radius:50%;background:#ecdfec;text-align:center;font-weight:600;line-height:26px}.steps svg{vertical-align:-4px}.steps small{display:block;font-size:14px;font-weight:400;color:var(--hot)}.gate [hidden]{display:none}
 .out .gate .lift{border:1px solid #b08d4f;border-radius:24px}.out .gate .fill{background:#6b4a7c;border:1px solid #b08d4f}.out .gate button:not(.fill){border-color:#b08d4f}
+.mem{flex-wrap:wrap}.mem>span:first-child{flex:1 1 auto}.job{display:inline-block;margin-left:6px;padding:2px 12px;border-radius:99px;background:#6b4a7c;color:#fff;font-size:15px;white-space:nowrap}
+.mem button{min-height:40px;padding:6px 16px;font-size:16px}.mem:has([data-keeper])>span:first-child{flex-basis:100%}.mem+.meta{margin-top:12px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#e0cfe2"><meta name="apple-mobile-web-app-title" content="JXLOVE Women"><meta property="og:title" content="예수사랑교회 1여전도회"><meta property="og:description" content="공지, 정시기도, 일정, 헌신을 한곳에서"><meta property="og:image" content="https://jxlove-women.github.io/icon-512.png"><meta name="robots" content="noindex">
 <script src="config.js"></script><script src="supabase.js"></script>
@@ -504,7 +506,7 @@ async function setupPage() { if (!staff()) return; try { codes = (await ok(sb.rp
 const setupHtml = () => `<div class="wrap narrow">${head('설정')}<div class="cards"><section class="card"><p>${({member:'회원으',lead:'포럼 팀장으',staff:'임원으',admin:'관리자'})[role]}로 들어와 있어요.</p>${staff() ? '' : '<p class="meta">팀장이면 나간 뒤 팀장 코드로 다시 들어와 주세요.</p>'}<button data-in="leave" style="margin-top:12px">이 기기에서 나가기</button></section>
   ${codes ? [['entry','회원 입장 코드','회원 톡방에 알려 주세요.'],['lead','팀장 코드','포럼 팀장에게만 알려 주세요.']].map(([k,n,m]) => `<section class="card"><b>${n}</b><p class="code">${esc(codes[k])}</p><p class="meta">${m}</p><div class="acts" style="padding:12px 0 0"><button class="fill" data-code="${k}">복사</button>${boss()?`<button data-recode="${k}">새 코드로 바꾸기</button>`:''}</div></section>`).join('') : ''}
   ${codes ? `<section class="card"><b>갤러리</b><p>사진은 누가 올릴까요?</p><div class="chips" style="margin-top:8px">${[['staff','임원만'],['lead','팀장까지'],['member','회원 모두']].map(([k,n]) => `<button data-photoby="${k}" aria-pressed="${data.photoBy===k}">${n}</button>`).join('')}</div><p class="meta" style="margin-top:10px">저장 공간 900MB 중 ${Math.ceil(room/1048576)}MB를 썼어요.</p></section>` : ''}
-  ${team5 ? `<section class="card"><b>임원과 사역자</b>${team5.map(x => `<div class="mem"><span>${esc(x.name||'')}${x.role==='admin'?' <span class="meta">관리자</span>':''}</span>${x.user_id===uid?'':`${x.role==='staff'&&'keeper' in x?`<button data-keeper="${esc(x.user_id)}" aria-pressed="${x.keeper}">회계 담당</button>`:''}<button data-kick="${esc(x.user_id)}">내보내기</button>`}</div>`).join('')}<p class="meta">회계 담당을 누르면 그분도 회계를 고칠 수 있어요. 다른 임원은 보기만 해요.</p>
+  ${team5 ? `<section class="card"><b>임원과 사역자</b>${team5.map(x => `<div class="mem"><span>${esc(x.name||'')}${x.role==='admin'?' <span class="meta">관리자</span>':x.keeper?' <span class="job">회계 담당</span>':''}</span>${x.user_id===uid?'':`${x.role==='staff'&&'keeper' in x?`<button data-keeper="${esc(x.user_id)}" data-on="${x.keeper?'':'1'}">${x.keeper?'그만 맡기기':'회계 맡기기'}</button>`:''}<button data-kick="${esc(x.user_id)}">내보내기</button>`}</div>`).join('')}<p class="meta">회계는 관리자와 회계 담당 한 명만 고칠 수 있어요. 다른 임원은 보기만 해요. 새로 맡기면 전에 맡던 분은 보기만 해요.</p>
     ${newCode?`<p class="code">${esc(newCode)}</p><p class="meta">이 코드를 그분에게만 보내 주세요. 7일 안에 한 번만 쓸 수 있어요.</p>`:''}<label>새 임원 이름<input id="s-name" maxlength="20"></label><button class="fill" data-in="invite" style="margin-top:10px">초대 코드 만들기</button></section>` : ''}</div></div>`;
 let sure = '';                                  // 되돌릴 수 없는 버튼은 두 번 눌러야 해요
 const twice = (b, id, text) => { if (sure === id) { sure = ''; return true; } sure = id; b.textContent = text; b.classList.add('warn'); setTimeout(() => { if (sure === id) { sure = ''; show(); } }, 6000); return false; };
@@ -522,7 +524,7 @@ document.addEventListener('click', async e => {
     if (d.code) copyText(`예수사랑교회 1여전도회 앱\n${LINK}\n${d.code==='lead'?'팀장':'입장'} 코드: ${codes[d.code]}`, d.code === 'lead');
     if (d.photoby && d.photoby !== data.photoBy) { await ok(sb.from('options').update({photo_by:d.photoby}).eq('only_one', true).select(), 1); data.photoBy = d.photoby; show(); toast(({staff:'임원만 사진을 올려요.',lead:'팀장과 임원이 사진을 올려요.',member:'이제 회원도 사진을 올릴 수 있어요.'})[d.photoby]); }
     if (d.recode && twice(b, 'r'+d.recode, '한 번 더 누르면 바뀌고, 모두 새 코드를 넣어야 해요')) { await ok(sb.rpc('change_code', {kind:d.recode})); await setupPage(); toast('새 코드로 바꿨어요.'); }
-    if (d.keeper) { const on = b.getAttribute('aria-pressed') !== 'true'; await ok(sb.rpc('set_keeper', {target:d.keeper, on_:on})); await setupPage(); toast(on ? '이제 이분도 회계를 고칠 수 있어요.' : '이제 이분은 회계를 보기만 해요.'); }
+    if (d.keeper) { const on = !!d.on; for (const x of on ? team5.filter(x => x.keeper) : []) await ok(sb.rpc('set_keeper', {target:x.user_id, on_:false})); await ok(sb.rpc('set_keeper', {target:d.keeper, on_:on})); await setupPage(); toast(on ? '회계를 맡겼어요.' : '이제 이분은 회계를 보기만 해요.'); }
     if (d.kick && twice(b, d.kick, '한 번 더 누르면 내보내요')) { await ok(sb.rpc('remove_staff', {target:d.kick})); await setupPage(); toast('내보냈어요.'); }
   } catch (x) { console.error(x); toast('하지 못했어요. 다시 해 주세요.'); }
 });
@@ -564,7 +566,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '2106662f6f2d';
+const VER = 'bf9adb969a00';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
