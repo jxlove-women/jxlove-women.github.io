@@ -257,6 +257,7 @@ body:not(.out) .home h1{position:absolute;width:1px;height:1px;overflow:hidden;c
 .addpic{display:grid;place-items:center;min-height:52px;border:1px solid #b08d4f;position:relative;margin:0;cursor:pointer;background:#6b4a7c;color:#fff}.addpic:focus-within{outline:3px solid #a98bc4;outline-offset:2px}#picked{margin:10px 0 0}#picked:empty{display:none}.files li.pic{padding:8px 8px 8px 8px}.files .pic span{display:block;height:96px}.files .pic img{height:96px;width:auto;max-width:100%;grid-column:auto;border-radius:10px}
 form[data-type=notice] #f-body{min-height:110px}.more{background:none;border:1px solid var(--line);border-radius:18px;padding:0 16px}.more summary{font-weight:600;padding:14px 0}.more summary::after{content:"";float:right;width:9px;height:9px;margin:5px 4px 0 0;border:solid #75551d;border-width:0 2px 2px 0;transform:rotate(45deg)}.more[open] summary::after{transform:rotate(225deg);margin-top:10px}.more>div{display:grid;gap:16px;padding-bottom:16px}
 form[data-type=notice] .row .fill{background:#6b4a7c;border:1px solid #b08d4f}
+.say{margin:4px 0 0;padding:12px 16px;border-radius:16px;background:#6b4a7c;color:#fff;font-weight:600;text-align:center;line-height:1.5}.paid .meta{display:block;margin-bottom:8px}.msum p b{overflow-wrap:anywhere;white-space:normal;text-align:right}
 
 /* 들어오기와 설정 */
 .out nav{display:none}.gate{max-width:440px;margin:auto;padding:calc(var(--w)*.2) 20px 40px}.motto2{text-align:center;margin-bottom:34px}.motto2 p{color:var(--hot);font-size:15px;font-weight:500;margin-bottom:.8em}.motto2 h2{font:600 26px/1.5 var(--serif);letter-spacing:-.05em}
@@ -562,7 +563,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '3f32aefc0adc';
+const VER = 'e3e7f49f318e';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -697,6 +698,7 @@ function payHtml(a) {
     ${a==='dues'&&p.month?`<p><span>한 달</span><b>${won(p.month)}</b></p>`:''}${a==='dues'&&p.year?`<p><span>1년치</span><b>${won(p.year)}</b></p>`:''}
     <div class="send"><button class="fill" data-acctcopy="${a}">계좌번호 복사</button>${phone()?(a==='dues'&&p.month?T(p.month,'토스로 한 달치'):'')+(a==='dues'&&p.year?T(p.year,'토스로 1년치'):'')+(a==='dues'&&(p.month||p.year)?'':T(0,'토스로 열기')):''}${p.kakao?`<a class="btn" href="${esc(p.kakao)}" target="_blank" rel="noopener">카카오페이로 열기</a>`:''}</div></section>`;
 }
+const payCard = () => { const p = payOf(acct); return !data.pay || !(p.number || p.month || p.year) ? '' : `<section class="card msum paid"><span class="meta">회원에게 보이는 ${ACCT[acct]}</span>${p.number?`<p><span>${esc(p.bank)}</span><b>${esc(p.number)}</b></p><p><span>예금주</span><b>${esc(p.holder)}</b></p>`:''}${acct==='dues'&&p.month?`<p><span>한 달 회비</span><b>${won(p.month)}</b></p>`:''}${acct==='dues'&&p.year?`<p><span>1년치 회비</span><b>${won(p.year)}</b></p>`:''}</section>`; };
 function moneyOf(k, a = acct) {
   const add = l => l.reduce((n,x) => n + x.amount, 0), all = data.money.filter(x => acctOf(x) === a), now = all.filter(x => x.date.startsWith(k)).sort((a,b) => a.date.localeCompare(b.date));
   const list = t => now.filter(x => x.kind === t), past = all.filter(x => x.date.slice(0,7) < k), before = add(past.filter(x => x.kind !== 'out')) - add(past.filter(x => x.kind === 'out')) + add(list('start'));
@@ -1031,7 +1033,7 @@ const draw = {
       <div class="mon"><button data-mmonth="-1" aria-label="지난달">${BACK}</button><b>${+k.slice(0,4)}년 ${+k.slice(5)}월</b><button data-mmonth="1" aria-label="다음 달">${ARROW}</button></div>
       <div class="cards"><section class="card msum"><span class="meta">${ACCT[acct]}, ${moneyAt?`${+k.slice(5)}월 말에 남은 돈`:'지금 남은 돈'}</span><strong>${won(m.left)}</strong><p><span>지난달에서 넘어온 돈</span><b>${won(m.before)}</b></p><p><span>들어온 돈</span><b class="in">${m.in?"+":""}${won(m.in)}</b></p><p><span>나간 돈</span><b class="out">${m.out?"-":""}${won(m.out)}</b></p>
         ${keeper()?`<div class="row"><button data-do="moneystart" ${start?`data-mid="${esc(start.id)}"`:''}>${start?'처음 있던 돈 고치기':'처음 있던 돈 넣기'}</button>${data.pay?`<button data-do="pay">${acct==='dues'?'계좌번호와 회비 금액':'계좌번호'}</button>`:''}</div>`:''}</section>
-      ${acct==='dues'&&data.pay?`<a class="card go duesgo" href="#dues"><span><b>회비 낸 분</b><span class="meta">${+k.slice(5)}월, ${duesOf(k).size}명</span></span>${ARROW}</a>`:''}
+      ${payCard()}${acct==='dues'&&data.pay?`<a class="card go duesgo" href="#dues"><span><b>회비 낸 분</b><span class="meta">${+k.slice(5)}월, ${duesOf(k).size}명</span></span>${ARROW}</a>`:''}
       ${part('들어온 돈', m.ins, m.in, 'in')}${part('나간 돈', m.outs, m.out, 'out')}
       ${m.ins.length+m.outs.length?(keeper()?'<p class="meta" style="text-align:center">내역 이름을 누르면 고칠 수 있어요.</p>':'')+'<button class="wide" data-do="moneycopy">카톡용 문구 복사</button>':''}</div></div>`;
   },
@@ -1125,10 +1127,13 @@ function show() {
 
 /* ===== 5. 안내 말과 입력 창 ===== */
 let timer;
-function toast(text, undo) {
+function toast(text, undo, at) {
   const t = $('#toast'); t.textContent = text; t.hidden = false;
   if (undo) { const b = document.createElement('button'); b.textContent = '취소'; b.onclick = () => { undo(); t.hidden = true; }; t.append(b); }
-  clearTimeout(timer); timer = setTimeout(() => t.hidden = true, undo ? 8000 : 4000);
+  clearTimeout(timer); timer = setTimeout(() => { t.hidden = true; document.querySelectorAll('.say').forEach(x => x.remove()); }, undo ? 8000 : 5000);
+  document.querySelectorAll('.say').forEach(x => x.remove());      // 창이 열려 있으면 아래쪽 안내가 창 뒤에 가려지므로 창 안, 저장 버튼 바로 위에도 보여요
+  const d = [...document.querySelectorAll('dialog[open]')].pop(); if (!d) return;
+  const say = document.createElement('p'), row = [...d.querySelectorAll('.row')].pop(); say.className = 'say'; say.setAttribute('role','alert'); say.textContent = text; const f = at && d.querySelector('#'+at); f ? f.closest('label').after(say) : row ? row.before(say) : d.append(say); f?.focus(); say.scrollIntoView({block:'nearest'});
 }
 async function copyText(text, onlyStaff) {
   try { await navigator.clipboard.writeText(text); toast(onlyStaff ? '복사했어요. 임원 톡방에만 붙여넣으세요.' : '복사했어요. 카톡방에 붙여넣으세요.'); }
@@ -1275,14 +1280,14 @@ $('#dlg').addEventListener('submit', e => {
     if (v.mode === 'rename') data.helps.forEach(x => x.names.forEach(y => { if (y.id === me.id) y.name = name; }));
     else if (h) { clear(); $('#dlg').close(); return addName(h, v.mode === 'other' ? {id:newId(), name} : me); }
   } else if (type === 'money') {
-    const amount = digits(v.amount), what = v.kind === 'start' ? '처음 있던 돈' : v.what.trim().slice(0,50), file = v.files?.[0]; if (!what) return toast('내용을 적어 주세요.'); if (!amount && v.kind !== 'start') return toast('금액을 적어 주세요.'); if (amount > 1e11) return toast('금액을 다시 확인해 주세요.');
+    const amount = digits(v.amount), what = v.kind === 'start' ? '처음 있던 돈' : v.what.trim().slice(0,50), file = v.files?.[0]; if (!what) return toast('내용을 적어 주세요.'); if (!amount && v.kind !== 'start') return toast('금액을 적어 주세요.', null, 'f-won'); if (amount > 1e11) return toast('금액을 다시 확인해 주세요.');
     const old = data.money.find(x => x.id === v.id), x = {date:v.date, kind:v.kind, acct:acctOf(v), what, amount, receipt:file?.id||'', size:file?.size||0}, d = toDate(v.date), n = new Date();
     old ? Object.assign(old, x) : data.money.push({id:newId(), ...x}); acct = x.acct; moneyAt = (d.getFullYear()-n.getFullYear())*12 + d.getMonth()-n.getMonth();
   } else if (type === 'pay') {
-    const x = {bank:v.bank.trim(), number:v.number.trim(), holder:v.holder.trim(), kakao:v.kakao.trim(), month:digits(v.month||0), year:digits(v.year||0)};
-    if (x.number && (!/^[\d -]+$/.test(x.number) || digits(x.number) < 1e5)) return toast('계좌번호는 숫자와 - 만 적어 주세요.'); if (x.number && !(x.bank && x.holder)) return toast('은행과 예금주도 적어 주세요.');
-    if (x.kakao && !/^https:\/\/qr\.kakaopay\.com\/[\w-]+$/.test(x.kakao)) return toast('카카오페이 주소는 https://qr.kakaopay.com/ 으로 시작해야 해요.'); if (Math.max(x.month, x.year) > 1e8) return toast('금액을 다시 확인해 주세요.');
-    data.pay = {...data.pay, [v.a]:x};
+    const x = {bank:v.bank.trim(), number:v.number.replace(/[^\d-]+/g,' ').trim(), holder:v.holder.trim(), kakao:v.kakao.trim(), month:digits(v.month||0), year:digits(v.year||0)};
+    if (v.number.trim() && x.number.replace(/\D/g,'').length < 6) return toast('계좌번호를 다시 확인해 주세요. 숫자가 너무 적어요.', null, 'f-num'); if (x.number && !(x.bank && x.holder)) return toast(x.bank ? '예금주도 적어 주세요.' : '은행도 적어 주세요.', null, x.bank ? 'f-hold' : 'f-bank'); if (!x.number && (x.bank || x.holder)) return toast('계좌번호도 적어 주세요.', null, 'f-num');
+    if (x.kakao && !/^https:\/\/qr\.kakaopay\.com\/[\w-]+$/.test(x.kakao)) return toast('카카오페이 주소는 https://qr.kakaopay.com/ 으로 시작해야 해요. 없으면 비워 두세요.', null, 'f-kakao'); if (Math.max(x.month, x.year) > 1e8) return toast('금액을 다시 확인해 주세요.', null, x.month > 1e8 ? 'f-month' : 'f-year');
+    data.pay = {...data.pay, [v.a]:x}; if (page() === 'money') acct = v.a;
   } else if (type === 'raised') { data.raised = {amount:Number(v.amount), date:key(new Date())};
   } else if (type === 'fixed') {
     if (!v.title.trim()) return toast('항목 이름을 적어 주세요.');
