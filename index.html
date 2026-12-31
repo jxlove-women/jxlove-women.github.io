@@ -233,6 +233,7 @@ body:not(.out) .home h1{position:absolute;width:1px;height:1px;overflow:hidden;c
 .mon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .home .lift .when{position:absolute;right:26px;top:31px;font-size:15px;line-height:1.5;font-weight:500;color:#5b4862}
 .accts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}.accts button{display:block;text-align:left;padding:14px 16px;border:1px solid #d9c8a6;border-radius:18px;background:#fffdf9;color:#5b4862;font-weight:500}.accts button b{display:block;font-weight:600;color:#33223c;overflow-wrap:anywhere}.accts button[aria-pressed=true]{background:#e9dfe6;border-color:#b08d4f;box-shadow:inset 0 0 0 1px #b08d4f}.pick2 .lab{padding:0}
+.ev .d b small{font-size:15px;font-weight:500;margin-left:1px}
 
 /* 들어오기와 설정 */
 .out nav{display:none}.gate{max-width:440px;margin:auto;padding:calc(var(--w)*.2) 20px 40px}.motto2{text-align:center;margin-bottom:34px}.motto2 p{color:var(--hot);font-size:15px;font-weight:500;margin-bottom:.8em}.motto2 h2{font:600 26px/1.5 var(--serif);letter-spacing:-.05em}
@@ -533,7 +534,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = 'c42ce3983cee';
+const VER = '0da6d373ec75';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -626,7 +627,7 @@ const events = () => [...data.events.map(e => ({...e, own:true})),
   ...(data.camp?.date ? [{title:'현장캠프', ...data.camp, star:true}] : []),
   ...data.helps.filter(h => h.date).map(h => ({title:h.what, date:h.date, time:h.time, place:h.place, note:h.note}))].sort((a,b) => (a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
 const nextStar = () => events().find(e => e.star && e.date >= key(new Date()));
-const eventRow = e => `<div class="ev${e.star?' star':''}${e.date<key(new Date())?' past':''}" data-date="${e.date}"><span class="d"><b>${toDate(e.date).getDate()}</b>${DAYS[toDate(e.date).getDay()]}</span><div>${e.star||e.staff?`<span class="meta">${[e.star?'중요':'',e.staff?'임원만':''].filter(Boolean).join(' · ')}</span>`:''}<b>${esc(e.title)}</b><span>${[e.week?esc(e.when):e.time?clock(e.time):'', esc(e.place||'')].filter(Boolean).join(', ')}</span>${e.note?`<span class="meta">${esc(e.note)}</span>`:''}</div>${staff()&&e.own?`<button data-do="event" data-ev="${esc(e.id)}">고치기</button>`:''}</div>`;
+const eventRow = (e, i) => `<div class="ev${e.star?' star':''}${e.date<key(new Date())?' past':''}" data-date="${e.date}"><span class="d">${i ? `<b>${String(i).padStart(2,'0')}</b>` : `<b>${toDate(e.date).getDate()}<small>일</small></b>(${DAYS[toDate(e.date).getDay()]})`}</span><div>${e.star||e.staff?`<span class="meta">${[e.star?'중요':'',e.staff?'임원만':''].filter(Boolean).join(' · ')}</span>`:''}<b>${esc(e.title)}</b><span>${[e.week?esc(e.when):e.time?clock(e.time):'', esc(e.place||'')].filter(Boolean).join(', ')}</span>${e.note?`<span class="meta">${esc(e.note)}</span>`:''}</div>${staff()&&e.own?`<button data-do="event" data-ev="${esc(e.id)}">고치기</button>`:''}</div>`;
 const regRows = edit => data.regular.map(x => `<div><div><b>${esc(x.title)}</b><span>${esc(x.when||'시간 미정')}, ${esc(x.place||'장소 미정')}</span>${x.note?`<span class="meta">${esc(x.note)}</span>`:''}</div>${edit&&staff()?`<button data-do="regular" data-reg="${esc(x.id)}">고치기</button>`:''}</div>`).join('');
 /* 갤러리: 사진은 휴대폰에서 작게 줄인 뒤에 올려요. 줄이면서 찍은 위치 같은 정보도 빠져요 */
 const canPhoto = () => data.photoBy === 'member' ? !!role : data.photoBy === 'lead' ? poster() : staff();
@@ -962,7 +963,7 @@ const draw = {
       <div class="week"><button data-month="-1">지난달</button><div><b>${m.getFullYear()===now.getFullYear()?'':m.getFullYear()+'년 '}${m.getMonth()+1}월</b></div><button data-month="1">다음 달</button></div>
       <section class="card cal">${[...DAYS].map(d => `<i>${d}</i>`).join('')}${'<span></span>'.repeat(m.getDay())}${Array.from({length:days},(_,i) => cell(i+1)).join('')}</section>
       <div class="top" id="dayhead"><h2>${day?nice(day):'이 달의 행사'}</h2>${day?'<button data-day="">이 달 행사 보기</button>':''}</div>
-      <section class="card evs">${rows.map(eventRow).join('') || `<p class="empty">${day?'이 날은 일정이 없어요.':'이 달에는 아직 넣은 행사가 없어요. 날짜를 누르면 그날 일정을 볼 수 있어요.'}</p>`}</section>
+      <section class="card evs">${rows.map((e,i) => eventRow(e, day ? i+1 : 0)).join('') || `<p class="empty">${day?'이 날은 일정이 없어요.':'이 달에는 아직 넣은 행사가 없어요. 날짜를 누르면 그날 일정을 볼 수 있어요.'}</p>`}</section>
       ${data.regular.length?`<div class="top"><h2>매주 있는 일정</h2></div><section class="card reg">${regRows()}</section>`:''}</div>`;
   },
   money() {
