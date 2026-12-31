@@ -563,7 +563,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '04514489ecb1';
+const VER = '8031e4dd8424';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -600,6 +600,8 @@ const STAFF = ['attendance','post','money','dues'], GOAL = 140000000;
 const page = () => { const h = location.hash.slice(1).split('/')[0]; return (pages[h] || more[h]) && (!STAFF.includes(h) || staff() || (h === 'post' && poster())) ? h : 'today'; };
 const won = n => Number(n).toLocaleString('ko-KR') + '원';
 const short = k => { const d = toDate(k); return `${d.getMonth()+1}월 ${d.getDate()}일`; };
+// 기도 이름 앞의 오전·오후는 저장된 이름이 아니라 실제 시간으로 정해요. 그래서 언제나 하나만 나와요
+const pname = (name, time) => { if (!time) return name; const bare = name.replace(/\(?(오전|오후)\)?\s*(?:[·,\/&~+-]|와|및)?\s*/g,'').replace(/[\s·,\/&~+-]+$/,'').trim() || '정시기도'; return /새벽|아침|정오|점심|낮|저녁|밤/.test(bare) ? bare : `${half(time).ap} ${bare}`; };
 const half = t => { const [h,m] = t.split(':').map(Number); return {ap:h<12?'오전':'오후', t:`${h%12||12}:${String(m).padStart(2,'0')}`}; };
 const svg = (d, s) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24">${d}</svg>`;
 const ARROW = svg('<path d="M9 5l7 7-7 7"/>',20), BACK = svg('<path d="M15 5l-7 7 7 7"/>',22);
@@ -626,7 +628,7 @@ const camp = () => data.camp.date && data.camp.date < key(new Date()) ? {date:''
 const DAYS = '일월화수목금토', lead = () => data.duty[new Date().getDay()];   // 오늘 진행하는 포럼 팀장
 const bundles = () => data.notices.filter(n => n.parts);
 const todays = p => bundles().find(n => n.date === key(new Date()) && n.title === p.name);
-const bundleRow = n => `<a class="card go" href="#bundle/${esc(n.id)}"><span><span class="meta">기도 · ${nice(n.date)}${n.time?' '+clock(n.time):''}</span><b>${esc(n.title)}</b><span class="meta">${esc(n.parts.map(x => x.name).join(', '))}</span></span>${ARROW}</a>`;
+const bundleRow = n => `<a class="card go" href="#bundle/${esc(n.id)}"><span><span class="meta">기도 · ${nice(n.date)}${n.time?' '+clock(n.time):''}</span><b>${esc(pname(n.title,n.time))}</b><span class="meta">${esc(n.parts.map(x => x.name).join(', '))}</span></span>${ARROW}</a>`;
 
 /* 헌신: 이름은 처음 한 번만 적고, 다음부터는 한 번만 누르기 */
 let me = load('yw-me', null); if (me && !me.name) me = null;
@@ -958,8 +960,8 @@ const draw = {
     const times = data.prayers.filter(x => x.time && !x.hidden).sort((a,b) => a.time.localeCompare(b.time)).map(x => `${half(x.time).ap}\u00a0${half(x.time).t}`).join(', ');
     return `<div class="motto"><p>2027년 표어</p><h2>그리스도의 부활을<br>온 세상에 증거하는<br>매력적인 그리스도인</h2><p class="vow">하나님을 쉬지 않게 하는<br>기도를 행동으로 보여주는<br>개인복음화로 인생개혁하는 1여전도회</p></div>
     <div class="wrap"><div class="cards">
-      <section class="card lift"><span class="when">${short(key(at))} ${DAYS[at.getDay()]}요일</span><div class="next"><div><span class="meta" style="font-size:15px">${p.tomorrow?'내일 ':''}${esc(p.name)}${t&&!p.name.includes(t.ap)?', '+t.ap:''}</span>${t?`<span class="big">${t.t}</span>`:''}<span class="now">${p.text}</span>${lead()&&!p.tomorrow?`<span class="meta" style="display:block">오늘 진행 ${esc(lead())}</span>`:''}</div>${zoomBtn(p,'줌 입장')}</div>
-        ${post?`<a class="btn wide" style="margin-top:16px" href="#bundle/${esc(post.id)}">${post.title===p.name&&!p.tomorrow?'함께 읽을 글 보기':`오늘 ${esc(post.title)} 글 보기`}</a>`:''}</section>
+      <section class="card lift"><span class="when">${short(key(at))} ${DAYS[at.getDay()]}요일</span><div class="next"><div><span class="meta" style="font-size:15px">${p.tomorrow?'내일 ':''}${esc(pname(p.name,p.time))}</span>${t?`<span class="big">${t.t}</span>`:''}<span class="now">${p.text}</span>${lead()&&!p.tomorrow?`<span class="meta" style="display:block">오늘 진행 ${esc(lead())}</span>`:''}</div>${zoomBtn(p,'줌 입장')}</div>
+        ${post?`<a class="btn wide" style="margin-top:16px" href="#bundle/${esc(post.id)}">${post.title===p.name&&!p.tomorrow?'함께 읽을 글 보기':`오늘 ${esc(pname(post.title,post.time))} 글 보기`}</a>`:''}</section>
       ${poster()?`<div class="staffbar"><a class="btn fill" href="#post">정시기도 글 올리기</a>${staff()?'<button data-do="urgent">급한 알림 띄우기</button>':''}</div>`:''}
       ${pins.length?`<div class="top first"><h2>중요한 공지</h2><a class="btn" href="#notices">모두 보기</a></div><div class="pins">${pins.map(noticeHtml).join('')}</div>`:`<a class="card go none" href="#notices"><span><b>중요한 공지</b><span class="meta">지금은 없어요</span></span>${ARROW}</a>`}
       <div class="tiles">${[               // 순서는 정해 주신 대로: 말씀과 기도, 월별 일정, 캠프, 회계, 헌신, 갤러리
@@ -993,7 +995,7 @@ const draw = {
     const id = location.hash.split('/')[1], n = bundles().find(x => x.id === id);
     if (!n) return `<div class="wrap narrow">${head('글을 찾을 수 없어요')}<p class="empty" style="text-align:center">지워진 글이에요.</p></div>`;
     const t = n.time ? half(n.time) : null, p = data.prayers.find(x => x.name === n.title);
-    return `<div class="wrap narrow"><div class="head"><p>${esc(n.title)}${t&&!n.title.includes(t.ap)?', '+t.ap:''}</p>${t?`<span class="big">${t.t}</span>`:''}${n.lead?`<p>진행 ${esc(n.lead)}</p>`:''}</div>
+    return `<div class="wrap narrow"><div class="head"><p>${esc(pname(n.title,n.time))}</p>${t?`<span class="big">${t.t}</span>`:''}${n.lead?`<p>진행 ${esc(n.lead)}</p>`:''}</div>
       ${poster()?`<div class="acts" style="justify-content:center;padding-bottom:14px"><button class="fill" data-bundle="copy" data-id="${esc(n.id)}">카톡용 문구 복사</button>${staff()||n.date===key(new Date())?`<button data-bundle="del" data-id="${esc(n.id)}">지우기</button>`:''}</div>`:''}
       <section class="card lift" style="padding-bottom:4px">
       ${n.parts.map(x => `<div class="part"><h3>${esc(x.name)}${x.lo?'<small class="lo">팀장과 임원에게만 보여요</small>':''}</h3><div>${esc(x.text)}</div></div>`).join('')}${n.zoom && p ? `<div class="part">${zoomBtn(p,'줌 입장').replace('btn fill','btn fill wide')}</div>` : ''}</section></div>`;
@@ -1001,7 +1003,7 @@ const draw = {
   post() {
     const now = data.prayers[slot()];
     return `<div class="wrap narrow">${head('정시기도 글 올리기')}<div class="cards">
-      <div class="chips" style="justify-content:center">${data.prayers.map((p,i) => p.hidden ? '' : `<button data-slot="${i}" aria-pressed="${p===now}">${esc(p.name)}</button>`).join('')}</div>
+      <div class="chips" style="justify-content:center">${data.prayers.map((p,i) => p.hidden ? '' : `<button data-slot="${i}" aria-pressed="${p===now}">${esc(pname(p.name,p.time))}</button>`).join('')}</div>
       <section class="card lift"><label>오늘 바뀐 글만 붙여 넣으세요<textarea id="f-paste" placeholder="여기를 길게 눌러 붙여넣기"></textarea></label><p class="meta" style="margin-top:6px">나머지는 저장된 글이 그대로 올라가요. 정시기도 글 전체를 붙여도 알아서 나눠 담아요.</p></section>
       ${pasted.map((x,i) => `<section class="card ask"><label>이 글은 어디에 넣을까요?<select data-to="${i}" id="f-to${i}">${places().map(([k,v]) => `<option value="${esc(k)}" ${k===x.to?'selected':''}>${esc(v)}</option>`).join('')}</select></label>
         ${x.to==='new'?`<label style="margin-top:10px">항목 이름<input data-name="${i}" id="f-nm${i}" maxlength="30" value="${esc(x.title)}"></label>`:''}<div class="clip">${esc(x.text)}</div><div class="row" style="margin-top:12px"><button data-out="${i}">빼기</button><button class="fill" data-put="${i}">넣기</button></div></section>`).join('')}
@@ -1055,7 +1057,7 @@ const draw = {
   prayer() {
     const p = nextPrayer();
     return `<div class="wrap">${head('기도와 모임')}<div class="top" style="margin-top:0"><h2>매일 정시기도</h2>${staff()?'<button data-do="times">시간·줌 주소 고치기</button>':''}</div>
-      <ul class="times">${data.prayers.map((x,i) => x.hidden ? '' : `<li>${x.time?`<time>${esc(x.time)}</time>`:'<span class="meta">시간 미정</span>'}<span>${esc(x.name)}${i===p.i?`<br><span class="now">${p.left<=0?'지금':'다음 기도'}</span>`:''}</span>${zoomBtn(x,'줌 입장')}</li>`).join('')}</ul>
+      <ul class="times">${data.prayers.map((x,i) => x.hidden ? '' : `<li>${x.time?`<time>${esc(x.time)}</time>`:'<span class="meta">시간 미정</span>'}<span>${esc(pname(x.name,x.time))}${i===p.i?`<br><span class="now">${p.left<=0?'지금':'다음 기도'}</span>`:''}</span>${zoomBtn(x,'줌 입장')}</li>`).join('')}</ul>
       <div class="top"><h2>올라온 파일</h2>${staff()?'<button class="fill" data-do="upload">파일 올리기</button>':''}</div>
       <ul class="files">${sorted().flatMap(n => (n.files||[]).map(x => fileRow(x, n.title+' · '+nice(n.date), getBtn(x)))).join('') || '<p class="empty" style="padding:4px">아직 올라온 파일이 없어요.</p>'}</ul>
       <a class="card go" style="margin-top:26px" href="https://www.jxlovechurch.com/" target="_blank" rel="noopener"><b>예수사랑교회 홈페이지</b>${ARROW}</a><a class="card go" style="margin-top:12px" href="#setup"><b>설정</b>${ARROW}</a></div>`;
@@ -1357,7 +1359,7 @@ document.addEventListener('click', e => {
   if (d.bundle) {
     const x = bundles().find(y => y.id === d.id); if (!x) return;
     if (d.bundle === 'del' && !twice(b, 'b'+x.id, '한 번 더 누르면 지워져요')) return;
-    if (d.bundle === 'copy') copyText(`[${x.title}] ${nice(x.date)}${x.time?' '+clock(x.time):''}${x.lead?'\n진행: '+x.lead:''}\n\n${x.parts.filter(y => !y.lo).map(y => `[${y.name}]\n${y.text}`).join('\n\n')}${x.zoom && safe(data.prayers.find(y => y.name === x.title)?.zoom)?'\n\n줌: '+data.prayers.find(y => y.name === x.title).zoom:''}`);
+    if (d.bundle === 'copy') copyText(`[${pname(x.title,x.time)}] ${nice(x.date)}${x.time?' '+clock(x.time):''}${x.lead?'\n진행: '+x.lead:''}\n\n${x.parts.filter(y => !y.lo).map(y => `[${y.name}]\n${y.text}`).join('\n\n')}${x.zoom && safe(data.prayers.find(y => y.name === x.title)?.zoom)?'\n\n줌: '+data.prayers.find(y => y.name === x.title).zoom:''}`);
     else { const old = data.notices; data.notices = old.filter(y => y !== x); save(); location.hash = 'notices'; toast('글을 지웠어요.'); }
     return;
   }
