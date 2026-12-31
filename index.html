@@ -244,7 +244,7 @@ body:not(.out) .home h1{position:absolute;width:1px;height:1px;overflow:hidden;c
 .duel .who{align-self:center;min-height:0;padding:0}.mem [data-keeper]{margin-left:auto}.mem [aria-pressed=true]{background:#6b4a7c;color:#fff;border-color:#b08d4f}
 [data-page=give] .fill,form[data-type=pay] .fill{background:#6b4a7c;border:1px solid #b08d4f;color:#fff}
 .player{border:1px solid #b08d4f;border-radius:24px;padding:6px;background:#fffdf9}.player iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;border-radius:18px;background:#e9dfe6}[data-page=video] .fill{background:#6b4a7c;border:1px solid #b08d4f;color:#fff}
-.wish>p{margin:0;padding:18px 20px 22px;text-align:center;font:500 15px/1.7 var(--serif);letter-spacing:-.04em;color:#f3e6d2;border-top:1px solid #b08d4f}
+.wish>p{margin:0 24px;padding:24px 0 18px;text-align:center;font:600 clamp(15px,calc(var(--w)*.044),20px)/1.75 var(--font);letter-spacing:-.03em;color:#f6dfae;border-bottom:1px solid #b08d4f}.wish div{padding:18px 20px 14px;text-align:center}.wish b{letter-spacing:-.03em}
 /* 첫 화면 큰 버튼 네 개: 높이, 선, 글자 크기를 똑같이 */
 .home .lift .btn,.home .lift button,.home .staffbar .btn,.home .staffbar button{min-height:48px!important;height:48px;padding:0 20px;border:1px solid #b08d4f;border-radius:99px;font-size:16px;font-weight:600;line-height:1.2;display:inline-grid;place-items:center;box-shadow:none}
 .home .lift .btn.wide{display:grid;width:100%;background:#6b4a7c;color:#fff}
@@ -558,7 +558,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = 'a4499ad24a1b';
+const VER = '3beac3c72f59';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -952,7 +952,7 @@ const draw = {
     const at = move(new Date(), p.tomorrow ? 1 : 0);      // 크게 보이는 기도의 날짜: 내일 기도면 내일 날짜
     const post = (p.i >= 0 && !p.tomorrow && todays(data.prayers[p.i])) || bundles().find(n => n.date === key(new Date()));
     const times = data.prayers.filter(x => x.time && !x.hidden).sort((a,b) => a.time.localeCompare(b.time)).map(x => `${half(x.time).ap}\u00a0${half(x.time).t}`).join(', ');
-    return `<div class="motto"><p>2027년 표어</p><h2>그리스도 부활의<br>증거를 널리 알리는<br>매력적인 그리스도인</h2><p class="vow">하나님을 쉬지 않게 하는 1여전도회<br>개인복음화로 인생개혁하는 1여전도회<br>잃어버린 양을 찾는 1여전도회</p></div>
+    return `<div class="motto"><p>2027년 표어</p><h2>그리스도 부활의<br>증거를 널리 알리는<br>매력적인 그리스도인</h2><p class="vow">하나님을 쉬지 않게 하는<br>개인복음화로 인생개혁하는<br>기도를 행동으로 보여주는 1여전도회</p></div>
     <div class="wrap"><div class="cards">
       <section class="card lift"><span class="when">${short(key(at))} ${DAYS[at.getDay()]}요일</span><div class="next"><div><span class="meta" style="font-size:15px">${p.tomorrow?'내일 ':''}${esc(p.name)}${t&&!p.name.includes(t.ap)?', '+t.ap:''}</span>${t?`<span class="big">${t.t}</span>`:''}<span class="now">${p.text}</span>${lead()&&!p.tomorrow?`<span class="meta" style="display:block">오늘 진행 ${esc(lead())}</span>`:''}</div>${zoomBtn(p,'줌 입장')}</div>
         ${post?`<a class="btn wide" style="margin-top:16px" href="#bundle/${esc(post.id)}">${post.title===p.name&&!p.tomorrow?'함께 읽을 글 보기':`오늘 ${esc(post.title)} 글 보기`}</a>`:''}</section>
@@ -969,7 +969,7 @@ const draw = {
         ...(['dues','gift'].some(a => payOf(a).number) ? [tint('give', tile('회비와 후원', '돈 보내기', '계좌번호 복사', '', '', '#give'))] : []),
         tint('photo', galleryTile())].join('')}</div>
       ${soon.length?`<div class="top"><h2>다가오는 일정</h2></div>${soon.map(noticeHtml).join('')}`:''}
-      <a class="card dark wish" href="#mission"><div><b>기도를 행동으로 보여주는 1여전도회<br>콩고에 필라델피아 교회를 세울 1여전도회</b><span>함께 모을 1억 4천만원</span></div>${picture}<p>“필라델피아 교회의 작은 헌신이<br>대한민국을 살렸듯,<br>이제 우리가 콩고의 내일을 짓습니다.”</p></a>
+      <a class="card dark wish" href="#mission"><p>“필라델피아 교회의 작은 헌신이<br>대한민국을 살렸듯,<br>이제 우리가 콩고의 내일을 짓습니다.”</p><div><b>콩고에 필라델피아 교회를 세울 1여전도회<br>함께 모을 1억 4천만원</b></div>${picture}</a>
       </div></div>`;
   },
   word() {
@@ -980,7 +980,7 @@ const draw = {
   },
   mission() {
     const x = data.raised;
-    return `<div class="scene">${picture}</div><div class="sheet"><div class="wrap narrow"><h2>기도를 행동으로 보여주는 1여전도회<br>콩고에 필라델피아 교회를 세울 1여전도회</h2><div class="cards">
+    return `<div class="scene">${picture}</div><div class="sheet"><div class="wrap narrow"><h2>콩고에 필라델피아 교회를 세울 1여전도회</h2><div class="cards">
       <section class="card"><b>함께 모을 1억 4천만원</b><div class="bar"><i style="width:${x?Math.min(100,x.amount/GOAL*100):0}%"></i></div>
         <div class="ends"><span class="meta">지금까지 모인 금액${x?` (${short(x.date)})`:''}</span><b style="font-size:16px">${x?won(x.amount):'아직 넣지 않았어요'}</b></div>${staff()?`<button data-do="raised" style="margin-top:14px">모인 금액 ${x?'고치기':'넣기'}</button>`:''}</section>
       <section class="card dark"><p class="serif">창세기 3장 15절 언약으로<br>237나라에 복음을 전하는<br>예수사랑교회 1여전도회</p></section></div></div></div>`;
