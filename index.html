@@ -253,6 +253,10 @@ body:not(.out) .home h1{position:absolute;width:1px;height:1px;overflow:hidden;c
 .pins .facts{background:#ffffff1f}.pins .facts dt{color:#f0e4f3}.pins .files li{background:#fff;color:var(--ink);border-radius:14px;padding-inline:14px}.pins .files .meta{color:var(--soft)}
 .next .big,.head .big{letter-spacing:-.03em}.pins .meta,.home .none .meta,.tile .sub1,.dark .meta{font-weight:500}
 .ev .d{width:52px;flex:none}.ev .d b{white-space:nowrap;font-size:23px}.ev .d b small{font-size:14px}
+.shots{display:grid;gap:8px;margin:12px 0 4px}.shots button{display:block;width:100%;min-height:120px;padding:0;border:0;border-radius:14px;overflow:hidden;background:#e9dfe6;color:var(--ink);line-height:0}.shots button.off{line-height:1.5;padding:14px;font-size:15px}.shots img{display:block;width:100%;height:auto;max-height:640px;object-fit:contain}.shots img:not([src]){visibility:hidden}
+.addpic{display:grid;place-items:center;min-height:52px;border:1px solid #b08d4f;position:relative;margin:0;cursor:pointer;background:#6b4a7c;color:#fff}.addpic:focus-within{outline:3px solid #a98bc4;outline-offset:2px}#picked{margin:10px 0 0}#picked:empty{display:none}.files li.pic{padding:8px 8px 8px 8px}.files .pic span{display:block;height:96px}.files .pic img{height:96px;width:auto;max-width:100%;grid-column:auto;border-radius:10px}
+form[data-type=notice] #f-body{min-height:110px}.more{background:none;border:1px solid var(--line);border-radius:18px;padding:0 16px}.more summary{font-weight:600;padding:14px 0}.more summary::after{content:"";float:right;width:9px;height:9px;margin:5px 4px 0 0;border:solid #75551d;border-width:0 2px 2px 0;transform:rotate(45deg)}.more[open] summary::after{transform:rotate(225deg);margin-top:10px}.more>div{display:grid;gap:16px;padding-bottom:16px}
+form[data-type=notice] .row .fill{background:#6b4a7c;border:1px solid #b08d4f}
 
 /* 들어오기와 설정 */
 .out nav{display:none}.gate{max-width:440px;margin:auto;padding:calc(var(--w)*.2) 20px 40px}.motto2{text-align:center;margin-bottom:34px}.motto2 p{color:var(--hot);font-size:15px;font-weight:500;margin-bottom:.8em}.motto2 h2{font:600 26px/1.5 var(--serif);letter-spacing:-.05em}
@@ -322,7 +326,7 @@ function rows(d) {
   }
   t.helps = by(d.helps.map(x => ({id:x.id, what:x.what, date:day(x.date), time:x.time||'', place:x.place||'', need:+x.need||null, note:x.note||''})));
   t.help_names = Object.fromEntries(d.helps.flatMap(h => h.names.map(x => [h.id+':'+x.id, {help_id:h.id, name:x.name, who:x.id}])));
-  t.notices = by(d.notices.filter(n => !n.parts).map(n => ({id:n.id, kind:n.kind, title:n.title, body:n.body, date:n.date, when_at:day(n.when), place:n.place||null, fee:n.fee||null, link:n.link||null, pin:!!n.pin, staff_only:!!n.staff, edited:!!n.edited})));
+  t.notices = by(d.notices.filter(n => !n.parts).map(n => ({id:n.id, kind:n.kind, title:n.title, body:n.body||' ', date:n.date, when_at:day(n.when), place:n.place||null, fee:n.fee||null, link:n.link||null, pin:!!n.pin, staff_only:!!n.staff, edited:!!n.edited})));
   t.files = by(d.notices.flatMap(n => (n.files||[]).map(x => ({id:x.id, notice_id:n.id, path:x.id, name:x.name, size:x.size, type:x.type||''}))));
   t.posts = by(d.notices.filter(n => n.parts).map(n => ({id:n.id, date:n.date, slot:n.slot, zoom:!!n.zoom, parts:n.parts.map(x => ({name:x.name, text:x.text, ...(x.lo?{leaders_only:true}:{}), ...(x.item?{item:x.item}:{})}))})));
   const u = d.urgent; if (u) u.id ||= newId();
@@ -365,7 +369,7 @@ async function fetchAll() {
   if (P && plans.length) for (const f of d.fixed) if (!d.plan.some(l => l.includes(f.id))) d.plan[0].splice(-1, 0, f.id);      // 순서에 빠진 항목도 고칠 수 있게
   d.helps = helps.map(x => ({id:x.id, what:x.what, date:x.date||'', time:x.time, place:x.place, need:x.need ? String(x.need) : '', note:x.note, names:names.filter(n => n.help_id === x.id).map(n => ({id:n.user_id === uid ? uid : n.id, name:n.name}))}));
   d.notices = [...posts.map(x => ({id:x.id, kind:'기도', title:x.title, date:x.date, time:x.time, lead:x.lead, zoom:x.zoom, slot:x.slot, parts:parts.filter(y => y.post_id === x.id).map(y => ({name:y.name, text:y.text, ...(y.leaders_only?{lo:true}:{})})), body:'', pin:false})),
-    ...notices.map(x => ({id:x.id, kind:x.kind, title:x.title, body:x.body, date:x.date, when:hm(x.when_at), place:x.place||'', fee:x.fee||'', link:x.link||'', pin:x.pin, staff:x.staff_only, edited:x.edited, files:files.filter(f => f.notice_id === x.id).map(f => ({id:f.id, name:f.name, size:f.size, type:f.type}))}))];
+    ...notices.map(x => ({id:x.id, kind:x.kind, title:x.title, body:x.body.trim(), date:x.date, when:hm(x.when_at), place:x.place||'', fee:x.fee||'', link:x.link||'', pin:x.pin, staff:x.staff_only, edited:x.edited, files:files.filter(f => f.notice_id === x.id).map(f => ({id:f.id, name:f.name, size:f.size, type:f.type}))}))];
   if (u) d.urgent = {id:u.id, text:u.text, place:u.place, staff:u.staff_only, help:u.help_id||undefined, at:+new Date(u.at), until:+new Date(u.until), going:goings.some(g => g.urgent_id === u.id && g.user_id === uid)};
   d.photos = photos.map(x => ({id:x.id, title:x.title, date:x.date, path:x.path, size:x.size, by:x.user_id})); d.photoBy = options[0]?.photo_by || 'staff';
   d.money = money && money.map(({id,date,kind,what,amount,receipt,size}) => { const gift = what.startsWith(GIFT), due = what.match(/^\[회비 (\d{4}(?:-\d\d)?)\] /); return {id,date,kind,acct:gift?'gift':'dues',...(due?{due:due[1]}:{}),what:gift?what.slice(GIFT.length):due?what.slice(due[0].length):what,amount:+amount,receipt,size}; });
@@ -558,7 +562,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = 'd563018c3d80';
+const VER = '3f32aefc0adc';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -576,15 +580,6 @@ const size = n => n < 1048576 ? Math.max(1, Math.round(n/1024)) + 'KB' : (n/1048
 const fileRow = (x, note, btn) => `<li><span><b>${esc(x.name)}</b><span class="meta">${note?esc(note)+' · ':''}${size(x.size)}</span></span>${btn}</li>`;
 const getBtn = x => `<button type="button" data-get="${esc(x.id)}">받기</button>`;
 const pictures = new Map();                    // 이미 불러온 사진
-async function showPictures(where) {           // 펼친 공지의 사진 보여주기
-  for (const li of where.querySelectorAll('[data-pic]')) {
-    const id = li.dataset.pic; li.removeAttribute('data-pic');
-    try {
-      if (!pictures.has(id)) pictures.set(id, URL.createObjectURL(await takeFile(id)));
-      const img = new Image(); img.alt = li.querySelector('b').textContent; img.onerror = () => img.remove(); img.src = pictures.get(id); li.prepend(img);
-    } catch { /* 사진을 못 열어도 받기 버튼은 남아요 */ }
-  }
-}
 async function getFile(id) {
   const x = data.notices.flatMap(n => n.files || []).find(y => y.id === id);
   let blob; try { blob = await takeFile(id); } catch {}
@@ -934,11 +929,18 @@ const zoomBtn = (p, word) => p.i === -1 ? '' : p.offline ? `<span>${esc(p.place 
   : `<button class="btn fill" data-do="nozoom">${word}</button>`;
 const whenText = w => `${nice(w.slice(0,10))} ${clock(w.slice(11,16))}`;
 const factList = n => [['일시', n.when && whenText(n.when)], ['장소', n.place], ['회비', n.fee]].filter(x => x[1]);
-const noticeHtml = n => n.parts ? bundleRow(n) : `<details data-id="${esc(n.id)}"><summary><span class="meta">${n.pin?'<strong>중요</strong> · ':''}${n.staff?'<strong>임원만</strong> · ':''}${esc(n.kind)} · ${n.when ? whenText(n.when) : nice(n.date)}${n.files?.length?` · 파일 ${n.files.length}개`:''}${n.edited?' · 수정됨':''}</span><b>${esc(n.title)}</b></summary>
+const isPic = x => /^image\//.test(x.type), docs = n => (n.files||[]).filter(x => !isPic(x));
+/* 공지 사진: 글처럼 바로 크게 보여요. 중요한 공지는 펼치지 않아도 보여요 */
+const shots = n => { const l = (n.files||[]).filter(isPic); return l.length ? `<span class="shots">${l.map(x => `<button type="button" data-shot="${esc(x.id)}" aria-label="${esc(n.title)} 사진 크게 보기"><img alt="" ${pictures.has(x.id)?`src="${pictures.get(x.id)}"`:''}></button>`).join('')}</span>` : ''; };
+async function picUrl(id) { if (!pictures.has(id)) pictures.set(id, URL.createObjectURL(await takeFile(id))); return pictures.get(id); }
+async function loadShots() {
+  for (const b of document.querySelectorAll('[data-shot]')) { const i = b.querySelector('img'), d = b.closest('details'); if (i.src || !(b.closest('summary') || !d || d.open)) continue; try { i.src = await picUrl(b.dataset.shot); } catch (e) { console.warn(e); b.classList.add('off'); b.textContent = '사진을 불러오지 못했어요. 눌러서 다시 보기'; } }
+}
+const noticeHtml = n => n.parts ? bundleRow(n) : `<details data-id="${esc(n.id)}"><summary><span class="meta">${n.pin?'<strong>중요</strong> · ':''}${n.staff?'<strong>임원만</strong> · ':''}${n.kind==='기타'?'':esc(n.kind)+' · '}${n.when ? whenText(n.when) : nice(n.date)}${docs(n).length?` · 파일 ${docs(n).length}개`:''}${n.edited?' · 수정됨':''}</span><b>${esc(n.title)}</b>${n.pin?shots(n):''}</summary>
   ${factList(n).length?`<dl class="facts">${factList(n).map(([k,v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}
-  <div class="body">${esc(n.body)}</div>
+  ${n.pin?'':shots(n)}${n.body?`<div class="body">${esc(n.body)}</div>`:''}
   ${safe(n.link)?`<div class="acts"><a class="btn fill" href="${esc(n.link)}" target="_blank" rel="noopener">링크 열기</a></div>`:''}
-  ${n.files?.length?`<ul class="files">${n.files.map(x => fileRow(x,'',getBtn(x)).replace('<li>', /^image\//.test(x.type) ? `<li data-pic="${esc(x.id)}">` : '<li>')).join('')}</ul>`:''}
+  ${docs(n).length?`<ul class="files">${docs(n).map(x => fileRow(x,'',getBtn(x))).join('')}</ul>`:''}
   ${staff()?`<div class="acts"><button data-do="copy">카톡용 문구 복사</button><button data-do="edit">고치기</button><button data-do="del">지우기</button></div>`:''}</details>`;
 const sorted = () => data.notices.filter(n => staff() || !n.staff).sort((a,b) => b.date.localeCompare(a.date));
 const chips = (list, now, what) => `<div class="chips">${list.map(x => `<button data-${what}="${x}" aria-pressed="${x===now}">${x}</button>`).join('')}</div>`;
@@ -1118,7 +1120,7 @@ function show() {
   $('#main').innerHTML = draw[now]();
   $('#nav').innerHTML = Object.entries(pages).filter(([k]) => k!=='attendance'||staff()).map(([k,v]) => `<a href="#${k}" ${k===(up||now)?'aria-current="page"':''}>${svg(ICON[k],24)}${v}</a>`).join('');
   document.querySelectorAll('[data-role]').forEach(b => b.setAttribute('aria-pressed', b.dataset.role===role));
-  drawList(); drawDues(); fillPhotos();
+  drawList(); drawDues(); fillPhotos(); loadShots();
 }
 
 /* ===== 5. 안내 말과 입력 창 ===== */
@@ -1133,19 +1135,21 @@ async function copyText(text, onlyStaff) {
   catch { toast('복사가 막혀 있어요. 직접 적어 주세요: ' + text); }
 }
 const buttons = `<div class="row"><button type="button" data-do="close">닫기</button><button class="fill">저장</button></div>`;
-const picked = list => (list||[]).map(x => fileRow(x, '', `<button type="button" data-drop="${esc(x.id)}">빼기</button>`)).join('');
+const picked = list => (list||[]).map(x => isPic(x) ? `<li class="pic"><span data-shot="${esc(x.id)}"><img alt="올린 사진" ${pictures.has(x.id)?`src="${pictures.get(x.id)}"`:''}></span><button type="button" data-drop="${esc(x.id)}">사진 빼기</button></li>` : fileRow(x, '', `<button type="button" data-drop="${esc(x.id)}">빼기</button>`)).join('');
 const QUICK = ['지금 아래층으로 모여 주세요','곧 시작해요','장소가 바뀌었어요','시간이 바뀌었어요'];
 const forms = {
   notice: v => `<h2>${v.id?'공지 고치기':'공지 쓰기'}</h2>
     <label>제목<input id="f-title" name="title" required maxlength="60" value="${esc(v.title||'')}"></label>
+    <div><b class="lab">사진 (있으면 내용은 비워도 돼요)</b><label class="btn addpic">사진 올리기<input id="f-pic" class="sr" type="file" accept="image/*" multiple></label><ul class="files" id="picked">${picked(v.files)}</ul></div>
+    <label>내용<textarea id="f-body" name="body">${esc(v.body||'')}</textarea></label>
+    <label class="check"><input id="f-pin" type="checkbox" name="pin" ${v.pin?'checked':''}>중요한 공지로 첫 화면에 보이기</label>
+    <details class="more" ${v.when||v.place||v.fee||v.link||v.staff?'open':''}><summary>더 적기 (일시, 장소, 링크, 파일)</summary><div>
     <label>종류<select id="f-kind" name="kind">${KINDS.map(k => `<option ${k===v.kind?'selected':''}>${k}</option>`).join('')}</select></label>
-    <div class="two"><label>일시 (선택)<input id="f-when" type="datetime-local" name="when" value="${esc(v.when||'')}"></label><label>장소 (선택)<input id="f-place" name="place" maxlength="40" value="${esc(v.place||'')}"></label></div>
-    <label>회비 (선택)<input id="f-fee" name="fee" maxlength="30" placeholder="예: 15,000원" value="${esc(v.fee||'')}"></label>
-    <label>내용<textarea id="f-body" name="body" required>${esc(v.body||'')}</textarea></label>
-    <label>영상·신청서 링크 (선택)<input id="f-link" type="url" name="link" pattern="https://.*" placeholder="https:// 로 시작하는 주소" value="${esc(v.link||'')}"></label>
-    <label>파일 (선택, 하나에 20MB까지)<input id="f-file" type="file" multiple></label><ul class="files" id="picked" style="margin:0">${picked(v.files)}</ul>
-    <label class="check"><input id="f-staff" type="checkbox" name="staff" ${v.staff?'checked':''}>임원에게만 보이기</label>
-    <label class="check"><input id="f-pin" type="checkbox" name="pin" ${v.pin?'checked':''}>중요한 공지로 첫 화면에 보이기</label>`,
+    <div class="two"><label>일시<input id="f-when" type="datetime-local" name="when" value="${esc(v.when||'')}"></label><label>장소<input id="f-place" name="place" maxlength="40" value="${esc(v.place||'')}"></label></div>
+    <label>회비<input id="f-fee" name="fee" maxlength="30" placeholder="예: 15,000원" value="${esc(v.fee||'')}"></label>
+    <label>영상·신청서 링크<input id="f-link" type="url" name="link" pattern="https://.*" placeholder="https:// 로 시작하는 주소" value="${esc(v.link||'')}"></label>
+    <label>파일 (하나에 20MB까지)<input id="f-file" type="file" multiple></label>
+    <label class="check"><input id="f-staff" type="checkbox" name="staff" ${v.staff?'checked':''}>임원에게만 보이기</label></div></details>`,
   times: v => `<h2>기도 시간과 줌 주소</h2>${[0,2,1].map(i => { const off = v['m'+i] === '현장', no = v['m'+i] === '쓰지 않기', way = `<label>방식<select id="f-m${i}" name="m${i}">${['줌','현장',...(i===1?['쓰지 않기']:[])].map(m => `<option ${m===(v['m'+i]||'줌')?'selected':''}>${m}</option>`).join('')}</select></label>`; return `<fieldset><b>${['오전 기도','가운데 기도','오후 기도'][i]}</b>${no?`${way}<p class="meta">앱에 보이지 않아요. 나중에 언제든 다시 켤 수 있어요.</p><input type="hidden" name="n${i}" value="${esc(v['n'+i]||'')}">`:`
     <label>이름<input id="f-n${i}" name="n${i}" required maxlength="20" value="${esc(v['n'+i]||'')}"></label>
     <div class="two">${way}
@@ -1197,32 +1201,35 @@ const forms = {
 };
 function open(type, v) {
   draft = {type, v}; $('#dlg').innerHTML = `<form data-type="${type}">${forms[type](v)}${buttons}</form>`;
-  if (!$('#dlg').open) $('#dlg').showModal();
+  if (!$('#dlg').open) $('#dlg').showModal(); loadShots();
 }
+$('#dlg').addEventListener('invalid', e => { const d = e.target.closest('details'); if (d) d.open = true; }, true);
 const clear = () => { draft = null; keep('yw-draft', null); };
 const values = f => ({...(draft?.v.id ? {id:draft.v.id} : {}), ...(draft?.v.files ? {files:draft.v.files} : {}), ...Object.fromEntries(new FormData(f)), ...(f.lead ? {lead:f.lead.checked} : {}), ...(f.pin ? {pin:f.pin.checked, staff:f.staff.checked} : {})});
 $('#dlg').addEventListener('input', e => { draft = {type:e.target.form.dataset.type, v:values(e.target.form)}; keep('yw-draft', draft); });
 $('#dlg').addEventListener('cancel', e => { if (e.target === $('#dlg')) clear(); });
-const setPicked = list => { draft.v = {...draft.v, files:list}; keep('yw-draft', draft); $('#picked').innerHTML = picked(list); };
+const setPicked = list => { draft.v = {...draft.v, files:list}; keep('yw-draft', draft); $('#picked').innerHTML = picked(list); loadShots(); };
 let busy = 0;                                  // 파일을 넣는 중인지
 $('#dlg').addEventListener('change', async e => {
   if (/^f-m\d$/.test(e.target.id)) { const id = e.target.id; open('times', values(e.target.form)); keep('yw-draft', draft); $('#'+id).focus(); return; }
-  if (e.target.id !== 'f-file') return;
-  const mine = [...e.target.files], form = e.target.form; e.target.value = ''; busy++;
-  for (const f of mine) {
+  if (!['f-file','f-pic'].includes(e.target.id)) return; const pic = e.target.id === 'f-pic';
+  const mine = [...e.target.files], form = e.target.form; e.target.value = ''; busy++; if (pic && mine.length) toast('사진을 올리는 중이에요.');
+  for (let f of mine) {
+    if (isPic(f) && f.type !== 'image/gif') try { f = new File([await shrink(f, 2200, .85)], f.name.replace(/\.\w+$/,'') + '.jpg', {type:'image/jpeg'}); } catch (e) { console.warn(e); if (pic) { toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요.'); continue; } }
     if (f.size > MAX) { toast(`${f.name}: 20MB보다 커서 올릴 수 없어요.`); continue; }
     const id = newId();
     try { await putFile(id, f); } catch { toast(`${f.name}: 올리지 못했어요. 인터넷을 확인해 주세요.`); continue; }
+    if (isPic(f)) pictures.set(id, URL.createObjectURL(f));
     if (draft && form.isConnected) setPicked([...(draft.v.files||[]), {id, name:f.name, size:f.size, type:f.type}]);
   }
-  busy--;
+  busy--; if (pic && !busy && $('#toast').textContent === '사진을 올리는 중이에요.') $('#toast').hidden = true;
 });
 $('#dlg').addEventListener('submit', e => {
   e.preventDefault(); if (busy) return toast('파일을 넣는 중이에요. 잠시만 기다려 주세요.');
   const v = values(e.target), type = e.target.dataset.type;
   if (type === 'notice') {
     const text = {title:v.title.trim(), body:v.body.trim(), kind:v.kind, pin:v.pin, staff:v.staff, when:v.when, place:v.place.trim(), fee:v.fee.trim(), files:v.files||[], link:v.link.trim()};
-    if (!text.title || !text.body) return toast('제목과 내용을 적어 주세요.');
+    if (!text.title) return toast('제목을 적어 주세요.'); if (!text.body && !text.files.length) return toast('사진을 올리거나 내용을 적어 주세요.');
     const old = data.notices.find(n => n.id === v.id);
     old ? Object.assign(old, text, {edited:true}) : data.notices.unshift({id:newId(), date:key(new Date()), ...text});
   } else if (type === 'times') {
@@ -1310,6 +1317,7 @@ document.addEventListener('click', e => {
   if (d.acct) { acct = d.acct; const y = scrollY; show(); scrollTo(0,y); $(`[data-acct="${acct}"]`)?.focus({preventScroll:true}); }
   if (d.mmonth) { moneyAt += +d.mmonth; const y = scrollY; show(); scrollTo(0,y); $(`[data-mmonth="${d.mmonth}"]`)?.focus({preventScroll:true}); }
   if (d.step) { const i = data.photos.findIndex(x => x.id === viewing); if (data.photos[i+ +d.step]) viewPhoto(data.photos[i+ +d.step].id); }
+  if (d.shot) picUrl(d.shot).then(u => { const w = photoBox(); viewing = ''; w.innerHTML = `<div class="view"><img alt="공지 사진" src="${esc(u)}"></div><div class="row"><button data-shut>닫기</button></div>`; if (!w.open) w.showModal(); w.querySelector('[data-shut]').focus({preventScroll:true}); if (b.classList.contains('off')) show(); }).catch(() => toast('사진을 불러오지 못했어요. 다시 눌러 주세요.'));
   if ('shut' in d) $('#photo').close();
   if ('dropPhoto' in d) { const old = data.photos, x = old.find(y => y.id === viewing); $('#photo').close(); data.photos = old.filter(y => y !== x); save(); show(); dropPhoto(x); toast('사진을 지웠어요.', () => { data.photos = old; save(); show(); }); }
   if (d.edit) { const p = data.people.find(x => x.id === d.edit); open('person', {lead:false, ...p}); }
@@ -1355,7 +1363,7 @@ document.addEventListener('click', e => {
   const n = data.notices.find(x => x.id === b.closest('details')?.dataset.id);
   const act = {
     nozoom: () => toast(staff() ? '기도·모임 메뉴에서 줌 주소를 먼저 넣어 주세요.' : '아직 줌 주소가 없어요.'),
-    write: () => open('notice', {kind:'모임'}),
+    write: () => open('notice', {kind:'기타'}),
     upload: () => open('notice', {kind:'자료'}),
     edit: () => open('notice', {...n}),
     times: () => open('times', {...Object.fromEntries(data.prayers.flatMap((p,i) => [['t'+i,p.time],['n'+i,p.name],['z'+i,p.zoom],['m'+i,p.hidden?'쓰지 않기':p.offline?'현장':'줌'],['p'+i,p.place]]))}),
@@ -1398,7 +1406,7 @@ document.addEventListener('click', e => {
     close: () => { clear(); $('#dlg').close(); },
     del: () => { const old = data.notices; data.notices = old.filter(x => x !== n); save(); show(); toast('공지를 지웠어요.', () => { data.notices = old; save(); show(); }); },
     copy: () => {
-      const text = `[${n.kind}] ${n.title}\n${factList(n).map(([k,v]) => `${k}: ${v}\n`).join('')}${n.files?.length?`파일 ${n.files.length}개\n`:''}자세한 내용은 예수사랑교회 1여전도회 앱에서 확인해 주세요.\n${LINK}`;
+      const text = `[${n.kind==="기타"?"공지":n.kind}] ${n.title}\n${factList(n).map(([k,v]) => `${k}: ${v}\n`).join('')}${n.files?.length?`파일 ${n.files.length}개\n`:''}자세한 내용은 예수사랑교회 1여전도회 앱에서 확인해 주세요.\n${LINK}`;
       copyText(text, n.staff);
     }
   }[d.do]; act?.();
@@ -1417,7 +1425,7 @@ document.addEventListener('paste', e => { if (e.target.id !== 'f-paste') return;
 document.addEventListener('change', e => { if (e.target.id === 'f-paste' && e.target.value.trim()) { const t = e.target.value; e.target.value = ''; addPaste(t); } });
 addEventListener('hashchange', () => { newCode = ''; show(); scrollTo(0,0); if (page() === 'setup') setupPage(); });
 
-document.addEventListener('toggle', e => { if (e.target.open && e.target.matches?.('details')) showPictures(e.target); }, true);
+document.addEventListener('toggle', e => { if (e.target.open && e.target.matches?.('details')) loadShots(); }, true);
 
 /* ===== 7. 시작 ===== */
 start();
