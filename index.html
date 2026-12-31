@@ -5,12 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>예수사랑교회 1여전도회</title>
 <meta name="claude:search" content="교회 여전도회가 카카오톡 대신 쓰는 알림 앱 시안이에요. 정시기도 글을 모아 올리고, 공지와 정기 모임을 보고, 헌신을 신청하고, 주일 출석을 표시해요. 연보라 아치와 교회 건물 그림이 있는 휴대폰 화면이에요. Church notice board and attendance app mock-up.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="preload" href="NanumSquareRoundR.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="NanumSquareRoundB.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:'Nanum Square Round';font-weight:400;font-display:swap;src:url(NanumSquareRoundR.woff2) format('woff2')}
+@font-face{font-family:'Nanum Square Round';font-weight:500 600;font-display:swap;src:url(NanumSquareRoundB.woff2) format('woff2')}
+@font-face{font-family:'Nanum Square Round';font-weight:700 900;font-display:swap;src:url(NanumSquareRoundEB.woff2) format('woff2')}
 /* ===== 색깔과 글씨: 밝은 진주빛 한 가지 ===== */
-:root{color-scheme:light;--bg:#f5f0f3;--card:#fff;--ink:#32213a;--soft:#6d5a70;--line:#e4dae2;--tint:#e7dbe5;--main:#32213a;--on:#fff;--hot:#7a5268;--deep:#3d2946;--serif:'Noto Serif KR','Nanum Myeongjo','AppleMyungjo',serif;--num:'Bodoni Moda','Noto Serif KR',serif;--w:min(100vw,560px)}
+:root{color-scheme:light;--bg:#f5f0f3;--card:#fff;--ink:#32213a;--soft:#6d5a70;--line:#e4dae2;--tint:#e7dbe5;--main:#32213a;--on:#fff;--hot:#7a5268;--deep:#3d2946;--font:'Nanum Square Round','Apple SD Gothic Neo','Malgun Gothic',sans-serif;--serif:var(--font);--num:var(--font);--w:min(100vw,560px)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;padding-bottom:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--font);overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;padding-bottom:96px}
 h1,h2,h3,p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button,.btn{min-height:46px;padding:8px 20px;border:1px solid var(--line);border-radius:26px;background:var(--card);cursor:pointer;font-weight:600;text-decoration:none;color:inherit;display:inline-flex;align-items:center;justify-content:center}
@@ -248,12 +251,14 @@ body:not(.out) .home h1{position:absolute;width:1px;height:1px;overflow:hidden;c
 .home .staffbar .btn,.home .staffbar button{padding:0 6px;letter-spacing:-.02em}
 .pins{display:grid;gap:12px}.home .pins details,.home .cards>.none{background:#6b4a7c;color:#fff;border:1px solid #b08d4f;border-radius:24px}.pins summary,.pins summary b,.pins .meta,.pins strong,.home .none .meta{color:#fff}.pins .meta,.home .none .meta{opacity:1;color:#f0e4f3}.pins strong{color:#f6dfae}.pins details :is(p,a:not(.btn),summary::after){color:#fff}.home .none svg{stroke:#f6dfae}.pins :focus-visible{outline-color:#f6dfae}
 .pins .facts{background:#ffffff1f}.pins .facts dt{color:#f0e4f3}.pins .files li{background:#fff;color:var(--ink);border-radius:14px;padding-inline:14px}.pins .files .meta{color:var(--soft)}
+.next .big,.head .big{letter-spacing:-.03em}.pins .meta,.home .none .meta,.tile .sub1,.dark .meta{font-weight:500}
+.ev .d{width:52px;flex:none}.ev .d b{white-space:nowrap;font-size:23px}.ev .d b small{font-size:14px}
 
 /* 들어오기와 설정 */
 .out nav{display:none}.gate{max-width:440px;margin:auto;padding:calc(var(--w)*.2) 20px 40px}.motto2{text-align:center;margin-bottom:34px}.motto2 p{color:var(--hot);font-size:15px;font-weight:500;margin-bottom:.8em}.motto2 h2{font:600 26px/1.5 var(--serif);letter-spacing:-.05em}
 .gate .card{display:grid;gap:14px;margin-bottom:18px}.gate .meta{text-align:center}.bad{color:#9a2f4b;font-weight:600}
-.code{font:600 28px/1.4 'IBM Plex Sans KR',sans-serif;letter-spacing:.1em;user-select:all;overflow-wrap:anywhere}.mem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.warn{background:#9a2f4b!important;color:#fff!important}
-.lo{display:block;font:500 13px/1.5 'IBM Plex Sans KR',sans-serif;color:var(--hot);letter-spacing:0}
+.code{font:600 28px/1.4 var(--font);letter-spacing:.1em;user-select:all;overflow-wrap:anywhere}.mem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.warn{background:#9a2f4b!important;color:#fff!important}
+.lo{display:block;font:500 13px/1.5 var(--font);color:var(--hot);letter-spacing:0}
 header .wrap>span{display:flex;align-items:center;gap:8px}.music{width:44px;min-height:44px;padding:0;font-size:17px;background:#fffc}
 .gate section>b{text-align:center;font-size:18px}.steps{list-style:none;counter-reset:n;display:grid;gap:14px;margin:4px 0;padding:0}.steps li{counter-increment:n;display:flex;gap:12px;align-items:flex-start;font-weight:500}.steps li::before{content:counter(n);flex:none;width:26px;height:26px;border-radius:50%;background:#ecdfec;text-align:center;font-weight:600;line-height:26px}.steps svg{vertical-align:-4px}.steps small{display:block;font-size:14px;font-weight:400;color:var(--hot)}.gate [hidden]{display:none}
 .out .gate .lift{border:1px solid #b08d4f;border-radius:24px}.out .gate .fill{background:#6b4a7c;border:1px solid #b08d4f}.out .gate button:not(.fill){border-color:#b08d4f}
@@ -553,7 +558,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '3071ebcb63d2';
+const VER = '90edfdf718dd';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -970,7 +975,7 @@ const draw = {
   word() {
     const s = data.sermon;
     return `<div class="wrap narrow">${head('주일 말씀', poster()?'<button data-do="sermon">제목과 기도문 고치기</button>':'')}<div class="cards">
-      <section class="card lift words">${s.items.map(([t,r],i) => t?`<div><span>${i+1}부</span><p class="serif">${esc(t)}<span class="meta" style="font-family:'IBM Plex Sans KR',sans-serif;letter-spacing:0">${esc(r)}</span></p></div>`:'').join('') || '<p class="empty">아직 말씀 제목이 없어요.</p>'}</section>
+      <section class="card lift words">${s.items.map(([t,r],i) => t?`<div><span>${i+1}부</span><p class="serif">${esc(t)}<span class="meta" style="letter-spacing:0">${esc(r)}</span></p></div>`:'').join('') || '<p class="empty">아직 말씀 제목이 없어요.</p>'}</section>
       ${s.pray.map((t,i) => t?`<section class="card dark"><h3 class="serif" style="font-size:22px">언약기도</h3><span class="meta">${short(s.date)} ${i+1}부 말씀</span><p class="pray">${esc(t)}</p></section>`:'').join('') || '<p class="empty">아직 올라온 기도문이 없어요.</p>'}</div></div>`;
   },
   mission() {
