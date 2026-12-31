@@ -219,6 +219,18 @@ body:not(.out) .home h1{position:absolute;width:1px;height:1px;overflow:hidden;c
 .home .cards>.card,.home .cards>details{border-radius:24px;border:1px solid #b08d4f}.home .lift{position:relative;padding:28px 26px}.home .lift::after{content:"";position:absolute;inset:6px;border:1px solid #b08d4f80;border-radius:17px;pointer-events:none}
 .home .cards .staffbar>*,.home .next .btn,.home .next button,.home .lift>.btn,.home .cards>.top .btn{border-radius:99px;border:1px solid #b08d4f;font-size:16px}
 .home .cards .fill:not(.tile *){background:#6b4a7c;color:#fff}.home .cards>.top .btn{min-height:36px;padding:2px 14px;font-size:14px;color:#75551d;background:#fffdf9}
+/* 회계 */
+.sub .msum,.sub .mpart{position:relative;border:1px solid #b08d4f;border-radius:24px;padding:24px}.msum::before,.mpart::before{content:"";position:absolute;inset:6px;border:1px solid #b08d4f80;border-radius:17px;pointer-events:none}
+.msum strong{display:block;font:600 32px/1.35 var(--serif);letter-spacing:-.03em;margin:2px 0 12px;overflow-wrap:anywhere}.msum p{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #e6dccb}.msum p b,.mrow>b,.mh b{white-space:nowrap;font-weight:600}.msum .in,.mpart .in{color:#47598a}.msum .out,.mpart .out{color:#7c4a63}
+.msum button{min-height:36px;padding:2px 14px;font-size:14px;border-color:#b08d4f;color:#75551d}
+.mh{display:flex;justify-content:space-between;gap:12px;padding-bottom:10px;font:600 19px/1.4 var(--serif)}.mrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px;align-items:baseline;padding:4px 0;border-top:1px solid #eee5d8}.mrow small{font-size:14px;color:#6b5a70}
+.mrow .edit{display:block;justify-content:flex-start;min-height:44px;width:100%;padding:6px 0;border:0;background:none;text-align:left;border-radius:6px;font-weight:500;overflow-wrap:anywhere}.mrow .slipbtn{display:block;min-height:36px;padding:0 0 8px;margin-top:-6px;border:0;background:none;color:#75551d;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.pick2{display:flex;gap:8px;border:0;padding:0;margin:0}.pick2 label{flex:1;position:relative}.pick2 input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}.pick2 span{display:grid;place-items:center;min-height:48px;border:1px solid #b08d4f;border-radius:99px;font-weight:600;background:#fff}.pick2 input:checked+span{background:#6b4a7c;color:#fff}.pick2 input:focus-visible+span{outline:3px solid #a98bc4;outline-offset:2px}
+.lab{display:block;font-weight:600;margin-bottom:6px}.slipadd{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.slipadd .btn{display:grid;place-items:center;text-align:center;min-height:48px;border:1px solid #b08d4f;padding:6px 8px;position:relative;margin:0;cursor:pointer}.slipadd .btn:focus-within{outline:3px solid #a98bc4;outline-offset:2px}.slip{display:flex;align-items:center;gap:12px}.slip span{flex:1}.slip .pic{width:64px;height:64px;min-height:0;padding:0;border-radius:12px;overflow:hidden;background:#e9dfe6}.slip img{width:100%;height:100%;object-fit:cover;display:block}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0;padding:0;margin:0;border:0;min-height:0}
+[data-page=money] .fill,form[data-type=money] .fill{background:#6b4a7c;border:1px solid #b08d4f;color:#fff}[data-page=money] .wide{border-color:#b08d4f}
+.mon{display:flex;justify-content:center;align-items:center;gap:10px;margin:-4px 0 8px;font:600 22px/1.4 var(--serif)}.mon button{width:48px;min-height:44px;padding:0;border:0;background:none;display:grid;place-items:center;color:#75551d}
+.mon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* 들어오기와 설정 */
 .out nav{display:none}.gate{max-width:440px;margin:auto;padding:calc(var(--w)*.2) 20px 40px}.motto2{text-align:center;margin-bottom:34px}.motto2 p{color:var(--hot);font-size:15px;font-weight:500;margin-bottom:.8em}.motto2 h2{font:600 26px/1.5 var(--serif);letter-spacing:-.05em}
@@ -263,7 +275,7 @@ const load = (k, other) => { try { return JSON.parse(localStorage.getItem(k)) ??
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 const sb = supabase.createClient(window.APP.url, window.APP.key, {auth:{storageKey:'yw-login'}});
 const blank = () => ({v:7, sermon:{date:key(lastSunday()), items:[['',''],['',''],['','']], pray:['','','']}, reading:{date:'',text:''}, raised:null, duty:['','','','','','',''],
-  fixed:[], plan:[[],[],[]], covOf:[0,0,0], on:{}, off:{}, camp:{date:'',time:'',place:'',note:''}, regular:[], events:[], helps:[], notices:[], urgent:null, people:[], attend:{}, photos:[], photoBy:'staff',
+  fixed:[], plan:[[],[],[]], covOf:[0,0,0], on:{}, off:{}, camp:{date:'',time:'',place:'',note:''}, regular:[], events:[], helps:[], notices:[], urgent:null, people:[], attend:{}, photos:[], photoBy:'staff', money:null,
   prayers:[1,2,3].map(() => ({time:'',name:'',zoom:'',offline:false,place:''}))});
 let data = blank(), role = '', uid = '', stamp = '', base = null, pushing = false, slow = false;
 let draft = load('yw-draft', null);           // 쓰다 만 글
@@ -296,6 +308,7 @@ function rows(d) {
   t.goings = u?.going ? {[u.id]:{urgent_id:u.id}} : {};
   t.options = {1:{photo_by:d.photoBy}};         // 보내지는 않고, 바뀌면 화면을 다시 그리려고 비교만 해요
   t.photos = by(d.photos.map(x => ({id:x.id, title:x.title, date:x.date, path:x.path, size:x.size})));
+  if (staff() && d.money) t.money = by(d.money.map(x => ({id:x.id, date:x.date, kind:x.kind, what:x.what, amount:x.amount, receipt:x.receipt||'', size:x.size||0})));
   if (staff()) {
     t.people = by(d.people.map(x => ({id:x.id, name:x.name, team:x.team||'', lead:!!x.lead, consent:true})));
     t.attendance = Object.fromEntries(Object.entries(d.attend).flatMap(([date,m]) => Object.entries(m).filter(([p]) => t.people[p]).map(([person_id,marks]) => [date+'|'+person_id, {date, person_id, marks}])));
@@ -310,12 +323,13 @@ async function all(q) {                         // 한 번에 1000줄까지만 �
 async function fetchAll() {
   const get = (t, o, n) => { const q = () => { let x = sb.from(t).select('*'); for (const [c,up] of o) x = x.order(c, {ascending:up}); return x; }; return n ? q().limit(n).then(r => { if (r.error) throw r.error; return r.data; }) : all(q); };
   const none = Promise.resolve([]), P = poster(), S = staff();
-  const [prayers, duty, readings, sermons, raised, camp, regulars, events, fixed, plans, helps, names, notices, files, posts, parts, urgents, goings, people, attend, photos, options] = await Promise.all([
+  const [prayers, duty, readings, sermons, raised, camp, regulars, events, fixed, plans, helps, names, notices, files, posts, parts, urgents, goings, people, attend, photos, options, money] = await Promise.all([
     get('prayers',[['slot',true]]), get('duty',[['day',true]]), get('readings',[['date',false]],1), get('sermons',[['date',false]],1), get('raised',[['date',true]],1), get('camp',[['only_one',true]]),
     get('regulars',[['created_at',true]]), get('events',[['date',true],['id',true]]), P?get('fixed_items',[['pos',true],['id',true]]):none, P?get('plans',[['slot',true]]):none,
     get('helps',[['created_at',true],['id',true]]), get('help_names',[['created_at',true],['id',true]]), get('notices',[['created_at',false],['id',true]],300), get('files',[['name',true],['id',true]]),
     get('posts',[['date',false],['slot',false]],60), get('post_parts',[['post_id',true],['pos',true]]), get('urgents',[['at',false]],5), get('goings',[['urgent_id',true],['user_id',true]]),
-    S?get('people',[['team',true],['name',true],['id',true]]):none, S?get('attendance',[['date',true],['person_id',true]]):none, get('photos',[['date',false],['created_at',true],['id',true]]), get('options',[['only_one',true]])]);
+    S?get('people',[['team',true],['name',true],['id',true]]):none, S?get('attendance',[['date',true],['person_id',true]]):none, get('photos',[['date',false],['created_at',true],['id',true]]), get('options',[['only_one',true]]),
+    S?get('money',[['date',true],['created_at',true],['id',true]]).catch(e => { if (['42P01','PGRST205'].includes(e.code)) return null; throw e; }):null]);     // 회계 자리가 아직 없으면 칸을 숨겨요
   const d = blank(), s = sermons[0], r = readings[0], u = urgents.find(x => +new Date(x.until) > Date.now()), hm = t => t ? String(t).slice(0,16) : '';
   d.prayers = prayers.map(({name,time,offline,place,zoom,hidden}) => ({time,name:name === '현장 기도회' ? '정시기도회' : name,zoom,offline,place,...(hidden?{hidden:true}:{})})); duty.forEach(x => d.duty[x.day] = x.name);
   if (r) d.reading = {date:r.date, text:r.text}; if (s) d.sermon = {date:s.date, items:s.items, pray:s.pray}; if (raised[0]) d.raised = {amount:raised[0].amount, date:raised[0].date};
@@ -329,13 +343,14 @@ async function fetchAll() {
     ...notices.map(x => ({id:x.id, kind:x.kind, title:x.title, body:x.body, date:x.date, when:hm(x.when_at), place:x.place||'', fee:x.fee||'', link:x.link||'', pin:x.pin, staff:x.staff_only, edited:x.edited, files:files.filter(f => f.notice_id === x.id).map(f => ({id:f.id, name:f.name, size:f.size, type:f.type}))}))];
   if (u) d.urgent = {id:u.id, text:u.text, place:u.place, staff:u.staff_only, help:u.help_id||undefined, at:+new Date(u.at), until:+new Date(u.until), going:goings.some(g => g.urgent_id === u.id && g.user_id === uid)};
   d.photos = photos.map(x => ({id:x.id, title:x.title, date:x.date, path:x.path, size:x.size, by:x.user_id})); d.photoBy = options[0]?.photo_by || 'staff';
+  d.money = money && money.map(({id,date,kind,what,amount,receipt,size}) => ({id,date,kind,what,amount:+amount,receipt,size}));
   d.people = people.map(({id,name,team,lead}) => ({id,name,team,lead})); attend.forEach(x => (d.attend[x.date] ||= {})[x.person_id] = x.marks);
   return d;
 }
 
 /* 바뀐 것만 보내기 */
 const KEYS = {prayers:['slot'], duty:['day'], readings:['date'], sermons:['date'], raised:['only_one'], camp:['only_one'], plans:['slot'], attendance:['date','person_id']};
-const ORDER = ['prayers','duty','readings','sermons','raised','camp','regulars','events','fixed_items','plans','helps','help_names','notices','files','posts','urgents','goings','people','attendance','photos'];
+const ORDER = ['prayers','duty','readings','sermons','raised','camp','regulars','events','fixed_items','plans','helps','help_names','notices','files','posts','urgents','goings','people','attendance','money','photos'];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function changes() {
   const now = rows(data), out = [];
@@ -497,6 +512,7 @@ const takeFile = async id => { const r = await sb.storage.from('files').download
 async function tidyFiles() {                    // 지운 공지의 파일은 하루 뒤에 정리
   if (!staff()) return; const {data:list} = await sb.storage.from('files').list('', {limit:1000}); const used = await all(() => sb.from('files').select('path').order('path')), have = new Set(used.map(x => x.path));
   const old = (list||[]).filter(x => x.id && !have.has(x.name) && Date.now()-new Date(x.created_at) > 86400000).map(x => x.name); if (old.length) await sb.storage.from('files').remove(old);
+  if (data.money) { const mine = new Set((await all(() => sb.from('money').select('receipt').order('id'))).map(x => x.receipt)), {data:l} = await sb.storage.from('receipts').list('', {limit:1000}), gone = (l||[]).filter(x => x.id && !mine.has(x.name) && Date.now()-new Date(x.created_at) > 86400000).map(x => x.name); if (gone.length) await sb.storage.from('receipts').remove(gone); }
   const keepIt = new Set((await all(() => sb.from('photos').select('path').order('path'))).flatMap(x => [x.path, x.path+'-s'])), {data:dirs} = await sb.storage.from('photos').list('', {limit:1000});
   for (const f of dirs||[]) { const {data:l} = await sb.storage.from('photos').list(f.name, {limit:1000}), gone = (l||[]).filter(x => x.id && !keepIt.has(f.name+'/'+x.name) && Date.now()-new Date(x.created_at) > 86400000).map(x => f.name+'/'+x.name); if (gone.length) await sb.storage.from('photos').remove(gone); }
 }
@@ -514,7 +530,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '970360158709';
+const VER = '9c7729413786';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -555,8 +571,8 @@ async function getFile(id) {
 /* ===== 4. 화면 그리기 ===== */
 const LINK = location.origin + location.pathname;
 const pages = {today:'오늘', notices:'공지', prayer:'기도·모임', help:'헌신', attendance:'출석'};
-const more = {word:'today', mission:'today', bundle:'notices', post:'notices', month:'notices', gallery:'today', setup:'prayer'};     // 안쪽 화면과 돌아갈 곳
-const STAFF = ['attendance','post'], GOAL = 140000000;
+const more = {word:'today', mission:'today', bundle:'notices', post:'notices', month:'notices', money:'today', gallery:'today', setup:'prayer'};     // 안쪽 화면과 돌아갈 곳
+const STAFF = ['attendance','post','money'], GOAL = 140000000;
 const page = () => { const h = location.hash.slice(1).split('/')[0]; return (pages[h] || more[h]) && (!STAFF.includes(h) || staff() || (h === 'post' && poster())) ? h : 'today'; };
 const won = n => Number(n).toLocaleString('ko-KR') + '원';
 const short = k => { const d = toDate(k); return `${d.getMonth()+1}월 ${d.getDate()}일`; };
@@ -621,14 +637,40 @@ async function photoUrl(names) {
   return Object.fromEntries(names.map(n => [n, links[n]?.[0] || '']));
 }
 const putPhoto = async (x, big, small) => { const o = {contentType:'image/jpeg', cacheControl:'31536000'}; await ok(PB().upload(x.path, big, o)); await ok(PB().upload(x.path+'-s', small, o)); };
+const putSlip = (id, b) => ok(sb.storage.from('receipts').upload(id, b, {contentType:'image/jpeg'})), slipUrl = async id => (await ok(sb.storage.from('receipts').createSignedUrl(id, 3600))).signedUrl;
 const dropPhoto = x => setTimeout(() => { if (!data.photos.some(y => y.path === x.path)) PB().remove([x.path, x.path+'-s']); }, 10000);      // 취소할 시간이 지나면 완전히 지우기
 /*END*/
+/* 회계: 임원만 봐요. 처음 있던 돈(start)은 넘어온 돈으로 세요 */
+let moneyAt = 0;
+const digits = t => +String(t).replace(/\D/g,'') || 0;
+const moneyMonth = () => { const n = new Date(); return key(new Date(n.getFullYear(), n.getMonth()+moneyAt, 1)).slice(0,7); };
+function moneyOf(k) {
+  const add = l => l.reduce((n,x) => n + x.amount, 0), all = data.money, now = all.filter(x => x.date.startsWith(k)).sort((a,b) => a.date.localeCompare(b.date));
+  const list = t => now.filter(x => x.kind === t), past = all.filter(x => x.date.slice(0,7) < k), before = add(past.filter(x => x.kind !== 'out')) - add(past.filter(x => x.kind === 'out')) + add(list('start'));
+  return {before, ins:list('in'), outs:list('out'), in:add(list('in')), out:add(list('out')), left:before + add(list('in')) - add(list('out'))};
+}
+const moneyRow = x => `<div class="mrow"><small>${toDate(x.date).getMonth()+1}/${toDate(x.date).getDate()}</small><span><button class="edit" data-do="money" data-mid="${esc(x.id)}" aria-label="${esc(x.what)} 고치기">${esc(x.what)}</button>${x.receipt?`<button class="slipbtn" data-slip="${esc(x.receipt)}">영수증 보기</button>`:''}</span><b>${x.amount.toLocaleString('ko-KR')}</b></div>`;
+const moneyText = () => { const k = moneyMonth(), m = moneyOf(k), row = x => `${toDate(x.date).getMonth()+1}/${toDate(x.date).getDate()} ${x.what} ${won(x.amount)}`; return `[${+k.slice(5)}월 회계]\n넘어온 돈 ${won(m.before)}\n들어온 돈 ${won(m.in)}\n나간 돈 ${won(m.out)}\n남은 돈 ${won(m.left)}${m.ins.length?'\n\n들어온 돈\n'+m.ins.map(row).join('\n'):''}${m.outs.length?'\n\n나간 돈\n'+m.outs.map(row).join('\n'):''}`; };
+const slipHtml = v => { const x = v.files?.[0]; return x ? `<div class="slip"><button type="button" class="pic" data-slip="${esc(x.id)}" aria-label="영수증 크게 보기"><img alt="" ${urls[x.id]?`src="${esc(urls[x.id])}"`:''}></button><span>영수증을 붙였어요</span><button type="button" data-do="slipoff">빼기</button></div>`
+  : `<div class="two slipadd"><label class="btn">영수증 찍기<input id="f-shot" class="sr" type="file" accept="image/*" capture="environment"></label><label class="btn">사진첩에서 고르기<input id="f-album" class="sr" type="file" accept="image/*"></label></div>`; };
+const drawSlip = async () => { const b = $('#slip'); if (!b) return; b.innerHTML = slipHtml(draft.v); const id = draft.v.files?.[0]?.id; if (id && !urls[id]) try { urls[id] = await slipUrl(id); const i = $('#slip img'); if (i && draft?.v.files?.[0]?.id === id) i.src = urls[id]; } catch (e) { console.warn(e); } };
+document.addEventListener('input', e => { if (e.target.id !== 'f-won') return; const n = digits(e.target.value); e.target.value = n || /0/.test(e.target.value) ? n.toLocaleString('ko-KR') : ''; }, true);
+document.addEventListener('change', async e => {
+  if (!/^f-(shot|album)$/.test(e.target.id)) return; const f = e.target.files[0], form = e.target.form; if (!f) return; busy++; $('#slip').innerHTML = '<p class="meta" role="status">영수증을 올리는 중이에요.</p>';
+  try { const b = await shrink(f, 1600, .8), id = newId(); await putSlip(id, b); urls[id] = URL.createObjectURL(b); if (draft && form.isConnected) { draft.v = {...draft.v, files:[{id, size:b.size}]}; keep('yw-draft', draft); } }
+  catch (x) { console.warn(x); toast('영수증을 올리지 못했어요. 다시 해 주세요.'); }
+  busy--; if (form.isConnected) drawSlip();
+});
+async function viewSlip(id) {
+  const d = photoBox(); viewing = ''; d.innerHTML = `<div class="view"><img alt="영수증" src="${esc(urls[id]||'')}"></div><div class="row"><button data-shut>닫기</button></div>`; if (!d.open) d.showModal(); d.querySelector('[data-shut]').focus({preventScroll:true});
+  if (!urls[id]) try { urls[id] = await slipUrl(id); d.querySelector('img').src = urls[id]; } catch (e) { console.warn(e); toast('영수증을 불러오지 못했어요. 다시 눌러 주세요.'); }
+}
 const urls = {};                               // 이미 불러온 사진 주소
 const photoTile = x => `<button class="ph" data-photo="${esc(x.id)}" aria-label="${esc(x.title||nice(x.date))} 사진 크게 보기"><img alt="" data-src="${esc(x.path)}-s" ${urls[x.path+'-s']?`src="${esc(urls[x.path+'-s'])}"`:''}></button>`;
 const galleryTile = () => { const x = data.photos[0]; return x ? `<a class="tile g shot" href="#gallery"><img alt="" data-src="${esc(x.path)}-s" ${urls[x.path+'-s']?`src="${esc(urls[x.path+'-s'])}"`:''}><span class="meta">갤러리</span><b>사진 ${data.photos.length}장</b></a>` : tile('갤러리', '우리 사진', canPhoto()?'첫 사진을 올려 보세요':'곧 올라와요', '', '', '#gallery'); };
 const HUE = {'오늘의 말씀':'w', '주일 말씀':'w', '정시기도회':'w', '현장캠프':'c', '월별 일정':'m', '갤러리':'g'};
 /* 첫 화면의 네모 칸: 크기는 모두 같고 색만 달라요 */
-const TINT = {sun:'#f1e8dc', pray:'#e9dfe6', money:'#e4d8c6', camp:'#f8f1df', clean:'#f3dfda', tea:'#e3e2d6', month:'#fdfaf4', photo:'#e9dfe6'};   // 은은하게, 가까운 칸끼리는 다른 색 (money는 회계 자리)
+const TINT = {sun:'#f1e8dc', pray:'#e9dfe6', money:'#e3e6ea', camp:'#f8f1df', clean:'#f3dfda', tea:'#e3e2d6', month:'#fdfaf4', photo:'#e9dfe6'};   // 은은하게, 가까운 칸끼리는 다른 색 (money는 회계 자리)
 const tint = (k, html) => html.replace(' class="tile', ` style="--c:${TINT[k]}" class="tile`);
 const tile = (name, big, sub, act, note, to) => `<${to?`a href="${to}"`:'section'} class="tile ${HUE[name]||(/할게요|신청 취소/.test(act||'')?'h':'c')}"><span class="meta">${esc(name)}</span><b>${esc(big)}</b>${sub?`<span class="sub1">${esc(sub)}</span>`:''}${note?`<span class="sub1">${esc(note)}</span>`:''}${act?`<div class="do">${act}</div>`:to?`<i class="do">${ARROW}</i>`:''}</${to?'a':'section'}>`;
 async function fillPhotos() {                   // 화면에 보이는 사진만 불러오기
@@ -659,9 +701,13 @@ async function sendPhotos(v, list) {
   sending = false; show(); toast(`${done}장 올렸어요.${fail?` ${fail}장은 올리지 못했어요. 다시 골라 주세요.`:''}`);
 }
 let viewing = '';
+function photoBox() {
+  if (!$('#photo')) { const d = document.createElement('dialog'); d.id = 'photo'; document.body.append(d); d.addEventListener('close', () => viewing = ''); let sx = 0; d.addEventListener('touchstart', e => sx = e.touches[0].clientX, {passive:true}); d.addEventListener('touchend', e => { const m = e.changedTouches[0].clientX-sx; if (Math.abs(m) > 60) d.querySelector(m < 0 ? '[data-step="1"]' : '[data-step="-1"]')?.click(); }); }
+  return $('#photo');
+}
 async function viewPhoto(id) {
   const i = data.photos.findIndex(x => x.id === id), x = data.photos[i], box = $('#photo'); if (!x) { if (box?.open) box.close(); return; } viewing = id;
-  if (!box) { const d = document.createElement('dialog'); d.id = 'photo'; document.body.append(d); d.addEventListener('close', () => viewing = ''); let sx = 0; d.addEventListener('touchstart', e => sx = e.touches[0].clientX, {passive:true}); d.addEventListener('touchend', e => { const m = e.changedTouches[0].clientX-sx; if (Math.abs(m) > 60) d.querySelector(m < 0 ? '[data-step="1"]' : '[data-step="-1"]')?.click(); }); }
+  photoBox();
   const d = $('#photo'), b = (n, t) => data.photos[i+n] ? `<button data-step="${n}">${t}</button>` : '<span></span>';
   d.innerHTML = `<div class="view"><img alt="${esc(x.title||'사진')}" src="${esc(urls[x.path]||urls[x.path+'-s']||'')}"></div><p>${esc(x.title)}${x.title?' · ':''}${nice(x.date)}</p><div class="row">${b(-1,'이전')}${mayDrop(x)?'<button data-drop-photo>지우기</button>':''}<button data-shut>닫기</button>${b(1,'다음')}</div>`;
   if (!d.open) d.showModal(); d.querySelector('[data-shut]').focus({preventScroll:true});
@@ -857,6 +903,7 @@ const draw = {
       <div class="tiles">${[               // 비슷한 것끼리: 말씀과 기도, 현장, 헌신, 일정과 사진
         tint('sun', tile('주일 말씀', `${short(data.sermon.date)} 말씀`, '제목과 언약기도', '', '', '#word')),
         tint('pray', tile('정시기도회', times || '시간 미정', '시간과 줌 주소', '', '', '#prayer')),
+        ...(staff() && data.money ? [tint('money', tile('회계 (임원만 보여요)', `${new Date().getMonth()+1}월 회계`, '남은 돈과 내역', '', '', '#money'))] : []),
         tint('camp', tile('현장캠프', camp().date ? `${dayName(camp().date)}${camp().time?' '+clock(camp().time):''}` : '날짜 미정', camp().place || '장소 미정', staff() ? `<button data-do="camp">${camp().date?'고치기':'넣기'}</button>` : '', camp().note)),
         ...helps().filter(h => !teach(h)).slice(0,2).map((h,i) => tint(i ? 'tea' : 'clean', tile(h.date ? helpWhen(h) : '헌신', h.what, helpCount(h), joinBtn(h)))),
         tint('month', month),
@@ -912,6 +959,16 @@ const draw = {
       <div class="top" id="dayhead"><h2>${day?nice(day):'이 달의 행사'}</h2>${day?'<button data-day="">이 달 행사 보기</button>':''}</div>
       <section class="card evs">${rows.map(eventRow).join('') || `<p class="empty">${day?'이 날은 일정이 없어요.':'이 달에는 아직 넣은 행사가 없어요. 날짜를 누르면 그날 일정을 볼 수 있어요.'}</p>`}</section>
       ${data.regular.length?`<div class="top"><h2>매주 있는 일정</h2></div><section class="card reg">${regRows()}</section>`:''}</div>`;
+  },
+  money() {
+    if (!data.money) return `<div class="wrap narrow">${head('회계')}<section class="card"><p class="empty">회계를 아직 준비하고 있어요.</p></section></div>`;
+    const k = moneyMonth(), m = moneyOf(k), start = data.money.find(x => x.kind === 'start'), part = (t, l, n, c) => `<section class="card mpart"><div class="mh"><b>${t}</b><b class="${c}">${won(n)}</b></div>${l.map(moneyRow).join('') || '<p class="empty">아직 없어요.</p>'}</section>`;
+    return `<div class="wrap narrow">${head('회계', '<button class="fill" data-do="money">내역 넣기</button>')}
+      <div class="mon"><button data-mmonth="-1" aria-label="지난달">${BACK}</button><b>${+k.slice(0,4)}년 ${+k.slice(5)}월</b><button data-mmonth="1" aria-label="다음 달">${ARROW}</button></div>
+      <div class="cards"><section class="card msum"><span class="meta">${moneyAt?`${+k.slice(5)}월 말에 남은 돈`:'지금 남은 돈'}</span><strong>${won(m.left)}</strong><p><span>지난달에서 넘어온 돈</span><b>${won(m.before)}</b></p><p><span>들어온 돈</span><b class="in">${m.in?"+":""}${won(m.in)}</b></p><p><span>나간 돈</span><b class="out">${m.out?"-":""}${won(m.out)}</b></p>
+        <button data-do="moneystart" ${start?`data-mid="${esc(start.id)}"`:''}>${start?'처음 있던 돈 고치기':'처음 있던 돈 넣기'}</button></section>
+      ${part('들어온 돈', m.ins, m.in, 'in')}${part('나간 돈', m.outs, m.out, 'out')}
+      ${m.ins.length+m.outs.length?'<p class="meta" style="text-align:center">내역 이름을 누르면 고칠 수 있어요.</p><button class="wide" data-do="moneycopy">카톡용 문구 복사</button>':''}</div></div>`;
   },
   gallery() {
     const groups = new Map(); for (const x of data.photos) { const k = x.date+'|'+x.title; groups.set(k, [...(groups.get(k)||[]), x]); }
@@ -979,7 +1036,7 @@ function show() {
   const now = page(), up = more[now]; document.body.dataset.page = now;
   $('#stage').className = 'stage ' + (now==='today' ? 'home' : now==='mission' ? 'sub mission' : 'sub');
   const pic = SKY[now==='mission' ? 'deep' : 'dawn']; if ($('#sky').src !== pic) $('#sky').src = pic;
-  $('#bar').innerHTML = `${up?`<a class="back" href="#${up}">${BACK}${pages[up]}</a>`:'<h1>예수사랑교회 1여전도회</h1>'}<span>${now==='mission'?'우리의 미션':now==='post'?'팀장과 임원만 보여요':now==='word'?short(data.sermon.date):short(key(new Date()))+' '+'일월화수목금토'[new Date().getDay()]}${musicBtn(now)}</span>`;
+  $('#bar').innerHTML = `${up?`<a class="back" href="#${up}">${BACK}${pages[up]}</a>`:'<h1>예수사랑교회 1여전도회</h1>'}<span>${now==='mission'?'우리의 미션':now==='money'?'임원만 보여요':now==='post'?'팀장과 임원만 보여요':now==='word'?short(data.sermon.date):short(key(new Date()))+' '+'일월화수목금토'[new Date().getDay()]}${musicBtn(now)}</span>`;
   $('#main').innerHTML = draw[now]();
   $('#nav').innerHTML = Object.entries(pages).filter(([k]) => k!=='attendance'||staff()).map(([k,v]) => `<a href="#${k}" ${k===(up||now)?'aria-current="page"':''}>${svg(ICON[k],24)}${v}</a>`).join('');
   document.querySelectorAll('[data-role]').forEach(b => b.setAttribute('aria-pressed', b.dataset.role===role));
@@ -1047,6 +1104,11 @@ const forms = {
     <div class="two"><label>장소 (선택)<input id="f-hp" name="place" maxlength="40" value="${esc(v.place||'')}"></label><label>필요한 인원 (선택)<input id="f-hn" name="need" type="number" inputmode="numeric" min="1" max="90" value="${esc(v.need||'')}"></label></div>
     <label>전할 말 (선택)<input id="f-hm" name="note" maxlength="80" value="${esc(v.note||'')}"></label>`,
   join: v => `<h2>${v.mode==='other'?'신청한 분 이름':'이름을 적어 주세요'}</h2><input type="hidden" name="mode" value="${esc(v.mode||'')}"><label>이름<input id="f-me" name="name" required maxlength="20" autocomplete="name" value="${esc(v.name||'')}"></label>${v.mode==='other'?'':'<p class="meta">처음 한 번만 적으면 다음부터는 한 번만 누르면 돼요. 신청한 이름은 모두에게 보여요.</p>'}`,
+  money: v => v.kind === 'start' ? `<h2>처음 있던 돈</h2><p class="meta">앱에 회계를 적기 시작할 때 가지고 있던 돈이에요. 한 번만 넣으면 돼요.</p><input type="hidden" name="kind" value="start"><label>날짜<input id="f-md" type="date" name="date" required value="${esc(v.date||'')}"></label><label>금액 (원)<input id="f-won" name="amount" inputmode="numeric" required autocomplete="off" value="${v.amount===undefined||v.amount===''?'':digits(v.amount).toLocaleString('ko-KR')}"></label>${v.id?'<button type="button" data-do="moneydel">지우기</button>':''}`
+    : `<h2>내역 ${v.id?'고치기':'넣기'}</h2><fieldset class="pick2"><legend class="sr">들어온 돈인지 나간 돈인지</legend>${[['in','들어온 돈'],['out','나간 돈']].map(([k,t]) => `<label><input type="radio" name="kind" value="${k}" ${(v.kind||'out')===k?'checked':''}><span>${t}</span></label>`).join('')}</fieldset>
+    <label>금액 (원)<input id="f-won" name="amount" inputmode="numeric" required autocomplete="off" placeholder="숫자만 적어 주세요" value="${v.amount===undefined||v.amount===''?'':digits(v.amount).toLocaleString('ko-KR')}"></label>
+    <label>내용<input id="f-text" name="what" required maxlength="60" autocomplete="off" placeholder="예: 주일 다과" value="${esc(v.what||'')}"></label>${v.id?'':`<div class="chips">${[...new Set(data.money.filter(x => x.kind !== 'start').sort((a,b) => b.date.localeCompare(a.date)).map(x => x.what))].slice(0,6).map(q => `<button type="button" data-quick="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
+    <label>날짜<input id="f-md" type="date" name="date" required value="${esc(v.date||'')}"></label><div><b class="lab">영수증 (없어도 돼요)</b><div id="slip">${slipHtml(v)}</div></div>${v.id?'<button type="button" data-do="moneydel">이 내역 지우기</button>':''}`,
   raised: v => `<h2>지금까지 모인 금액</h2><label>금액 (원)<input id="f-raised" name="amount" type="number" inputmode="numeric" min="0" step="1" required placeholder="숫자만 적어 주세요" value="${esc(v.amount??'')}"></label><p class="meta">적은 날짜와 함께 모두에게 보여요.</p>`,
   person: v => `<h2>${v.id?'회원 고치기':'회원 추가'}</h2><label>이름<input id="f-name" name="name" required maxlength="20" value="${esc(v.name||'')}"></label>
     <label>팀<input id="f-team" name="team" maxlength="12" list="teams" value="${esc(v.team||'')}"></label><datalist id="teams">${teams().map(t => `<option>${esc(t)}</option>`).join('')}</datalist>${v.id?'':'<label class="check"><input id="f-yes" type="checkbox" name="yes" required>명단에 넣어도 된다고 동의받았어요</label>'}${v.id?`<label class="check"><input id="f-lead" type="checkbox" name="lead" ${v.lead?'checked':''}>팀장</label><button type="button" data-do="persondel">명단에서 빼기</button>`:''}`
@@ -1123,6 +1185,10 @@ $('#dlg').addEventListener('submit', e => {
     if (v.mode !== 'other') { me = {id:uid, name}; keep('yw-me', me); }
     if (v.mode === 'rename') data.helps.forEach(x => x.names.forEach(y => { if (y.id === me.id) y.name = name; }));
     else if (h) { clear(); $('#dlg').close(); return addName(h, v.mode === 'other' ? {id:newId(), name} : me); }
+  } else if (type === 'money') {
+    const amount = digits(v.amount), what = v.kind === 'start' ? '처음 있던 돈' : v.what.trim(), file = v.files?.[0]; if (!what) return toast('내용을 적어 주세요.'); if (!amount && v.kind !== 'start') return toast('금액을 적어 주세요.'); if (amount > 1e11) return toast('금액을 다시 확인해 주세요.');
+    const old = data.money.find(x => x.id === v.id), x = {date:v.date, kind:v.kind, what, amount, receipt:file?.id||'', size:file?.size||0}, d = toDate(v.date), n = new Date();
+    old ? Object.assign(old, x) : data.money.push({id:newId(), ...x}); moneyAt = (d.getFullYear()-n.getFullYear())*12 + d.getMonth()-n.getMonth();
   } else if (type === 'raised') { data.raised = {amount:Number(v.amount), date:key(new Date())};
   } else if (type === 'fixed') {
     if (!v.title.trim()) return toast('항목 이름을 적어 주세요.');
@@ -1143,6 +1209,8 @@ document.addEventListener('click', e => {
   if (d.quick) { const i = $('#f-text'); i.value = d.quick; i.dispatchEvent(new Event('input',{bubbles:true})); }
 
   if (d.photo) viewPhoto(d.photo);
+  if (d.slip) viewSlip(d.slip);
+  if (d.mmonth) { moneyAt += +d.mmonth; const y = scrollY; show(); scrollTo(0,y); $(`[data-mmonth="${d.mmonth}"]`)?.focus({preventScroll:true}); }
   if (d.step) { const i = data.photos.findIndex(x => x.id === viewing); if (data.photos[i+ +d.step]) viewPhoto(data.photos[i+ +d.step].id); }
   if ('shut' in d) $('#photo').close();
   if ('dropPhoto' in d) { const old = data.photos, x = old.find(y => y.id === viewing); $('#photo').close(); data.photos = old.filter(y => y !== x); save(); show(); dropPhoto(x); toast('사진을 지웠어요.', () => { data.photos = old; save(); show(); }); }
@@ -1199,6 +1267,11 @@ document.addEventListener('click', e => {
     urgentcopy: () => { const h = data.helps.find(y => y.id === data.urgent.help); copyText(h ? helpText(h) : `[급한 알림] ${data.urgent.text}${data.urgent.place?'\n장소: '+data.urgent.place:''}`, data.urgent.staff); },
     reading: () => open('reading', {text: data.reading?.date === key(new Date()) ? data.reading.text : ''}),
     photos: () => open('photos', {}),
+    money: () => { const x = data.money.find(y => y.id === d.mid); open('money', x ? {...x, files:x.receipt?[{id:x.receipt, size:x.size}]:[]} : {kind:'out', date:moneyAt ? moneyMonth()+'-01' : key(new Date()), files:[]}); drawSlip(); },
+    moneystart: () => { const x = data.money.find(y => y.id === d.mid); open('money', x ? {...x} : {kind:'start', date:key(new Date())}); },
+    moneydel: () => { const old = data.money; data.money = old.filter(x => x.id !== draft.v.id); clear(); $('#dlg').close(); save(); show(); toast('내역을 지웠어요.', () => { data.money = old; save(); show(); }); },
+    moneycopy: () => copyText(moneyText(), true),
+    slipoff: () => { draft.v = {...draft.v, files:[]}; keep('yw-draft', draft); drawSlip(); },
     sermon: () => { const s = data.sermon; open('sermon', {date:s.date, of0:data.covOf[0], of2:data.covOf[2], ...Object.fromEntries(s.items.flatMap(([t,r],i) => [['t'+i,t],['r'+i,r],['p'+i,s.pray[i]]]))}); },
     camp: () => open('camp', {...camp()}),
     regular: () => open('regular', {...data.regular.find(x => x.id === d.reg)}),
