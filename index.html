@@ -564,7 +564,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '7d5956b9a711';
+const VER = '2106662f6f2d';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -708,12 +708,14 @@ function drawDues() {
 addEventListener('input', e => { if (e.target.id === 'duewho') { dueFind = e.target.value; drawDues(); } });
 const TUBE = {name:'바이블맘앤키즈', home:'https://www.youtube.com/channel/UCDNGIVW4eVCC63Tgw0CWo_Q', list:'UUDNGIVW4eVCC63Tgw0CWo_Q'};   // 여전도회 유튜브 채널. list는 올린 영상 전체 (UC를 UU로)
 const phone = () => matchMedia('(pointer:coarse)').matches;
-const tossUrl = (p, n) => `supertoss://send?bank=${encodeURIComponent(p.bank.replace(/은행$/,''))}&accountNo=${p.number.replace(/\D/g,'')}${n?`&amount=${n}`:''}`;
+// 토스 열기: 안드로이드는 앱 이름까지 적은 주소라야 잘 열려요. 스크립트로 옮기지 않고 진짜 링크를 눌러 열어요
+const tossUrl = (p, n) => { const q = `send?bank=${encodeURIComponent(p.bank.replace(/\s/g,'').replace(/^(KB|NH|IBK|KEB)(?=[가-힣])/i,'').replace(/은행$/,''))}&accountNo=${p.number.replace(/\D/g,'')}${n?`&amount=${n}`:''}`;
+  return /Android/.test(navigator.userAgent) ? `intent://${q}#Intent;scheme=supertoss;package=viva.republica.toss;end` : `supertoss://${q}`; };
 // 은행 앱이 복사한 글에서 계좌와 금액을 함께 읽도록 "계좌번호 은행 예금주 금액" 한 줄로 복사해요
 const wonWord = n => n % 10000 ? won(n) : `${(n/10000).toLocaleString('ko-KR')}만원`;
 const payLine = (p, n) => [p.number, p.bank.replace(/은행$/,''), p.holder, n ? wonWord(n) : ''].filter(Boolean).join(' ');
 function payHtml(a) {
-  const p = payOf(a), T = (n, t) => `<button data-toss="${a}" data-won="${n}">${t}</button>`; if (!p.number) return '';
+  const p = payOf(a), T = (n, t) => `<a class="btn" href="${esc(tossUrl(p,n))}" data-toss="${a}" data-won="${n}">${t}</a>`; if (!p.number) return '';
   return `<section class="card msum pay"><b class="serif">${ACCT[a]}</b><span class="why">${a==='gift'?'금액과 시기에 상관없이, 자유롭게 하는 후원은 모두 여기로 보내 주세요.':'매달 또는 1년치로 내는 정해진 회비만 보내 주세요.'}</span><p><span>${esc(p.bank)}</span><b>${esc(p.number)}</b></p><p><span>예금주</span><b>${esc(p.holder)}</b></p>
     ${a==='dues'&&p.month?`<p><span>한 달</span><b>${won(p.month)}</b></p>`:''}${a==='dues'&&p.year?`<p><span>1년치</span><b>${won(p.year)}</b></p>`:''}
     <div class="send">${(a==='dues' ? [[p.month,'1달'],[p.year,'1년']] : []).filter(x => x[0]).map(([n,w]) => `<button class="fill" data-acctcopy="${a}" data-won="${n}">계좌번호 복사(${w})</button>`).join('') || `<button class="fill" data-acctcopy="${a}">계좌번호 복사</button>`}${phone()?(a==='dues'&&p.month?T(p.month,'토스로 한 달치'):'')+(a==='dues'&&p.year?T(p.year,'토스로 1년치'):'')+(a==='dues'&&(p.month||p.year)?'':T(0,'토스로 열기')):''}${p.kakao?`<a class="btn" href="${esc(p.kakao)}" target="_blank" rel="noopener">카카오페이로 열기</a>`:''}</div></section>`;
@@ -1322,7 +1324,7 @@ $('#dlg').addEventListener('submit', e => {
 
 /* ===== 6. 버튼을 눌렀을 때 ===== */
 document.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  const b = e.target.closest('button,a[data-toss]'); if (!b) return; const d = b.dataset;
   if (d.get) getFile(d.get);
   if (d.drop) setPicked(draft.v.files.filter(x => x.id !== d.drop));
   if (d.quick) { const i = $('#f-text'); i.value = d.quick; i.dispatchEvent(new Event('input',{bubbles:true})); }
@@ -1338,7 +1340,7 @@ document.addEventListener('click', e => {
     save(); drawDues(); scrollTo(0,y); $(`[data-due="${d.due}"][data-id="${d.id}"]`)?.focus({preventScroll:true});
   }
   if (d.acctcopy) { const p = payOf(d.acctcopy); copyText(payLine(p, +d.won || 0), false, '복사했어요. 이제 은행 앱을 열어 보세요.'); }
-  if (d.toss) { const p = payOf(d.toss); navigator.clipboard?.writeText(payLine(p, +d.won)).catch(() => {}); toast('토스가 안 열리면 은행 앱을 직접 열어 주세요. 계좌는 복사해 두었어요.'); location.href = tossUrl(p, +d.won); }
+  if (d.toss) { const p = payOf(d.toss); navigator.clipboard?.writeText(payLine(p, +d.won)).catch(() => {}); toast('계좌를 복사했어요. 토스를 열까요라고 물으면 열기를 눌러 주세요.'); }
   if (d.acct) { acct = d.acct; const y = scrollY; show(); scrollTo(0,y); $(`[data-acct="${acct}"]`)?.focus({preventScroll:true}); }
   if (d.mmonth) { moneyAt += +d.mmonth; const y = scrollY; show(); scrollTo(0,y); $(`[data-mmonth="${d.mmonth}"]`)?.focus({preventScroll:true}); }
   if (d.step) { const i = data.photos.findIndex(x => x.id === viewing); if (data.photos[i+ +d.step]) viewPhoto(data.photos[i+ +d.step].id); }
