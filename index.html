@@ -563,7 +563,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '8b2eaf6b61b9';
+const VER = '6159b453b4ef';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -715,7 +715,7 @@ function payHtml(a) {
   const p = payOf(a), T = (n, t) => `<button data-toss="${a}" data-won="${n}">${t}</button>`; if (!p.number) return '';
   return `<section class="card msum pay"><b class="serif">${a==='gift'?'후원금 보내기':'회비 보내기'}</b><p><span>${esc(p.bank)}</span><b>${esc(p.number)}</b></p><p><span>예금주</span><b>${esc(p.holder)}</b></p>
     ${a==='dues'&&p.month?`<p><span>한 달</span><b>${won(p.month)}</b></p>`:''}${a==='dues'&&p.year?`<p><span>1년치</span><b>${won(p.year)}</b></p>`:''}
-    <div class="send">${(a==='dues' ? [[p.month,'한 달치'],[p.year,'1년치']] : []).filter(x => x[0]).map(([n,w]) => `<button class="fill" data-acctcopy="${a}" data-won="${n}">${w} ${wonWord(n)} 복사</button>`).join('') || `<button class="fill" data-acctcopy="${a}">계좌번호 복사</button>`}${phone()?(a==='dues'&&p.month?T(p.month,'토스로 한 달치'):'')+(a==='dues'&&p.year?T(p.year,'토스로 1년치'):'')+(a==='dues'&&(p.month||p.year)?'':T(0,'토스로 열기')):''}${p.kakao?`<a class="btn" href="${esc(p.kakao)}" target="_blank" rel="noopener">카카오페이로 열기</a>`:''}</div></section>`;
+    <div class="send">${(a==='dues' ? [[p.month,'1달'],[p.year,'1년']] : []).filter(x => x[0]).map(([n,w]) => `<button class="fill" data-acctcopy="${a}" data-won="${n}">계좌번호 복사(${w})</button>`).join('') || `<button class="fill" data-acctcopy="${a}">계좌번호 복사</button>`}${phone()?(a==='dues'&&p.month?T(p.month,'토스로 한 달치'):'')+(a==='dues'&&p.year?T(p.year,'토스로 1년치'):'')+(a==='dues'&&(p.month||p.year)?'':T(0,'토스로 열기')):''}${p.kakao?`<a class="btn" href="${esc(p.kakao)}" target="_blank" rel="noopener">카카오페이로 열기</a>`:''}</div></section>`;
 }
 const payCard = () => { const p = payOf(acct); return !data.pay || !(p.number || p.month || p.year) ? '' : `<section class="card msum paid"><span class="meta">회원에게 보이는 ${ACCT[acct]}</span>${p.number?`<p><span>${esc(p.bank)}</span><b>${esc(p.number)}</b></p><p><span>예금주</span><b>${esc(p.holder)}</b></p>`:''}${acct==='dues'&&p.month?`<p><span>한 달 회비</span><b>${won(p.month)}</b></p>`:''}${acct==='dues'&&p.year?`<p><span>1년치 회비</span><b>${won(p.year)}</b></p>`:''}</section>`; };
 function moneyOf(k, a = acct) {
