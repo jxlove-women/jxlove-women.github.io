@@ -249,7 +249,7 @@ body:not(.out) .home h1{position:absolute;width:1px;height:1px;overflow:hidden;c
 .home .lift .btn,.home .lift button,.home .staffbar .btn,.home .staffbar button{min-height:48px!important;height:48px;padding:0 20px;border:1px solid #b08d4f;border-radius:99px;font-size:16px;font-weight:600;line-height:1.2;display:inline-grid;place-items:center;box-shadow:none}
 .home .lift .btn.wide{display:grid;width:100%;background:#6b4a7c;color:#fff}
 .home .staffbar .btn,.home .staffbar button{padding:0 6px;letter-spacing:-.02em}
-.pins{display:grid;gap:12px}.home .pins details,.home :is(.cards,.mid)>.none{background:#6b4a7c;color:#fff;border:1px solid #b08d4f;border-radius:24px}.pins summary,.pins summary b,.pins .meta,.pins strong,.home .none .meta{color:#fff}.pins .meta,.home .none .meta{opacity:1;color:#f0e4f3}.pins strong{color:#f6dfae}.pins details :is(p,a:not(.btn),summary::after){color:#fff}.home .none svg{stroke:#f6dfae}.pins :focus-visible{outline-color:#f6dfae}
+.pins{display:grid;gap:12px}.home .pins details,.home :is(.cards,.mid)>.none{background:#806696;color:#fff;border:1px solid #b08d4f;border-radius:24px}.pins summary,.pins summary b,.pins .meta,.pins strong,.home .none .meta{color:#fff}.pins .meta,.home .none .meta{opacity:1;color:#f0e4f3}.pins strong{color:#f6dfae}.pins details :is(p,a:not(.btn),summary::after){color:#fff}.home .none svg{stroke:#f6dfae}.pins :focus-visible{outline-color:#f6dfae}
 .pins .facts{background:#ffffff1f}.pins .facts dt{color:#f0e4f3}.pins .files li{background:#fff;color:var(--ink);border-radius:14px;padding-inline:14px}.pins .files .meta{color:var(--soft)}
 .next .big,.head .big{letter-spacing:-.03em}.pins .meta,.home .none .meta,.tile .sub1,.dark .meta{font-weight:500}
 .ev .d{width:52px;flex:none}.ev .d b{white-space:nowrap;font-size:23px}.ev .d b small{font-size:14px}
@@ -640,7 +640,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '02c9dd520144';
+const VER = '8a5b42f6d1f4';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false, touched = 0;
 ['pointerdown','keydown'].forEach(x => addEventListener(x, () => touched = Date.now(), true));       // 막 누르거나 쓰는 중이면 새 화면으로 바꾸지 않고 기다려요
@@ -885,7 +885,7 @@ const urls = {};                               // 이미 불러온 사진 주소
 const photoTile = x => `<button class="ph" data-photo="${esc(x.id)}" aria-label="${esc(x.title||nice(x.date))} 사진 크게 보기"><img alt="" data-src="${esc(x.path)}-s" ${urls[x.path+'-s']?`src="${esc(urls[x.path+'-s'])}"`:''}></button>`;
 const HUE = {'오늘의 말씀':'w', '주일 말씀':'w', '정시기도':'w', '현장캠프':'c', '월별 일정':'m', '갤러리':'g'};
 /* 첫 화면의 네모 칸: 크기는 모두 같고 색만 달라요 */
-const TINT = {pray:'#e9dfe6', home:'#f7e1d8', camp:'#dae8e9', month:'#f7e1d8', help:'#f9f1d8', give:'#e0eadb', money:'#dbe2ef'};   // 은은하게, 칸마다 다른 색. 회계(money)는 임원에게만 보여서, 있을 때도 없을 때도 이웃끼리 달라요
+const TINT = {pray:'#e9dfe6', home:'#f7e1d8', camp:'#dae8e9', month:'#f3cfdb', help:'#f9f1d8', give:'#e0eadb', money:'#dbe2ef'};   // 은은하지만 칸마다 확실히 다른 색. 비슷한 색을 넣으면 시험(open.js, 메인 칸 색)이 멈춰요
 const tint = (k, html) => html.replace(' class="tile', ` style="--c:${TINT[k]}" class="tile`);
 const tile = (name, big, sub, act, note, to) => `<${to?`a href="${to}"`:'section'} class="tile ${HUE[name]||(/할게요|신청 취소/.test(act||'')?'h':'c')}">${name?`<span class="meta">${esc(name)}</span>`:''}<b>${esc(big)}</b>${sub?`<span class="sub1">${esc(sub)}</span>`:''}${note?`<span class="sub1">${esc(note)}</span>`:''}${act?`<div class="do">${act}</div>`:to?`<i class="do">${ARROW}</i>`:''}</${to?'a':'section'}>`;
 async function fillPhotos() {                   // 화면에 보이는 사진만 불러오기
