@@ -292,6 +292,8 @@ textarea.short{min-height:96px}
 .over{margin:-8px 0 0;color:#8c2f4e;font-size:15px}
 .payedit{margin-top:14px}.payedit button{min-height:44px!important}
 .home .none .sub1{display:block;font-size:14px;line-height:1.45;font-weight:500;color:#f6eff8}
+.ph{position:relative}.ph .play{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:#32213ab3;z-index:1}.ph .play::after{content:"";position:absolute;left:16px;top:12px;border:solid transparent;border-width:8px 0 8px 13px;border-left-color:#fff}
+#photo video{max-width:100%;max-height:100%;min-height:0;min-width:min(100%,280px);border-radius:8px;background:#000}
 
 .dot{font-style:normal;font-weight:700;display:inline-block;transform:translateY(.14em) scale(2.1);margin:0 1px}.tile:nth-child(-n+2) .dot{transform:translateY(.1em) scale(1.65)}
 .home .none{min-width:0}.home .none>span{flex:1;min-width:0}.home .none .sub1{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-right:10px}
@@ -348,7 +350,7 @@ const load = (k, other) => { try { return JSON.parse(localStorage.getItem(k)) ??
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 const sb = supabase.createClient(window.APP.url, window.APP.key, {auth:{storageKey:'yw-login'}});
 const blank = () => ({v:7, sermon:{date:key(lastSunday()), items:[['',''],['',''],['','']], pray:['','','']}, reading:{date:'',text:''}, raised:null, duty:['','','','','','',''],
-  fixed:[], plan:[[],[],[]], covOf:[0,0,0], on:{}, off:{}, camp:{date:'',time:'',place:'',note:''}, regular:[], events:[], helps:[], notices:[], urgent:null, people:[], attend:{}, photos:[], photoBy:'staff', money:null, pay:null, camped:null, keep:true,
+  fixed:[], plan:[[],[],[]], covOf:[0,0,0], on:{}, off:{}, camp:{date:'',time:'',place:'',note:''}, regular:[], events:[], helps:[], notices:[], urgent:null, people:[], attend:{}, photos:[], photoBy:'staff', clipMax:0, money:null, pay:null, camped:null, keep:true,
   prayers:[1,2,3].map(() => ({time:'',name:'',zoom:'',offline:false,place:''}))});
 let data = blank(), role = '', uid = '', stamp = '', base = null, pushing = false, slow = false;
 let draft = load('yw-draft', null);           // 쓰다 만 글
@@ -403,14 +405,14 @@ async function fetchAll() {
   const get = (t, o, n) => { const q = () => { let x = sb.from(t).select('*'); for (const [c,up] of o) x = x.order(c, {ascending:up}); return x; }; return n ? q().limit(n).then(r => { if (r.error) throw r.error; return r.data; }) : all(q); };
   const none2 = e => { if (['42P01','PGRST205'].includes(e.code)) return null; throw e; };     // 회계 자리가 아직 없으면 칸을 숨겨요
   const none = Promise.resolve([]), P = poster(), S = staff();
-  const [prayers, duty, readings, sermons, raised, camp, regulars, events, fixed, plans, helps, names, notices, files, posts, parts, urgents, goings, people, attend, photos, options, money, pay, keep, camped] = await Promise.all([
+  const [prayers, duty, readings, sermons, raised, camp, regulars, events, fixed, plans, helps, names, notices, files, posts, parts, urgents, goings, people, attend, photos, options, money, pay, keep, camped, clipMax] = await Promise.all([
     get('prayers',[['slot',true]]), get('duty',[['day',true]]), get('readings',[['date',false]],1), get('sermons',[['date',false]],1), get('raised',[['date',true]],1), get('camp',[['only_one',true]]),
     get('regulars',[['created_at',true]]), get('events',[['date',true],['id',true]]), get('fixed_items',[['pos',true],['id',true]]), get('plans',[['slot',true]]),
     get('helps',[['created_at',true],['id',true]]), get('help_names',[['created_at',true],['id',true]]), get('notices',[['created_at',false],['id',true]],300), get('files',[['name',true],['id',true]]),
     get('posts',[['date',false],['slot',false]],60), get('post_parts',[['post_id',true],['pos',true]]), get('urgents',[['at',false]],5), get('goings',[['urgent_id',true],['user_id',true]]),
     S?get('people',[['team',true],['name',true],['id',true]]):none, S?get('attendance',[['date',true],['person_id',true]]):none, get('photos',[['date',false],['created_at',true],['id',true]]), get('options',[['only_one',true]]),
     S?get('money',[['date',true],['created_at',true],['id',true]]).catch(none2):null,
-    get('pay',[['id',true]]).catch(none2), S?sb.rpc('can_money').then(r => { if (!r.error) return r.data; if (r.error.code === 'PGRST202') return true; throw r.error; }):false, P?get('camp_people',[['date',true],['created_at',true],['id',true]]).catch(none2):null]);
+    get('pay',[['id',true]]).catch(none2), S?sb.rpc('can_money').then(r => { if (!r.error) return r.data; if (r.error.code === 'PGRST202') return true; throw r.error; }):false, P?get('camp_people',[['date',true],['created_at',true],['id',true]]).catch(none2):null, sb.rpc('clip_max').then(r => { if (!r.error) return r.data || 0; if (r.error.code === 'PGRST202') return 0; throw r.error; })]);
   const d = blank(), s = sermons[0], r = readings[0], u = urgents.find(x => +new Date(x.until) > Date.now()), hm = t => t ? String(t).slice(0,16) : '';
   const days = prayers[0]?.name.match(MARK); if (days) d.pdays = [...days[1]].map(x => WEEK.indexOf(x)).sort(); prayers.forEach(x => x.name = x.name.replace(MARK,''));
   d.prayers = prayers.map(({name,time,offline,place,zoom,hidden}) => ({time,name:/^(현장 기도회|정시기도회)$/.test(name) ? '정시기도' : name,zoom,offline,place,...(hidden?{hidden:true}:{})})); duty.forEach(x => d.duty[x.day] = x.name);
@@ -425,7 +427,7 @@ async function fetchAll() {
   d.notices = [...posts.map(x => ({id:x.id, kind:'기도', title:x.title.replace(MARK,''), date:x.date, time:x.time, lead:x.lead, zoom:x.zoom, slot:x.slot, parts:parts.filter(y => y.post_id === x.id).map(y => ({name:y.name, text:y.text, ...(y.leaders_only?{lo:true}:{})})), body:'', pin:false})),
     ...notices.map(x => ({id:x.id, kind:x.kind, title:x.title, body:x.body.trim(), date:x.date, when:hm(x.when_at), place:x.place||'', fee:x.fee||'', link:x.link||'', pin:x.pin, staff:x.staff_only, edited:x.edited, files:files.filter(f => f.notice_id === x.id).map(f => ({id:f.id, name:f.name, size:f.size, type:f.type}))}))];
   if (u) d.urgent = {id:u.id, ...narrow(u), staff:u.staff_only, help:u.help_id||undefined, at:+new Date(u.at), until:+new Date(u.until), going:goings.some(g => g.urgent_id === u.id && g.user_id === uid)};
-  d.photos = photos.map(x => ({id:x.id, title:x.title, date:x.date, path:x.path, size:x.size, by:x.user_id})); d.photoBy = options[0]?.photo_by || 'staff';
+  d.photos = photos.map(x => ({id:x.id, title:x.title, date:x.date, path:x.path, size:x.size, by:x.user_id})); d.photoBy = options[0]?.photo_by || 'staff'; d.clipMax = clipMax;
   d.money = money && money.map(({id,date,kind,what,amount,receipt,size}) => { const gift = what.startsWith(GIFT), due = what.match(/^\[회비 (\d{4}(?:-\d\d)?)\] /); return {id,date,kind,acct:gift?'gift':'dues',...(due?{due:due[1]}:{}),what:gift?what.slice(GIFT.length):due?what.slice(due[0].length):what,amount:+amount,receipt,size}; });
   d.camped = camped && camped.map(({id,date,name,memo,joined,worship}) => ({id,date,name,memo,joined,worship}));
   d.keep = keep; d.pay = pay && Object.fromEntries(pay.map(({id,...x}) => [id, {...x, month:+x.month, year:+x.year}]));
@@ -588,7 +590,7 @@ let codes = null, room = null, team5 = null, newCode = '';
 async function setupPage() { if (!staff()) return; try { codes = (await ok(sb.rpc('get_codes')))[0]; room = await ok(sb.rpc('used_bytes')); team5 = boss() ? await ok(sb.from('members').select('*').in('role', ['staff','admin']).order('joined_at')) : null; if (page() === 'setup') $('#main').innerHTML = draw.setup(); } catch (e) { console.error(e); } }
 const setupHtml = () => `<div class="wrap narrow">${head('설정')}<div class="cards"><section class="card"><p>${({member:'회원으',lead:'포럼 팀장으',staff:'임원으',admin:'관리자'})[role]}로 들어와 있어요.</p>${staff() ? '' : '<p class="meta">팀장이면 나간 뒤 팀장 코드로 다시 들어와 주세요.</p>'}<button data-in="leave" style="margin-top:12px">이 기기에서 나가기</button></section>${bellRow()}
   ${codes ? [['entry','회원 입장 코드','회원 톡방에 알려 주세요.'],['lead','팀장 코드','포럼 팀장에게만 알려 주세요.']].map(([k,n,m]) => `<section class="card"><b>${n}</b><p class="code">${esc(codes[k])}</p><p class="meta">${m}</p><div class="acts" style="padding:12px 0 0"><button class="fill" data-code="${k}">복사</button>${boss()?`<button data-recode="${k}">새 코드로 바꾸기</button>`:''}</div></section>`).join('') : ''}
-  ${codes ? `<section class="card"><b>갤러리</b><p>사진은 누가 올릴까요?</p><div class="chips" style="margin-top:8px">${[['staff','임원만'],['lead','팀장까지'],['member','회원 모두']].map(([k,n]) => `<button data-photoby="${k}" aria-pressed="${data.photoBy===k}">${n}</button>`).join('')}</div><p class="meta" style="margin-top:10px">저장 공간 900MB 중 ${Math.ceil(room/1048576)}MB를 썼어요.</p></section>` : ''}
+  ${codes ? `<section class="card"><b>갤러리</b><p>사진과 영상은 누가 올릴까요?</p><div class="chips" style="margin-top:8px">${[['staff','임원만'],['lead','팀장까지'],['member','회원 모두']].map(([k,n]) => `<button data-photoby="${k}" aria-pressed="${data.photoBy===k}">${n}</button>`).join('')}</div><p class="meta" style="margin-top:10px">저장 공간 900MB 중 ${Math.ceil(room/1048576)}MB를 썼어요.</p></section>` : ''}
   ${team5 ? `<section class="card"><b>임원과 사역자</b>${team5.map(x => `<div class="mem"><span>${esc(x.name||'')}${x.role==='admin'?' <span class="meta">관리자</span>':x.keeper?' <span class="job">회계 담당</span>':''}</span>${x.user_id===uid?'':`${x.role==='staff'&&'keeper' in x?`<button data-keeper="${esc(x.user_id)}" data-on="${x.keeper?'':'1'}">${x.keeper?'그만 맡기기':'회계 맡기기'}</button>`:''}<button data-kick="${esc(x.user_id)}">내보내기</button>`}</div>`).join('')}<p class="meta">회계는 관리자와 회계 담당 한 명만 고칠 수 있어요. 다른 임원은 보기만 해요. 새로 맡기면 전에 맡던 분은 보기만 해요.</p>
     ${newCode?`<p class="code">${esc(newCode)}</p><p class="meta">이 코드를 그분에게만 보내 주세요. 7일 안에 한 번만 쓸 수 있어요.</p>`:''}<label>새 임원 이름<input id="s-name" maxlength="20"></label><button class="fill" data-in="invite" style="margin-top:10px">초대 코드 만들기</button></section>` : ''}</div></div>`;
 let sure = '';                                  // 되돌릴 수 없는 버튼은 두 번 눌러야 해요
@@ -649,7 +651,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = 'ff73e058dcfd';
+const VER = '3f4bb10d98d8';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false, touched = 0;
 ['pointerdown','keydown'].forEach(x => addEventListener(x, () => touched = Date.now(), true));       // 막 누르거나 쓰는 중이면 새 화면으로 바꾸지 않고 기다려요
@@ -791,7 +793,7 @@ async function photoUrl(names) {
   if (miss.length) { const l = await ok(PB().createSignedUrls(miss, 86400)); l.forEach(x => { if (x.signedUrl) links[x.path] = [x.signedUrl, now+86400000]; }); links = Object.fromEntries(Object.entries(links).filter(([,v]) => v[1] > now).slice(-600)); keep('yw-photo', links); }
   return Object.fromEntries(names.map(n => [n, links[n]?.[0] || '']));
 }
-const putPhoto = async (x, big, small) => { const o = {contentType:'image/jpeg', cacheControl:'31536000'}; await ok(PB().upload(x.path, big, o)); await ok(PB().upload(x.path+'-s', small, o)); };
+const putPhoto = async (x, big, small) => { const o = b => ({contentType:b.type || 'image/jpeg', cacheControl:'31536000'}); await ok(PB().upload(x.path+'-s', small, o(small))); await ok(PB().upload(x.path, big, o(big))); };
 const putSlip = (id, b) => ok(sb.storage.from('receipts').upload(id, b, {contentType:'image/jpeg'})), slipUrl = async id => (await ok(sb.storage.from('receipts').createSignedUrl(id, 3600))).signedUrl;
 const dropPhoto = x => setTimeout(() => { if (!data.photos.some(y => y.path === x.path)) PB().remove([x.path, x.path+'-s']); }, 10000);      // 취소할 시간이 지나면 완전히 지우기
 /*END*/
@@ -891,7 +893,7 @@ async function viewSlip(id) {
   if (!urls[id]) try { urls[id] = await slipUrl(id); d.querySelector('img').src = urls[id]; } catch (e) { console.warn(e); toast('영수증을 불러오지 못했어요. 다시 눌러 주세요.'); }
 }
 const urls = {};                               // 이미 불러온 사진 주소
-const photoTile = x => `<button class="ph" data-photo="${esc(x.id)}" aria-label="${esc(x.title||nice(x.date))} 사진 크게 보기"><img alt="" data-src="${esc(x.path)}-s" ${urls[x.path+'-s']?`src="${esc(urls[x.path+'-s'])}"`:''}></button>`;
+const photoTile = x => `<button class="ph" data-photo="${esc(x.id)}" aria-label="${esc(x.title||nice(x.date))} ${isClip(x)?'영상':'사진'} 크게 보기">${isClip(x)?'<i class="play"></i>':''}<img alt="" data-src="${esc(x.path)}-s" ${urls[x.path+'-s']?`src="${esc(urls[x.path+'-s'])}"`:''}></button>`;
 const HUE = {'오늘의 말씀':'w', '주일 말씀':'w', '정시기도':'w', '현장캠프':'c', '월별 일정':'m', '갤러리':'g'};
 /* 첫 화면의 네모 칸: 크기는 모두 같고 색만 달라요 */
 const TINT = {pray:'#e9dfe6', home:'#f7e1d8', camp:'#dae8e9', month:'#f3cfdb', help:'#f9f1d8', give:'#e0eadb', money:'#dbe2ef'};   // 은은하지만 칸마다 확실히 다른 색. 비슷한 색을 넣으면 시험(open.js, 메인 칸 색)이 멈춰요
@@ -915,30 +917,71 @@ async function shrink(file, max, q) {
     const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', q)); if (!b) throw new Error('사진 줄이기'); return b;
   } finally { URL.revokeObjectURL(u); }
 }
+/* 짧은 영상: 아이폰과 갤럭시에서 모두 열리는 형식(H.264)으로, 긴 쪽 960점으로 줄여서 올려요. 줄이는 동안 영상 길이만큼 걸려요 */
+const CLIP = 60, isClip = x => /\.mp4$/.test(x.path), clipFile = f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|3gp|webm)$/i.test(f.name), lens = new WeakMap();      // 영상은 1분까지
+const count = l => [[l.filter(x => !isClip(x)).length,'사진','장'],[l.filter(isClip).length,'영상','개']].filter(x => x[0]).map(([n,w,u]) => l.some(isClip) ? `${w} ${n}${u}` : n+u).join(', ');
+const until = (el, name, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error(name+' 기다림')), ms); el.addEventListener(name, () => { clearTimeout(t); ok(); }, {once:true}); el.addEventListener('error', () => { clearTimeout(t); no(new Error('영상을 읽을 수 없음')); }, {once:true}); });
+async function clipLength(f) {                 // 몇 초인지. 이 휴대폰에서 읽을 수 없으면 0
+  const v = document.createElement('video'), u = URL.createObjectURL(f); v.preload = 'metadata'; v.muted = true; v.playsInline = true;
+  try { const w = until(v, 'loadedmetadata', 15000); v.src = u; v.load(); await w; if (!isFinite(v.duration)) { const d = until(v, 'durationchange', 8000); v.currentTime = 1e7; await d; } return isFinite(v.duration) && v.videoWidth ? v.duration : 0; }
+  catch (e) { console.warn(e); return 0; } finally { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(u); }
+}
+const clipType = () => window.MediaRecorder && HTMLCanvasElement.prototype.captureStream && (window.AudioContext || window.webkitAudioContext) ? ['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1.42E01F,opus', ...(/^((?!chrome|android).)*safari/i.test(navigator.userAgent) ? ['video/mp4'] : [])].find(t => MediaRecorder.isTypeSupported(t)) : '';
+async function plainClip(f) { if (f.size > 10e6) return false; const t = new TextDecoder('latin1').decode(await f.arrayBuffer()); return t.slice(4,8) === 'ftyp' && t.includes('avc1') && !/hvc1|hev1|dvh1/.test(t); }
+function clipTool() {                           // 저장을 누른 순간에 만들어야 아이폰이 소리 있는 영상을 재생해 줘요
+  const v = document.createElement('video'), c = document.createElement('canvas'), A = window.AudioContext || window.webkitAudioContext; v.playsInline = true; v.preload = 'auto'; v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none'; document.body.append(v);
+  let sound = null, out = null; if (A) try { sound = new A(); sound.resume(); out = sound.createMediaStreamDestination(); sound.createMediaElementSource(v).connect(out); } catch (e) { console.warn(e); }
+  v.play().catch(() => {}); return {v, c, out, end() { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); sound?.close().catch(() => {}); }};
+}
+async function makeClip(f, tool, say) {
+  const {v, c, out} = tool, u = URL.createObjectURL(f), g = c.getContext('2d'), stop = []; let timer;
+  try {
+    const ready = until(v, 'loadeddata', 20000); v.src = u; v.load(); await ready;
+    const k = Math.min(1, 960/Math.max(v.videoWidth, v.videoHeight)), even = n => Math.max(2, Math.round(n*k/2)*2); c.width = even(v.videoWidth); c.height = even(v.videoHeight);
+    const draw = () => g.drawImage(v, 0, 0, c.width, c.height), face = async () => { const q = 480/Math.max(c.width, c.height), s = document.createElement('canvas'); s.width = Math.round(c.width*Math.min(1,q)); s.height = Math.round(c.height*Math.min(1,q)); s.getContext('2d').drawImage(c, 0, 0, s.width, s.height); return new Promise(ok => s.toBlob(ok, 'image/jpeg', .7)); };
+    if (await plainClip(f)) { const w = until(v, 'seeked', 8000); v.currentTime = Math.min(.3, lens.get(f)/2 || 0); await w; draw(); return [new Blob([f], {type:'video/mp4'}), await face()]; }
+    const type = clipType(); if (!type) throw new Error('이 휴대폰에서는 영상을 줄일 수 없음');
+    const stream = c.captureStream(30); if (out) out.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+    const rec = new MediaRecorder(stream, {mimeType:type, videoBitsPerSecond:1400000, audioBitsPerSecond:96000}), parts = []; rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+    draw(); const ended = until(v, 'ended', (CLIP+30)*1000), saved = until(rec, 'stop', (CLIP+40)*1000); saved.catch(() => {}); stop.push(() => { if (rec.state !== 'inactive') rec.stop(); stream.getVideoTracks().forEach(t => t.stop()); });
+    const hide = new Promise((_, no) => { const h = () => { if (document.hidden) no(new Error('화면을 벗어남')); }; document.addEventListener('visibilitychange', h); stop.push(() => document.removeEventListener('visibilitychange', h)); }); hide.catch(() => {}); ended.catch(() => {});
+    await v.play(); rec.start(1000); timer = setInterval(() => { draw(); }, 33); const tell = setInterval(() => say(Math.min(99, Math.round(v.currentTime/(lens.get(f)||v.duration||1)*100))), 700); stop.push(() => clearInterval(tell));
+    let first = null; setTimeout(() => { first = face(); }, 350); await Promise.race([ended, hide]); draw(); rec.stop(); await saved;
+    return [new Blob(parts, {type:'video/mp4'}), await (first || face())];
+  } finally { clearInterval(timer); stop.forEach(x => x()); v.pause(); URL.revokeObjectURL(u); }
+}
+const clipTrouble = l => l.some(f => lens.get(f) > CLIP+1) ? `1분이 넘는 영상이 있어요 (${Math.floor(Math.max(...l.map(f => lens.get(f)))/60)}분 ${Math.round(Math.max(...l.map(f => lens.get(f)))%60)}초). 짧게 자르거나 유튜브 채널에 올려 주세요.` : l.some(f => !lens.get(f)) ? '이 휴대폰에서 읽을 수 없는 영상이 있어요. 다른 영상을 골라 주세요.' : l.some(f => f.size > 10e6) && !clipType() ? '이 휴대폰에서는 영상을 줄일 수 없어요. 10MB보다 작은 영상을 골라 주세요.' : '';
+document.addEventListener('change', async e => { if (e.target.id !== 'f-photos') return; const l = [...e.target.files].filter(clipFile); for (const f of l) if (!lens.has(f)) lens.set(f, await clipLength(f)); const bad = clipTrouble(l); if (bad && e.target.isConnected) toast(bad, null, 'f-photos'); });
 let sending = false;
 async function sendPhotos(v, list) {
-  let done = 0, fail = 0; sending = true;
+  let done = 0, fail = 0; const sent = []; sending = window.working = true; const tool = list.some(clipFile) ? clipTool() : null;
   for (const f of list) {
-    toast(`사진 올리는 중이에요. ${done+fail+1} / ${list.length}`);
+    const at1 = list.length > 1 ? ` ${done+fail+1} / ${list.length}` : '', clip = clipFile(f); toast(clip ? `영상을 준비하는 중이에요.${at1}` : `사진 올리는 중이에요. ${done+fail+1} / ${list.length}`);
     try {
+      if (clip) {
+        const [film, face] = await makeClip(f, tool, n => toast(`영상을 작게 줄이는 중이에요. ${n}%${at1} 끝날 때까지 이 화면을 켜 두세요.`)); if (film.size < 1000 || film.size > data.clipMax || !face) throw new Error('영상 크기 '+film.size);
+        toast(`영상을 올리는 중이에요.${at1}`); const n = newPhoto(newId()), x = {...n, path:n.path+'.mp4', title:v.title.trim(), date:v.date, size:film.size+face.size};
+        await putPhoto(x, film, face); const at = data.photos.findIndex(y => y.date <= x.date && !(y.date === x.date && y.title === x.title)); data.photos.splice(at < 0 ? data.photos.length : at, 0, x); done++; sent.push(x); save(); continue;
+      }
       const [big, small] = [await shrink(f, 1600, .8), await shrink(f, 480, .7)], x = {...newPhoto(newId()), title:v.title.trim(), date:v.date, size:big.size+small.size};
-      await putPhoto(x, big, small); const at = data.photos.findIndex(y => y.date <= x.date && !(y.date === x.date && y.title === x.title)); data.photos.splice(at < 0 ? data.photos.length : at, 0, x); done++; save();
+      await putPhoto(x, big, small); const at = data.photos.findIndex(y => y.date <= x.date && !(y.date === x.date && y.title === x.title)); data.photos.splice(at < 0 ? data.photos.length : at, 0, x); done++; sent.push(x); save();
     } catch (e) { console.warn(e); fail++; }
   }
-  sending = false; show(); toast(`${done}장 올렸어요.${fail?` ${fail}장은 올리지 못했어요. 다시 골라 주세요.`:''}`);
+  sending = window.working = false; tool?.end(); show(); const bad = tool ? `${fail}개는` : `${fail}장은`;
+  toast((done ? `${count(sent)} 올렸어요.` : '') + (fail ? ` ${bad} 올리지 못했어요. ${tool ? '영상을 올리는 동안 이 화면을 켜 두고 다시 해 주세요.' : '다시 골라 주세요.'}` : ''));
 }
 let viewing = '';
 function photoBox() {
-  if (!$('#photo')) { const d = document.createElement('dialog'); d.id = 'photo'; document.body.append(d); d.addEventListener('close', () => viewing = ''); let sx = 0; d.addEventListener('touchstart', e => sx = e.touches[0].clientX, {passive:true}); d.addEventListener('touchend', e => { const m = e.changedTouches[0].clientX-sx; if (Math.abs(m) > 60) d.querySelector(m < 0 ? '[data-step="1"]' : '[data-step="-1"]')?.click(); }); }
+  if (!$('#photo')) { const d = document.createElement('dialog'); d.id = 'photo'; document.body.append(d); d.addEventListener('close', () => { viewing = ''; d.querySelector('video')?.pause(); }); let sx = 0; d.addEventListener('touchstart', e => sx = e.touches[0].clientX, {passive:true}); d.addEventListener('touchend', e => { const m = e.changedTouches[0].clientX-sx; if (Math.abs(m) > 60) d.querySelector(m < 0 ? '[data-step="1"]' : '[data-step="-1"]')?.click(); }); }
   return $('#photo');
 }
 async function viewPhoto(id) {
   const i = data.photos.findIndex(x => x.id === id), x = data.photos[i], box = $('#photo'); if (!x) { if (box?.open) box.close(); return; } viewing = id;
   photoBox();
   const d = $('#photo'), b = (n, t) => data.photos[i+n] ? `<button data-step="${n}">${t}</button>` : '<span></span>';
-  d.innerHTML = `<div class="view"><img alt="${esc(x.title||'사진')}" src="${esc(urls[x.path]||urls[x.path+'-s']||'')}"></div><p>${esc(x.title)}${x.title?' · ':''}${nice(x.date)}</p><div class="row">${b(-1,'이전')}${mayDrop(x)?'<button data-drop-photo>지우기</button>':''}<button data-shut>닫기</button>${b(1,'다음')}</div>`;
+  d.innerHTML = `<div class="view">${isClip(x) ? `<video controls playsinline preload="none" poster="${esc(urls[x.path+'-s']||'')}" ${urls[x.path]?`src="${esc(urls[x.path])}"`:''}></video>` : `<img alt="${esc(x.title||'사진')}" src="${esc(urls[x.path]||urls[x.path+'-s']||'')}">`}</div><p>${esc(x.title)}${x.title?' · ':''}${nice(x.date)}</p><div class="row">${b(-1,'이전')}${mayDrop(x)?'<button data-drop-photo>지우기</button>':''}<button data-shut>닫기</button>${b(1,'다음')}</div>`;
   if (!d.open) d.showModal(); d.querySelector('[data-shut]').focus({preventScroll:true});
-  if (!urls[x.path]) try { Object.assign(urls, await photoUrl([x.path])); if (viewing === id && urls[x.path]) d.querySelector('img').src = urls[x.path]; } catch (e) { console.warn(e); }
+  if (!urls[x.path]) try { Object.assign(urls, await photoUrl([x.path])); if (viewing === id && urls[x.path]) d.querySelector('img,video').src = urls[x.path]; } catch (e) { console.warn(e); }
 }
 document.addEventListener('keydown', e => { if (viewing && /^Arrow(Left|Right)$/.test(e.key)) $(`#photo [data-step="${e.key==='ArrowRight'?1:-1}"]`)?.click(); });
 function addName(h, x) { h.names.push(x); save(); show(); toast(`${x.name} 님, 신청했어요. 고마워요!`); }
@@ -1239,8 +1282,8 @@ const draw = {
   },
   gallery() {
     const groups = new Map(); for (const x of data.photos) { const k = x.date+'|'+x.title; groups.set(k, [...(groups.get(k)||[]), x]); }
-    return `<div class="wrap">${head('갤러리', canPhoto()?'<p class="meta">사진 올려주세요</p><button class="fill" data-do="photos">사진 올리기</button>':'')}
-      ${[...groups.values()].map(l => `<section class="card album"><b>${esc(l[0].title||nice(l[0].date))}</b><span class="meta">${l[0].title?nice(l[0].date)+' · ':''}${l.length}장</span><div class="photos">${l.map(photoTile).join('')}</div></section>`).join('') || '<section class="card"><p class="empty">아직 올라온 사진이 없어요.</p></section>'}</div>`;
+    return `<div class="wrap">${head('갤러리', canPhoto()?'<p class="meta">'+(data.clipMax?'사진과 영상':'사진')+' 올려주세요</p><button class="fill" data-do="photos">'+(data.clipMax?'사진·영상':'사진')+' 올리기</button>':'')}
+      ${[...groups.values()].map(l => `<section class="card album"><b>${esc(l[0].title||nice(l[0].date))}</b><span class="meta">${l[0].title?nice(l[0].date)+' · ':''}${count(l)}</span><div class="photos">${l.map(photoTile).join('')}</div></section>`).join('') || '<section class="card"><p class="empty">아직 올라온 사진이 없어요.</p></section>'}</div>`;
   },
   notices() {
     return `<div class="wrap">${head('공지', staff()?'<button class="fill" data-do="write">공지 쓰기</button>':'')}
@@ -1332,13 +1375,14 @@ function show() {
 let timer;
 function untoast() { clearTimeout(timer); toastEnd = 0; const t = $('#toast'); t.hidden = true; t.textContent = ''; document.querySelectorAll('.say').forEach(x => x.remove()); }
 // 안내는 5초 뒤에, 다른 화면으로 가거나 안내를 누르면 바로 사라져요. 휴대폰이 잠깐 멈췄다 돌아와도 남지 않게 시각으로도 확인해요
-let toastEnd = 0; setInterval(() => { if (toastEnd && Date.now() > toastEnd) untoast(); }, 1000);
-['hashchange'].forEach(x => addEventListener(x, () => { if (toastEnd && Date.now() - toastEnd > -4300) untoast(); })); document.addEventListener('visibilitychange', () => { if (toastEnd && Date.now() > toastEnd) untoast(); });
+let toastEnd = 0; const expire = () => { if (toastEnd && Date.now() >= toastEnd-50 && !window.working) untoast(); };      // 올리는 중 안내는 끝날 때까지
+setInterval(expire, 1000);
+['hashchange'].forEach(x => addEventListener(x, () => { if (toastEnd && Date.now() - toastEnd > -4300) untoast(); })); document.addEventListener('visibilitychange', expire);
 document.addEventListener('click', e => { if (e.target.closest('#toast,.say')) untoast(); });
 function toast(text, undo, at) {
   untoast(); const t = $('#toast'); t.textContent = text; t.hidden = false;
   if (undo) { const b = document.createElement('button'); b.textContent = '취소'; b.onclick = () => undo(); t.append(b); }
-  timer = setTimeout(untoast, 5000); toastEnd = Date.now() + 5000;      // 창이 열려 있으면 아래쪽 안내가 창 뒤에 가려지므로 창 안, 저장 버튼 바로 위에도 보여요
+  timer = setTimeout(expire, 5000); toastEnd = Date.now() + 5000;      // 창이 열려 있으면 아래쪽 안내가 창 뒤에 가려지므로 창 안, 저장 버튼 바로 위에도 보여요
   const d = [...document.querySelectorAll('dialog[open]')].pop(); if (!d) return;
   const say = document.createElement('p'), row = [...d.querySelectorAll('.row')].pop(); say.className = 'say'; say.setAttribute('role','alert'); say.textContent = text; const f = at && d.querySelector('#'+at); f ? f.closest('label').after(say) : row ? row.before(say) : d.append(say); f?.focus(); say.scrollIntoView({block:'nearest'});
 }
@@ -1377,7 +1421,7 @@ const forms = {
     <label>카카오페이 송금 주소 (없어도 돼요)<input id="f-kakao" name="kakao" maxlength="200" autocomplete="off" placeholder="https://qr.kakaopay.com/" value="${esc(v.kakao||'')}"></label>`,
   zoom: v => `<h2>${v.z==='eng'?'영어예배':'정시기도'} 줌 주소</h2><input type="hidden" name="z" value="${esc(v.z)}">${v.z==='pray'?'<p class="meta">오전과 오후 정시기도, 가정예배가 같이 써요.</p>':''}
     <label>줌 주소<textarea id="f-zurl" name="url" class="short" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="줌 초대 글을 통째로 붙여 넣어도 돼요">${esc(v.url||'')}</textarea></label>`,
-  photos: v => `<h2>사진 올리기</h2><label>사진 (여러 장 고를 수 있어요)<input id="f-photos" type="file" accept="image/*" multiple required></label>
+  photos: v => `<h2>${data.clipMax?'사진·영상':'사진'} 올리기</h2><label>${data.clipMax?'사진과 영상 (여러 개 고를 수 있어요)':'사진 (여러 장 고를 수 있어요)'}<input id="f-photos" type="file" accept="image/*${data.clipMax?',video/*':''}" multiple required></label>${data.clipMax?`<p class="meta">영상은 하나에 1분까지예요. 더 긴 영상은 유튜브 채널에 올려 주세요.</p>`:''}
     <label>제목 (선택)<input id="f-pt" name="title" maxlength="40" placeholder="예: 여전도회 헌신예배" value="${esc(v.title||'')}"></label><label>날짜<input id="f-pd" type="date" name="date" required value="${esc(v.date||key(new Date()))}"></label>
     <p class="meta">모두에게 보여요. 얼굴이 크게 나온 분이나 아이 사진은 먼저 물어보고 올려 주세요.</p>`,
   sermon: v => `<h2>주일 말씀과 언약기도</h2><label>주일 날짜<input id="f-sd" type="date" name="date" required value="${esc(v.date||'')}"></label>
@@ -1474,7 +1518,9 @@ $('#dlg').addEventListener('submit', e => {
     const all = v.url.match(/https:\/\/[^\s<>"']+/g) || [], url = all.find(x => /zoom\.us\//.test(x)) || all[0] || ''; if (!url) return toast('https://로 시작하는 줌 주소를 붙여 넣어 주세요.', null, 'f-zurl');
     if (v.z === 'eng') { const x = engItem(), old = data.regular.find(y => y.id === x.id); if (url.length > NOTE()) return toast('주소가 너무 길어요.', null, 'f-zurl'); old ? old.note = url : data.regular.push({id:newId(), title:x.title, when:x.when, place:'', note:url}); } else data.prayers.forEach(x => { if (!x.offline && !x.hidden) x.zoom = url; });
   } else if (type === 'photos') {
-    const list = [...$('#f-photos').files]; if (!list.length) return toast('사진을 골라 주세요.'); if (sending) return toast('앞에 고른 사진을 아직 올리는 중이에요.');
+    const list = [...$('#f-photos').files]; if (!list.length) return toast('사진을 골라 주세요.'); if (sending) return toast('앞에 고른 것을 아직 올리는 중이에요.'); const clips = list.filter(clipFile);
+    if (clips.length && !data.clipMax) return toast('지금은 사진만 올릴 수 있어요.'); if (clips.some(f => !lens.has(f))) return toast('영상을 확인하고 있어요. 잠시 뒤에 다시 눌러 주세요.');
+    const bad = clipTrouble(clips); if (bad) return toast(bad, null, 'f-photos');
     clear(); $('#dlg').close(); sendPhotos(v, list); return;
   } else if (type === 'sermon') {
     data.sermon = {date:v.date, items:[0,1,2].map(i => [v['t'+i].trim(), v['r'+i].trim()]), pray:[0,1,2].map(i => v['p'+i].trim())}; data.covOf[0] = +v.of0; data.covOf[2] = +v.of2;
