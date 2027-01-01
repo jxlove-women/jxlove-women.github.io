@@ -604,7 +604,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = 'f4905495e8a0';
+const VER = 'b112f1984499';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -1167,7 +1167,7 @@ const draw = {
       <section class="card evs"><div class="cal">${[...DAYS].map(d => `<i>${d}</i>`).join('')}${'<span></span>'.repeat(m.getDay())}${Array.from({length:days},(_,i) => cell(i+1)).join('')}</div>
       ${day?`<div class="dayof" id="dayhead"><b>${nice(day)}</b><button class="plain" data-day="">닫기</button></div>${on(day).map((e,i) => eventRow(e, i+1)).join('') || '<p class="empty">이 날은 일정이 없어요.</p>'}`:''}</section>
       ${regs().length||staff()?part('고정 일정', '<button data-do="regular">일정 추가</button>', regRows(true)||'<p class="empty">아직 없어요.</p>'):''}
-      ${part('이 달의 행사', '<button data-do="event">행사 추가</button>', list.filter(e => !e.post).map(e => eventRow(e, 0)).join('') || '<p class="empty">이 달에는 아직 넣은 행사가 없어요.</p>')}</div>`;      // 공지로 올린 것은 달력에만 표시하고 아래에는 되풀이하지 않아요
+      ${part('이 달의 행사', '<button data-do="event">행사 추가</button>', list.filter(e => !e.post && !/캠프/.test(e.title)).map(e => eventRow(e, 0)).join('') || '<p class="empty">이 달에는 아직 넣은 행사가 없어요.</p>')}</div>`;      // 공지로 올린 것과 현장캠프는 달력에만 표시하고 아래에는 되풀이하지 않아요
   },
   money() {
     if (!data.money) return `<div class="wrap narrow">${head('회계')}<section class="card"><p class="empty">회계를 아직 준비하고 있어요.</p></section></div>`;
