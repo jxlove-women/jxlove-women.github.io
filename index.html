@@ -401,7 +401,7 @@ async function fetchAll() {
   if (plans.length) for (const f of d.fixed) if (!d.plan.some(l => l.includes(f.id))) d.plan[0].splice(-1, 0, f.id);      // 순서에 빠진 항목도 고칠 수 있게
   d.helps = helps.map(x => ({id:x.id, what:x.what, date:x.date||'', time:x.time, place:x.place, need:x.need ? String(x.need) : '', note:x.note, names:names.filter(n => n.help_id === x.id).map(n => ({id:n.user_id === uid ? uid : n.id, name:n.name}))}));
   d.notices = [...posts.map(x => ({id:x.id, kind:'기도', title:x.title.replace(MARK,''), date:x.date, time:x.time, lead:x.lead, zoom:x.zoom, slot:x.slot, parts:parts.filter(y => y.post_id === x.id).map(y => ({name:y.name, text:y.text, ...(y.leaders_only?{lo:true}:{})})), body:'', pin:false})),
-    ...notices.map(x => ({id:x.id, kind:x.kind, title:x.title, body:x.body.trim(), date:x.date, when:hm(x.when_at), place:x.place||'', fee:x.fee||'', link:x.link||'', pin:x.pin, staff:x.staff_only, edited:x.edited, at:x.created_at, files:files.filter(f => f.notice_id === x.id).map(f => ({id:f.id, name:f.name, size:f.size, type:f.type}))}))];
+    ...notices.map(x => ({id:x.id, kind:x.kind, title:x.title, body:x.body.trim(), date:x.date, when:hm(x.when_at), place:x.place||'', fee:x.fee||'', link:x.link||'', pin:x.pin, staff:x.staff_only, edited:x.edited, files:files.filter(f => f.notice_id === x.id).map(f => ({id:f.id, name:f.name, size:f.size, type:f.type}))}))];
   if (u) d.urgent = {id:u.id, text:u.text, place:u.place, staff:u.staff_only, help:u.help_id||undefined, at:+new Date(u.at), until:+new Date(u.until), going:goings.some(g => g.urgent_id === u.id && g.user_id === uid)};
   d.photos = photos.map(x => ({id:x.id, title:x.title, date:x.date, path:x.path, size:x.size, by:x.user_id})); d.photoBy = options[0]?.photo_by || 'staff';
   d.money = money && money.map(({id,date,kind,what,amount,receipt,size}) => { const gift = what.startsWith(GIFT), due = what.match(/^\[회비 (\d{4}(?:-\d\d)?)\] /); return {id,date,kind,acct:gift?'gift':'dues',...(due?{due:due[1]}:{}),what:gift?what.slice(GIFT.length):due?what.slice(due[0].length):what,amount:+amount,receipt,size}; });
@@ -596,7 +596,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '6478de0f92e5';
+const VER = 'c7a7b8cd6ec5';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -627,8 +627,8 @@ async function getFile(id) {
 
 /* ===== 4. 화면 그리기 ===== */
 const LINK = location.origin + location.pathname;
-const pages = {today:'오늘', notices:'공지', camp:'현장캠프', help:'헌신', attendance:'출석'};
-const more = {prayer:'today', family:'today', word:'prayer', mission:'today', bundle:'notices', post:'today', month:'today', pins:'today', money:'today', dues:'money', give:'today', video:'today', gallery:'today', setup:'today'};     // 안쪽 화면과 돌아갈 곳
+const pages = {today:'오늘', month:'일정', camp:'현장캠프', help:'헌신', attendance:'출석'};
+const more = {prayer:'today', family:'today', word:'prayer', mission:'today', bundle:'notices', post:'today', notices:'today', money:'today', dues:'money', give:'today', video:'today', gallery:'today', setup:'today'};     // 안쪽 화면과 돌아갈 곳
 const STAFF = ['attendance','post','money','dues'], GOAL = 140000000;
 const page = () => { const h = location.hash.slice(1).split('/')[0]; return (pages[h] || more[h]) && (!STAFF.includes(h) || staff() || (h === 'post' && poster())) ? h : 'today'; };
 const won = n => Number(n).toLocaleString('ko-KR') + '원';
@@ -638,7 +638,7 @@ const pname = (name, time) => { if (!time) return name; const bare = name.replac
 const half = t => { const [h,m] = t.split(':').map(Number); return {ap:h<12?'오전':'오후', t:`${h%12||12}:${String(m).padStart(2,'0')}`}; };
 const svg = (d, s) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24">${d}</svg>`;
 const ARROW = svg('<path d="M9 5l7 7-7 7"/>',20), BACK = svg('<path d="M15 5l-7 7 7 7"/>',22);
-const ICON = {today:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', notices:'<path d="M5 4h14v16H5zM9 9h6M9 13h6"/>', camp:'<path d="M12 4L3 20h18zM12 12l-3.5 8M12 12l3.5 8"/>', prayer:'<path d="M12 20C5 15 3 12 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 12 19 15 12 20z"/>', help:'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-6 14-6 14 0M19 8v6M16 11h6"/>', attendance:'<path d="M4 12l5 5L20 6"/>'};
+const ICON = {today:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', month:'<path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>', camp:'<path d="M12 4L3 20h18zM12 12l-3.5 8M12 12l3.5 8"/>', prayer:'<path d="M12 20C5 15 3 12 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 12 19 15 12 20z"/>', help:'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-6 14-6 14 0M19 8v6M16 11h6"/>', attendance:'<path d="M4 12l5 5L20 6"/>'};
 
 /* 정시기도 때 한 번에 올리는 고정 항목 */
 const coming = () => data.notices.filter(n => !n.staff && !n.parts && n.when && n.when.slice(0,10) >= key(new Date())).sort((a,b) => a.when.localeCompare(b.when)).slice(0,3);
@@ -709,8 +709,6 @@ const events = () => [...data.events.map(e => ({...e, own:true})),
   ...sorted().filter(n => !n.parts && n.when).map(n => ({title:n.title, date:n.when.slice(0,10), time:n.when.slice(11,16), place:n.place, star:n.pin, staff:n.staff, post:true})),
   ...(data.camp?.date ? [{title:'현장캠프', ...data.camp, star:true, camp:true}] : []),
   ...data.helps.filter(h => h.date).map(h => ({title:h.what, date:h.date, time:h.time, place:h.place, note:h.note}))].sort((a,b) => (a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
-// 2027년 1월 2일 아침까지 올린 공지는 모두 하단 공지에. 그 뒤에 중요하다고 표시해 올린 것은 메인의 중요한 공지에만 (서로 겹치지 않게)
-const onMain = n => !!n.pin && !(n.at && n.at < '2027-01-01T22:15');
 const eventRow = (e, i) => `<div class="ev${e.star?' star':''}${e.date<key(new Date())?' past':''}" data-date="${e.date}"><span class="d">${i ? `<b>${String(i).padStart(2,'0')}</b>` : `<b>${toDate(e.date).getDate()}<small>일</small></b>(${DAYS[toDate(e.date).getDay()]})`}</span><div>${e.star||e.staff?`<span class="meta">${[e.star?'중요':'',e.staff?'임원만':''].filter(Boolean).join(' · ')}</span>`:''}<b>${esc(e.title)}</b><span>${[e.week?esc(e.when):e.time?clock(e.time):'', esc(e.place||'')].filter(Boolean).join(', ')}</span>${e.note?`<span class="meta">${esc(e.note)}</span>`:''}</div>${staff()&&(e.own||e.camp)?`<button ${e.camp?'data-do="camp"':`data-do="event" data-ev="${esc(e.id)}"`}>고치기</button>`:''}</div>`;
 // 현장캠프: 이름에 "캠프"가 들어간 행사도 함께 모아요
 /* 캠프 기록: 그날 영접한 사람과 새가족반 등록, 예배 참석 */
@@ -843,7 +841,7 @@ const photoTile = x => `<button class="ph" data-photo="${esc(x.id)}" aria-label=
 const galleryTile = () => { const x = data.photos[0]; return x ? `<a class="tile g shot" href="#gallery"><img alt="" data-src="${esc(x.path)}-s" ${urls[x.path+'-s']?`src="${esc(urls[x.path+'-s'])}"`:''}><b>갤러리</b></a>` : tile('', '갤러리', '', '', '', '#gallery'); };
 const HUE = {'오늘의 말씀':'w', '주일 말씀':'w', '정시기도':'w', '현장캠프':'c', '월별 일정':'m', '갤러리':'g'};
 /* 첫 화면의 네모 칸: 크기는 모두 같고 색만 달라요 */
-const TINT = {pray:'#e9dfe6', home:'#f7e1d8', month:'#dae8e9', give:'#e0eadb', money:'#e3dcee', clean:'#f2dce0', tea:'#f9f1d8', video:'#dbe2ef', photo:'#e9dfe6'};   // 은은하게, 칸마다 다른 색. 회계(money)는 임원에게만 보여서, 있을 때도 없을 때도 이웃끼리 달라요
+const TINT = {pray:'#e9dfe6', home:'#f7e1d8', give:'#e0eadb', money:'#e3dcee', clean:'#f2dce0', tea:'#f9f1d8', video:'#dbe2ef', photo:'#e9dfe6'};   // 은은하게, 칸마다 다른 색. 회계(money)는 임원에게만 보여서, 있을 때도 없을 때도 이웃끼리 달라요
 const tint = (k, html) => html.replace(' class="tile', ` style="--c:${TINT[k]}" class="tile`);
 const tile = (name, big, sub, act, note, to) => `<${to?`a href="${to}"`:'section'} class="tile ${HUE[name]||(/할게요|신청 취소/.test(act||'')?'h':'c')}">${name?`<span class="meta">${esc(name)}</span>`:''}<b>${esc(big)}</b>${sub?`<span class="sub1">${esc(sub)}</span>`:''}${note?`<span class="sub1">${esc(note)}</span>`:''}${act?`<div class="do">${act}</div>`:to?`<i class="do">${ARROW}</i>`:''}</${to?'a':'section'}>`;
 async function fillPhotos() {                   // 화면에 보이는 사진만 불러오기
@@ -1102,11 +1100,10 @@ const draw = {
     <div class="wrap"><div class="cards">
       <section class="card lift"><span class="when">${short(key(at))} ${DAYS[at.getDay()]}요일</span><div class="next"><div><span class="meta" style="font-size:15px">${p.ahead===1?'내일 ':p.ahead?DAYS[at.getDay()]+'요일 ':''}${esc(p.home?p.name:pname(p.name,p.time))}</span>${t?`<span class="big">${t.t}</span>`:''}<span class="now">${p.text}</span>${lead()&&!p.tomorrow&&!p.home?`<span class="meta" style="display:block">오늘 진행 ${esc(lead())}</span>`:''}</div>${p.also?.zoom?`<div class="two-b">${zoomBtn(p,'가정예배 Zoom')}${zoomBtn(p.also,'영어예배 Zoom')}</div>`:p.home&&!HOMESAME&&!p.zoom?'':zoomBtn(p,'Zoom')}</div></section>
       ${poster()?`<div class="staffbar"><a class="btn fill" href="#post">정시기도 글 올리기</a>${staff()?'<button data-do="urgent">급한 알림 띄우기</button>':''}</div>`:''}
-      <div class="tiles">${[               // 순서는 정해 주신 대로: 왼쪽 정시기도, 오른쪽 가정예배, 중요한 공지, 월별 일정, 회계, 헌신, 갤러리
+      <div class="tiles">${[               // 순서는 정해 주신 대로: 왼쪽 정시기도, 오른쪽 가정예배, 공지, 회계, 헌신, 갤러리
         tint('pray', tile('', '정시기도', dayList(prayDays()), '', times || '시간 미정', '#prayer')),
         tint('home', tile('', '가정예배', dayList([...daysOf(homeItem().when)]) || homeItem().when || '요일 미정', '', homeTime() ? `${half(homeTime()).ap}\u00a0${half(homeTime()).t}` : '시간 미정', '#family')),
-        `<div class="mid"><a class="card go none" href="#pins"><span><b>중요한 공지</b>${sorted().some(onMain)?`<span class="meta">${sorted().filter(onMain).length}개 있어요</span>`:''}</span>${ARROW}</a></div>`,      // 여기서는 창만. 누르면 중요한 공지만, 하단 공지에는 일반 공지만
-        tint('month', tile('', '월별 일정', '', '', '', '#month')),
+        `<div class="mid"><a class="card go none" href="#notices"><span><b>공지</b></span>${ARROW}</a></div>`,
         ...(['dues','gift'].some(a => payOf(a).number) ? [tint('give', tile('회비와 후원', '돈 보내기', '계좌번호 복사', '', '', '#give'))] : []),
         ...(staff() && data.money ? [tint('money', tile('', '회계', '임원만 보여요', '', '', '#money'))] : []),
         ...helps().filter(h => !teach(h)).slice(0,2).map((h,i) => tint(i ? 'tea' : 'clean', tile(h.date ? helpWhen(h) : '헌신', h.what, helpCount(h), joinBtn(h)))),
@@ -1156,7 +1153,7 @@ const draw = {
     const on = x => [...list.filter(e => e.date === x), ...weekly(x)];
     const cell = d => { const x = k+'-'+String(d).padStart(2,'0'), es = on(x); return `<button class="${x===key(now)?'now':''}" data-day="${x}" aria-pressed="${x===dayAt}" aria-label="${d}일 ${esc(es.map(e => e.title).join(', ')||'일정 없음')}"><b>${d}</b>${es.slice(0,3).map(e => `<small class="${e.star?'star':e.week?'':'has'}">${esc(e.title.replace(/ *\(.*?\) */g,''))}</small>`).join('')}${es.length>3?`<small>+${es.length-3}</small>`:''}</button>`; };
     const day = dayAt.startsWith(k) ? dayAt : '', rows = day ? on(day) : list.filter(e => !e.post);      // 공지로 올린 것은 달력 칸에만 표시하고, 아래 목록에는 되풀이하지 않아요
-    return `<div class="wrap narrow">${head('월별 일정', staff()?'<button class="fill" data-do="event">행사 넣기</button>':'')}
+    return `<div class="wrap narrow">${head('일정', staff()?'<button class="fill" data-do="event">행사 넣기</button>':'')}
       <div class="week"><button data-month="-1">지난달</button><div><b>${m.getFullYear()===now.getFullYear()?'':m.getFullYear()+'년 '}${m.getMonth()+1}월</b></div><button data-month="1">다음 달</button></div>
       <section class="card cal">${[...DAYS].map(d => `<i>${d}</i>`).join('')}${'<span></span>'.repeat(m.getDay())}${Array.from({length:days},(_,i) => cell(i+1)).join('')}</section>
       <div class="top" id="dayhead"><h2>${day?nice(day):'이 달의 행사'}</h2>${day?'<button data-day="">이 달 행사 보기</button>':''}</div>
@@ -1188,9 +1185,6 @@ const draw = {
   notices() {
     return `<div class="wrap">${head('공지', staff()?'<button class="fill" data-do="write">공지 쓰기</button>':'')}
       <div class="filters"><input id="find" type="search" placeholder="지난 공지 찾기" aria-label="지난 공지 찾기" value="${esc(find)}">${chips(['전체',...KINDS],kind,'kind')}</div><div id="list"></div></div>`;
-  },
-  pins() {
-    return `<div class="wrap narrow">${head('중요한 공지')}<div class="cards">${sorted().filter(onMain).map(noticeHtml).join('') || '<section class="card"><p class="empty">지금은 중요한 공지가 없어요.</p></section>'}</div></div>`;
   },
   prayer() {
     const p = nextPrayer();
@@ -1240,7 +1234,7 @@ function drawList() {                          // 찾기 결과만 다시 그리
   const box = $('#list'); if (!box) return;
   if (page() === 'notices') {
     const word = find.trim();       // 정시기도 글은 정시기도 화면에 있으니 '전체'에는 넣지 않고 '기도'를 누르거나 찾을 때만
-    const hit = sorted().filter(n => (word || !onMain(n)) && (kind==='전체' ? word || !n.parts : n.kind===kind) && (n.title+(n.body||'')+(n.parts||[]).map(x => x.name+x.text).join('')).includes(word));      // 중요한 공지는 메인의 중요한 공지 창에만. 찾을 때는 모두
+    const hit = sorted().filter(n => (kind==='전체' ? word || !n.parts : n.kind===kind) && (n.title+(n.body||'')+(n.parts||[]).map(x => x.name+x.text).join('')).includes(word)).sort((a,b) => !!b.pin-!!a.pin);      // 중요한 공지가 맨 위
     box.innerHTML = hit.map(noticeHtml).join('') || '<p class="empty">찾는 공지가 없어요. 다른 말로 찾아보세요.</p>';
   } else {
     const came = data.attend[sunday] || {}, all = data.people.filter(p => !aside(p));
@@ -1296,7 +1290,7 @@ const forms = {
     <label>제목<input id="f-title" name="title" required maxlength="60" value="${esc(v.title||'')}"></label>
     <div><b class="lab">사진 (있으면 내용은 비워도 돼요)</b><label class="btn addpic">사진 올리기<input id="f-pic" class="sr" type="file" accept="image/*" multiple></label><ul class="files" id="picked">${picked(v.files)}</ul></div>
     <label>내용<textarea id="f-body" name="body">${esc(v.body||'')}</textarea></label>
-    <label class="check"><input id="f-pin" type="checkbox" name="pin" ${v.pin?'checked':''}>메인의 중요한 공지에 올리기</label>
+    <label class="check"><input id="f-pin" type="checkbox" name="pin" ${v.pin?'checked':''}>중요한 공지로 맨 위에 보이기</label>
     <details class="more" ${v.when||v.place||v.fee||v.link||v.staff?'open':''}><summary>더 적기 (일시, 장소, 링크, 파일)</summary><div>
     <label>종류<select id="f-kind" name="kind">${KINDS.map(k => `<option ${k===v.kind?'selected':''}>${k}</option>`).join('')}</select></label>
     <div class="two"><label>일시<input id="f-when" type="datetime-local" name="when" value="${esc(v.when||'')}"></label><label>장소<input id="f-place" name="place" maxlength="40" value="${esc(v.place||'')}"></label></div>
@@ -1328,7 +1322,7 @@ const forms = {
     <div class="two">${[[0,'오전'],[2,'오후']].map(([k,n]) => `<label>${n}에 올릴 언약기도<select id="f-so${k}" name="of${k}">${[0,1,2].map(i => `<option value="${i}" ${i==v['of'+k]?'selected':''}>${i+1}부</option>`).join('')}</select></label>`).join('')}</div>`,
   camp: v => `<h2>현장캠프</h2><p class="meta">현장캠프 화면에 모두에게 보여요. 아직 모르면 비워 두세요.</p><div class="two"><label>날짜<input id="f-cd" type="date" name="date" value="${esc(v.date||'')}"></label><label>시간<input id="f-ct" type="time" name="time" value="${esc(v.time||'')}"></label></div>
     <label>장소<input id="f-cp" name="place" maxlength="60" value="${esc(v.place||'')}"></label><label>전할 말 (선택)<textarea id="f-cn" name="note" class="short" maxlength="${NOTE()}">${esc(v.note||'')}</textarea></label>`,
-  regular: v => `<h2>고정 일정 ${v.id?'고치기':'추가'}</h2><label>일정 이름<input id="f-rt" name="title" required maxlength="40" value="${esc(v.title||'')}"></label><label>언제<input id="f-rw" name="when" maxlength="40" placeholder="예: 매주 월요일 저녁 7시" value="${esc(v.when||'')}"></label><p class="meta">"화요일"이나 "월·수·금"처럼 요일을 적으면 월별 일정의 그 요일마다 저절로 들어가요.</p>
+  regular: v => `<h2>고정 일정 ${v.id?'고치기':'추가'}</h2><label>일정 이름<input id="f-rt" name="title" required maxlength="40" value="${esc(v.title||'')}"></label><label>언제<input id="f-rw" name="when" maxlength="40" placeholder="예: 매주 월요일 저녁 7시" value="${esc(v.when||'')}"></label><p class="meta">"화요일"이나 "월·수·금"처럼 요일을 적으면 일정 달력의 그 요일마다 저절로 들어가요.</p>
     <label>어디서<input id="f-rp" name="place" maxlength="60" value="${esc(v.place||'')}"></label>${HOME.test(v.title||'')||ENG.test(v.title||'')?`<label>줌 주소${HOMESAME&&!ENG.test(v.title)?' (비워 두면 오후 정시기도와 같은 줌)':''}<input id="f-rn" name="note" type="url" maxlength="100" placeholder="https://" value="${esc(safe(v.note)?v.note:'')}"></label>`:`<label>전할 말 (선택)<textarea id="f-rn" name="note" class="short" maxlength="${NOTE()}">${esc(v.note||'')}</textarea></label>`}${v.id?'<button type="button" data-do="regulardel">이 일정 지우기</button>':''}`,
   camped: v => `<h2>영접한 사람</h2><p class="meta">${nice(v.date)} 캠프. 임원과 팀장만 볼 수 있어요.</p><input type="hidden" name="date" value="${esc(v.date)}"><label>이름<input id="f-pn" name="name" required maxlength="30" value="${esc(v.name||'')}"></label>
     <label>내용 (선택)<textarea id="f-pm" name="memo" class="short" maxlength="500" placeholder="예: 만난 곳, 기도 제목, 연락할 사람">${esc(v.memo||'')}</textarea></label><label class="check"><input id="f-pj" type="checkbox" name="joined" ${v.joined?'checked':''}>새가족반에 등록했어요</label><label class="check"><input id="f-pw" type="checkbox" name="worship" ${v.worship?'checked':''}>예배에 참석했어요</label>${v.id?'<button type="button" data-do="campeddel">이 기록 지우기</button>':''}`,
