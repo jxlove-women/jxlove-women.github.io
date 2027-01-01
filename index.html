@@ -637,7 +637,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '44958aab5b98';
+const VER = '46a8f3f16a08';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -668,8 +668,8 @@ async function getFile(id) {
 
 /* ===== 4. 화면 그리기 ===== */
 const LINK = location.origin + location.pathname;
-const pages = {today:'오늘', month:'일정', camp:'현장캠프', help:'헌신', attendance:'출석'};
-const more = {prayer:'today', family:'today', word:'prayer', mission:'today', bundle:'notices', post:'today', notices:'today', money:'today', dues:'money', give:'today', video:'today', gallery:'today', setup:'today'};     // 안쪽 화면과 돌아갈 곳
+const pages = {today:'오늘', gallery:'갤러리', video:'영상', attendance:'출석'};
+const more = {prayer:'today', family:'today', word:'prayer', mission:'today', bundle:'notices', post:'today', notices:'today', money:'today', dues:'money', give:'today', camp:'today', month:'today', help:'today', setup:'today'};     // 안쪽 화면과 돌아갈 곳
 const STAFF = ['attendance','post','money','dues'], GOAL = 140000000;
 const page = () => { const h = location.hash.slice(1).split('/')[0]; return (pages[h] || more[h]) && (!STAFF.includes(h) || staff() || (h === 'post' && poster())) ? h : 'today'; };
 const won = n => Number(n).toLocaleString('ko-KR') + '원';
@@ -679,7 +679,7 @@ const pname = (name, time) => { if (!time) return name; const bare = name.replac
 const half = t => { const [h,m] = t.split(':').map(Number); return {ap:h<12?'오전':'오후', t:`${h%12||12}:${String(m).padStart(2,'0')}`}; };
 const svg = (d, s) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24">${d}</svg>`;
 const ARROW = svg('<path d="M9 5l7 7-7 7"/>',20), BACK = svg('<path d="M15 5l-7 7 7 7"/>',22);
-const ICON = {today:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', month:'<path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>', camp:'<path d="M12 4L3 20h18zM12 12l-3.5 8M12 12l3.5 8"/>', prayer:'<path d="M12 20C5 15 3 12 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 12 19 15 12 20z"/>', help:'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-6 14-6 14 0M19 8v6M16 11h6"/>', attendance:'<path d="M4 12l5 5L20 6"/>'};
+const ICON = {gallery:'<path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.3"/>', video:'<path d="M3.5 6h17v12h-17zM10.5 9.3v5.4l4.5-2.7z"/>', today:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', month:'<path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>', camp:'<path d="M12 4L3 20h18zM12 12l-3.5 8M12 12l3.5 8"/>', prayer:'<path d="M12 20C5 15 3 12 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 12 19 15 12 20z"/>', help:'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-6 14-6 14 0M19 8v6M16 11h6"/>', attendance:'<path d="M4 12l5 5L20 6"/>'};
 
 /* 정시기도 때 한 번에 올리는 고정 항목 */
 const coming = () => data.notices.filter(n => !n.staff && !n.parts && n.when && n.when.slice(0,10) >= key(new Date())).sort((a,b) => a.when.localeCompare(b.when)).slice(0,3);
@@ -879,10 +879,9 @@ async function viewSlip(id) {
 }
 const urls = {};                               // 이미 불러온 사진 주소
 const photoTile = x => `<button class="ph" data-photo="${esc(x.id)}" aria-label="${esc(x.title||nice(x.date))} 사진 크게 보기"><img alt="" data-src="${esc(x.path)}-s" ${urls[x.path+'-s']?`src="${esc(urls[x.path+'-s'])}"`:''}></button>`;
-const galleryTile = () => { const x = data.photos[0]; return x ? `<a class="tile g shot" href="#gallery"><img alt="" data-src="${esc(x.path)}-s" ${urls[x.path+'-s']?`src="${esc(urls[x.path+'-s'])}"`:''}><b>갤러리</b><span class="sub1">사진 올려주세요</span></a>` : tile('', '갤러리', '사진 올려주세요', '', '', '#gallery'); };
 const HUE = {'오늘의 말씀':'w', '주일 말씀':'w', '정시기도':'w', '현장캠프':'c', '월별 일정':'m', '갤러리':'g'};
 /* 첫 화면의 네모 칸: 크기는 모두 같고 색만 달라요 */
-const TINT = {pray:'#e9dfe6', home:'#f7e1d8', give:'#e0eadb', money:'#e3dcee', clean:'#f2dce0', tea:'#f9f1d8', video:'#dbe2ef', photo:'#e9dfe6'};   // 은은하게, 칸마다 다른 색. 회계(money)는 임원에게만 보여서, 있을 때도 없을 때도 이웃끼리 달라요
+const TINT = {pray:'#e9dfe6', home:'#f7e1d8', camp:'#dae8e9', month:'#f7e1d8', help:'#f9f1d8', give:'#e0eadb', money:'#dbe2ef'};   // 은은하게, 칸마다 다른 색. 회계(money)는 임원에게만 보여서, 있을 때도 없을 때도 이웃끼리 달라요
 const tint = (k, html) => html.replace(' class="tile', ` style="--c:${TINT[k]}" class="tile`);
 const tile = (name, big, sub, act, note, to) => `<${to?`a href="${to}"`:'section'} class="tile ${HUE[name]||(/할게요|신청 취소/.test(act||'')?'h':'c')}">${name?`<span class="meta">${esc(name)}</span>`:''}<b>${esc(big)}</b>${sub?`<span class="sub1">${esc(sub)}</span>`:''}${note?`<span class="sub1">${esc(note)}</span>`:''}${act?`<div class="do">${act}</div>`:to?`<i class="do">${ARROW}</i>`:''}</${to?'a':'section'}>`;
 async function fillPhotos() {                   // 화면에 보이는 사진만 불러오기
@@ -1141,15 +1140,15 @@ const draw = {
     <div class="wrap"><div class="cards">
       <section class="card lift"><span class="when">${short(key(at))} ${DAYS[at.getDay()]}요일</span><div class="next"><div><span class="meta" style="font-size:15px">${p.ahead===1?'내일 ':p.ahead?DAYS[at.getDay()]+'요일 ':''}${esc(p.home?p.name:pname(p.name,p.time))}</span>${t?`<span class="big">${t.t}</span>`:''}<span class="now">${p.text}</span>${lead()&&!p.tomorrow&&!p.home?`<span class="meta" style="display:block">오늘 진행 ${esc(lead())}</span>`:''}</div>${p.also?.zoom?`<div class="two-b">${zoomBtn(p,'가정예배 Zoom')}${zoomBtn(p.also,'영어예배 Zoom')}</div>`:p.home&&!HOMESAME&&!p.zoom?'':zoomBtn(p,'Zoom')}</div></section>
       ${bellCard()}${poster()?`<div class="staffbar"><a class="btn fill" href="#post">정시기도 글 올리기</a>${staff()?'<button class="fill" data-do="urgent">급한 알림 띄우기</button>':''}</div>`:''}
-      <div class="tiles">${[               // 순서는 정해 주신 대로: 왼쪽 정시기도, 오른쪽 가정예배, 공지, 회계, 헌신, 갤러리
+      <div class="tiles">${[               // 순서는 정해 주신 대로: 왼쪽 정시기도, 오른쪽 가정예배, 공지, 현장캠프, 일정, 헌신(청소와 다과도 여기에), 회계. 갤러리와 영상은 하단에
         tint('pray', tile('', '정시기도', dayList(prayDays()), '', times || '시간 미정', '#prayer')),
         tint('home', tile('', '가정예배', dayList([...daysOf(homeItem().when)]) || homeItem().when || '요일 미정', '', homeTime() ? `${half(homeTime()).ap}\u00a0${half(homeTime()).t}` : '시간 미정', '#family')),
         `<div class="mid"><a class="card go none" href="#notices"><span><b>공지</b></span>${ARROW}</a></div>`,
+        tint('camp', tile('', '현장캠프', camps()[0] ? campWhen() : '', '', camps()[0]?.place || '', '#camp')),
+        tint('month', tile('', '일정', '', '', '', '#month')),
+        tint('help', tile('', '헌신', '', '', '', '#help')),
         ...(['dues','gift'].some(a => payOf(a).number) ? [tint('give', tile('회비와 후원', '돈 보내기', '계좌번호 복사', '', '', '#give'))] : []),
-        ...(staff() && data.money ? [tint('money', tile('', '회계', '임원만 보여요', '', '', '#money'))] : []),
-        ...helps().filter(h => !teach(h)).slice(0,2).map((h,i) => tint(i ? 'tea' : 'clean', tile(h.date ? helpWhen(h) : '헌신', h.what, helpCount(h), joinBtn(h)))),
-        tint('photo', galleryTile()),
-        tint('video', tile('', '영상', TUBE.name, '', '', '#video'))].join('')}</div>
+        ...(staff() && data.money ? [tint('money', tile('', '회계', '임원만 보여요', '', '', '#money'))] : [])].join('')}</div>
       <a class="card dark wish" href="#mission"><p>“필라델피아 교회의 작은 헌신이<br>대한민국을 살렸듯,<br>이제 우리가 콩고의 내일을 짓습니다.”</p><div><b>콩고에 필라델피아 교회를 세울 1여전도회<br>함께 모을 1억 4천만원</b></div>${picture}</a>
       </div></div>`;
   },
@@ -1221,7 +1220,7 @@ const draw = {
   },
   gallery() {
     const groups = new Map(); for (const x of data.photos) { const k = x.date+'|'+x.title; groups.set(k, [...(groups.get(k)||[]), x]); }
-    return `<div class="wrap">${head('갤러리', canPhoto()?'<button class="fill" data-do="photos">사진 올리기</button>':'')}
+    return `<div class="wrap">${head('갤러리', canPhoto()?'<p class="meta">사진 올려주세요</p><button class="fill" data-do="photos">사진 올리기</button>':'')}
       ${[...groups.values()].map(l => `<section class="card album"><b>${esc(l[0].title||nice(l[0].date))}</b><span class="meta">${l[0].title?nice(l[0].date)+' · ':''}${l.length}장</span><div class="photos">${l.map(photoTile).join('')}</div></section>`).join('') || '<section class="card"><p class="empty">아직 올라온 사진이 없어요.</p></section>'}</div>`;
   },
   notices() {
