@@ -596,7 +596,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '0b1687c23497';
+const VER = '4a1f50f17318';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -628,7 +628,7 @@ async function getFile(id) {
 /* ===== 4. 화면 그리기 ===== */
 const LINK = location.origin + location.pathname;
 const pages = {today:'오늘', notices:'공지', camp:'현장캠프', help:'헌신', attendance:'출석'};
-const more = {prayer:'today', family:'today', word:'prayer', mission:'today', bundle:'notices', post:'today', month:'today', money:'today', dues:'money', give:'today', video:'today', gallery:'today', setup:'today'};     // 안쪽 화면과 돌아갈 곳
+const more = {prayer:'today', family:'today', word:'prayer', mission:'today', bundle:'notices', post:'today', month:'today', pins:'today', money:'today', dues:'money', give:'today', video:'today', gallery:'today', setup:'today'};     // 안쪽 화면과 돌아갈 곳
 const STAFF = ['attendance','post','money','dues'], GOAL = 140000000;
 const page = () => { const h = location.hash.slice(1).split('/')[0]; return (pages[h] || more[h]) && (!STAFF.includes(h) || staff() || (h === 'post' && poster())) ? h : 'today'; };
 const won = n => Number(n).toLocaleString('ko-KR') + '원';
@@ -1103,7 +1103,7 @@ const draw = {
       <div class="tiles">${[               // 순서는 정해 주신 대로: 왼쪽 정시기도, 오른쪽 가정예배, 중요한 공지, 월별 일정, 회계, 헌신, 갤러리
         tint('pray', tile('', '정시기도', dayList(prayDays()), '', times || '시간 미정', '#prayer')),
         tint('home', tile('', '가정예배', dayList([...daysOf(homeItem().when)]) || homeItem().when || '요일 미정', '', homeTime() ? `${half(homeTime()).ap}\u00a0${half(homeTime()).t}` : '시간 미정', '#family')),
-        `<div class="mid"><a class="card go none" href="#notices"><span><b>중요한 공지</b>${sorted().some(n => n.pin)?`<span class="meta">${sorted().filter(n => n.pin).length}개 있어요</span>`:''}</span>${ARROW}</a></div>`,      // 내용은 공지 화면에만. 여기서는 창만
+        `<div class="mid"><a class="card go none" href="#pins"><span><b>중요한 공지</b>${sorted().some(n => n.pin)?`<span class="meta">${sorted().filter(n => n.pin).length}개 있어요</span>`:''}</span>${ARROW}</a></div>`,      // 여기서는 창만. 누르면 중요한 공지만, 하단 공지에는 일반 공지만
         tint('month', tile('', '월별 일정', '', '', '', '#month')),
         ...(['dues','gift'].some(a => payOf(a).number) ? [tint('give', tile('회비와 후원', '돈 보내기', '계좌번호 복사', '', '', '#give'))] : []),
         ...(staff() && data.money ? [tint('money', tile('', '회계', '임원만 보여요', '', '', '#money'))] : []),
@@ -1187,6 +1187,9 @@ const draw = {
     return `<div class="wrap">${head('공지', staff()?'<button class="fill" data-do="write">공지 쓰기</button>':'')}
       <div class="filters"><input id="find" type="search" placeholder="지난 공지 찾기" aria-label="지난 공지 찾기" value="${esc(find)}">${chips(['전체',...KINDS],kind,'kind')}</div><div id="list"></div></div>`;
   },
+  pins() {
+    return `<div class="wrap narrow">${head('중요한 공지')}<div class="cards">${sorted().filter(n => n.pin).map(noticeHtml).join('') || '<section class="card"><p class="empty">지금은 중요한 공지가 없어요.</p></section>'}</div></div>`;
+  },
   prayer() {
     const p = nextPrayer();
     return `<div class="wrap">${head('정시기도')}<div class="top" style="margin-top:0"><h2>기도 시간 <small class="days">${dayList(prayDays())}</small></h2>${staff()?'<button data-do="times">요일·시간 고치기</button>':''}</div>
@@ -1235,7 +1238,7 @@ function drawList() {                          // 찾기 결과만 다시 그리
   const box = $('#list'); if (!box) return;
   if (page() === 'notices') {
     const word = find.trim();       // 정시기도 글은 정시기도 화면에 있으니 '전체'에는 넣지 않고 '기도'를 누르거나 찾을 때만
-    const hit = sorted().filter(n => (kind==='전체' ? word || !n.parts : n.kind===kind) && (n.title+(n.body||'')+(n.parts||[]).map(x => x.name+x.text).join('')).includes(word)).sort((a,b) => !!b.pin-!!a.pin);      // 중요한 공지가 맨 위
+    const hit = sorted().filter(n => (word || !n.pin) && (kind==='전체' ? word || !n.parts : n.kind===kind) && (n.title+(n.body||'')+(n.parts||[]).map(x => x.name+x.text).join('')).includes(word));      // 중요한 공지는 메인의 중요한 공지 창에만. 찾을 때는 모두
     box.innerHTML = hit.map(noticeHtml).join('') || '<p class="empty">찾는 공지가 없어요. 다른 말로 찾아보세요.</p>';
   } else {
     const came = data.attend[sunday] || {}, all = data.people.filter(p => !aside(p));
@@ -1291,7 +1294,7 @@ const forms = {
     <label>제목<input id="f-title" name="title" required maxlength="60" value="${esc(v.title||'')}"></label>
     <div><b class="lab">사진 (있으면 내용은 비워도 돼요)</b><label class="btn addpic">사진 올리기<input id="f-pic" class="sr" type="file" accept="image/*" multiple></label><ul class="files" id="picked">${picked(v.files)}</ul></div>
     <label>내용<textarea id="f-body" name="body">${esc(v.body||'')}</textarea></label>
-    <label class="check"><input id="f-pin" type="checkbox" name="pin" ${v.pin?'checked':''}>중요한 공지로 맨 위에 보이기</label>
+    <label class="check"><input id="f-pin" type="checkbox" name="pin" ${v.pin?'checked':''}>메인의 중요한 공지에 올리기</label>
     <details class="more" ${v.when||v.place||v.fee||v.link||v.staff?'open':''}><summary>더 적기 (일시, 장소, 링크, 파일)</summary><div>
     <label>종류<select id="f-kind" name="kind">${KINDS.map(k => `<option ${k===v.kind?'selected':''}>${k}</option>`).join('')}</select></label>
     <div class="two"><label>일시<input id="f-when" type="datetime-local" name="when" value="${esc(v.when||'')}"></label><label>장소<input id="f-place" name="place" maxlength="40" value="${esc(v.place||'')}"></label></div>
