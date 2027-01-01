@@ -287,6 +287,7 @@ textarea.short{min-height:96px}
 .months .top button:not(.turn *){min-height:40px;padding:4px 16px;font-size:15px}.ev .d .wk{font-size:17px;white-space:normal;line-height:1.35}.dayof{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:8px;padding-top:10px}.dayof b{font-size:17px}
 #urgent b{white-space:pre-line;overflow-wrap:anywhere}
 .turn svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.shot .sub1{position:relative;z-index:2;color:#fff}
 
 /* 들어오기와 설정 */
 .out nav{display:none}.gate{max-width:440px;margin:auto;padding:calc(var(--w)*.2) 20px 40px}.motto2{text-align:center;margin-bottom:34px}.motto2 p{color:var(--hot);font-size:15px;font-weight:500;margin-bottom:.8em}.motto2 h2{font:600 26px/1.5 var(--serif);letter-spacing:-.05em}
@@ -603,7 +604,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '7cfdb576264d';
+const VER = 'f4905495e8a0';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -845,7 +846,7 @@ async function viewSlip(id) {
 }
 const urls = {};                               // 이미 불러온 사진 주소
 const photoTile = x => `<button class="ph" data-photo="${esc(x.id)}" aria-label="${esc(x.title||nice(x.date))} 사진 크게 보기"><img alt="" data-src="${esc(x.path)}-s" ${urls[x.path+'-s']?`src="${esc(urls[x.path+'-s'])}"`:''}></button>`;
-const galleryTile = () => { const x = data.photos[0]; return x ? `<a class="tile g shot" href="#gallery"><img alt="" data-src="${esc(x.path)}-s" ${urls[x.path+'-s']?`src="${esc(urls[x.path+'-s'])}"`:''}><b>갤러리</b></a>` : tile('', '갤러리', '', '', '', '#gallery'); };
+const galleryTile = () => { const x = data.photos[0]; return x ? `<a class="tile g shot" href="#gallery"><img alt="" data-src="${esc(x.path)}-s" ${urls[x.path+'-s']?`src="${esc(urls[x.path+'-s'])}"`:''}><b>갤러리</b><span class="sub1">사진 올려주세요</span></a>` : tile('', '갤러리', '사진 올려주세요', '', '', '#gallery'); };
 const HUE = {'오늘의 말씀':'w', '주일 말씀':'w', '정시기도':'w', '현장캠프':'c', '월별 일정':'m', '갤러리':'g'};
 /* 첫 화면의 네모 칸: 크기는 모두 같고 색만 달라요 */
 const TINT = {pray:'#e9dfe6', home:'#f7e1d8', give:'#e0eadb', money:'#e3dcee', clean:'#f2dce0', tea:'#f9f1d8', video:'#dbe2ef', photo:'#e9dfe6'};   // 은은하게, 칸마다 다른 색. 회계(money)는 임원에게만 보여서, 있을 때도 없을 때도 이웃끼리 달라요
@@ -1115,7 +1116,7 @@ const draw = {
         ...(staff() && data.money ? [tint('money', tile('', '회계', '임원만 보여요', '', '', '#money'))] : []),
         ...helps().filter(h => !teach(h)).slice(0,2).map((h,i) => tint(i ? 'tea' : 'clean', tile(h.date ? helpWhen(h) : '헌신', h.what, helpCount(h), joinBtn(h)))),
         tint('photo', galleryTile()),
-        tint('video', tile('', '영상', '', '', '', '#video'))].join('')}</div>
+        tint('video', tile('', '영상', TUBE.name, '', '', '#video'))].join('')}</div>
       <a class="card dark wish" href="#mission"><p>“필라델피아 교회의 작은 헌신이<br>대한민국을 살렸듯,<br>이제 우리가 콩고의 내일을 짓습니다.”</p><div><b>콩고에 필라델피아 교회를 세울 1여전도회<br>함께 모을 1억 4천만원</b></div>${picture}</a>
       </div></div>`;
   },
