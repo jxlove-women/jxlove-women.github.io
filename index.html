@@ -280,6 +280,9 @@ form[data-type=notice] .row .fill{background:#6b4a7c;border:1px solid #b08d4f}
 .next .two-b{padding-top:30px}
 textarea.short{min-height:96px}
 .ev .meta,.reg .meta,.help+p{white-space:pre-line}
+.log{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}.logtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.logtop b{font-size:17px!important;margin:0!important}
+.logrow{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.logrow .who{flex:1;min-width:0;text-align:left;border:0;background:none;padding:4px 0;font-weight:600}.logrow .who small{display:block;font-weight:400;color:var(--soft);font-size:14px;white-space:pre-line}
+.logrow [data-k]{flex:none;min-height:42px;padding:4px 12px;margin:0!important;font-size:14px;color:var(--soft);opacity:1}.logrow [aria-pressed=true]{background:#6b4a7c;color:#fff;border-color:transparent}.log>.fill{margin-top:16px;width:100%}
 
 /* 들어오기와 설정 */
 .out nav{display:none}.gate{max-width:440px;margin:auto;padding:calc(var(--w)*.2) 20px 40px}.motto2{text-align:center;margin-bottom:34px}.motto2 p{color:var(--hot);font-size:15px;font-weight:500;margin-bottom:.8em}.motto2 h2{font:600 26px/1.5 var(--serif);letter-spacing:-.05em}
@@ -327,7 +330,7 @@ const load = (k, other) => { try { return JSON.parse(localStorage.getItem(k)) ??
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 const sb = supabase.createClient(window.APP.url, window.APP.key, {auth:{storageKey:'yw-login'}});
 const blank = () => ({v:7, sermon:{date:key(lastSunday()), items:[['',''],['',''],['','']], pray:['','','']}, reading:{date:'',text:''}, raised:null, duty:['','','','','','',''],
-  fixed:[], plan:[[],[],[]], covOf:[0,0,0], on:{}, off:{}, camp:{date:'',time:'',place:'',note:''}, regular:[], events:[], helps:[], notices:[], urgent:null, people:[], attend:{}, photos:[], photoBy:'staff', money:null, pay:null, keep:true,
+  fixed:[], plan:[[],[],[]], covOf:[0,0,0], on:{}, off:{}, camp:{date:'',time:'',place:'',note:''}, regular:[], events:[], helps:[], notices:[], urgent:null, people:[], attend:{}, photos:[], photoBy:'staff', money:null, pay:null, camped:null, keep:true,
   prayers:[1,2,3].map(() => ({time:'',name:'',zoom:'',offline:false,place:''}))});
 let data = blank(), role = '', uid = '', stamp = '', base = null, pushing = false, slow = false;
 let draft = load('yw-draft', null);           // 쓰다 만 글
@@ -345,6 +348,7 @@ function rows(d) {
   t.sermons = d.sermon.items.flat().some(Boolean) || d.sermon.pray.some(Boolean) ? {[d.sermon.date]:{date:d.sermon.date, items:d.sermon.items, pray:d.sermon.pray}} : {};
   t.raised = d.raised ? {1:{only_one:true, amount:d.raised.amount, date:d.raised.date}} : {};
   t.camp = {1:{only_one:true, date:day(d.camp.date), time:d.camp.time||'', place:d.camp.place||'', note:d.camp.note||''}};
+  if (poster() && d.camped) t.camp_people = by(d.camped.map(x => ({id:x.id, date:x.date, name:x.name, memo:x.memo||'', joined:!!x.joined, worship:!!x.worship})));
   t.regulars = by(d.regular.map(x => ({id:x.id, title:x.title, when_text:x.when||'', place:x.place||'', note:x.note||''})));
   t.events = by(d.events.map(x => ({id:x.id, title:x.title, date:x.date, time:x.time||'', place:x.place||'', note:x.note||'', star:!!x.star})));
   if (poster()) {
@@ -378,14 +382,14 @@ async function fetchAll() {
   const get = (t, o, n) => { const q = () => { let x = sb.from(t).select('*'); for (const [c,up] of o) x = x.order(c, {ascending:up}); return x; }; return n ? q().limit(n).then(r => { if (r.error) throw r.error; return r.data; }) : all(q); };
   const none2 = e => { if (['42P01','PGRST205'].includes(e.code)) return null; throw e; };     // 회계 자리가 아직 없으면 칸을 숨겨요
   const none = Promise.resolve([]), P = poster(), S = staff();
-  const [prayers, duty, readings, sermons, raised, camp, regulars, events, fixed, plans, helps, names, notices, files, posts, parts, urgents, goings, people, attend, photos, options, money, pay, keep] = await Promise.all([
+  const [prayers, duty, readings, sermons, raised, camp, regulars, events, fixed, plans, helps, names, notices, files, posts, parts, urgents, goings, people, attend, photos, options, money, pay, keep, camped] = await Promise.all([
     get('prayers',[['slot',true]]), get('duty',[['day',true]]), get('readings',[['date',false]],1), get('sermons',[['date',false]],1), get('raised',[['date',true]],1), get('camp',[['only_one',true]]),
     get('regulars',[['created_at',true]]), get('events',[['date',true],['id',true]]), get('fixed_items',[['pos',true],['id',true]]), get('plans',[['slot',true]]),
     get('helps',[['created_at',true],['id',true]]), get('help_names',[['created_at',true],['id',true]]), get('notices',[['created_at',false],['id',true]],300), get('files',[['name',true],['id',true]]),
     get('posts',[['date',false],['slot',false]],60), get('post_parts',[['post_id',true],['pos',true]]), get('urgents',[['at',false]],5), get('goings',[['urgent_id',true],['user_id',true]]),
     S?get('people',[['team',true],['name',true],['id',true]]):none, S?get('attendance',[['date',true],['person_id',true]]):none, get('photos',[['date',false],['created_at',true],['id',true]]), get('options',[['only_one',true]]),
     S?get('money',[['date',true],['created_at',true],['id',true]]).catch(none2):null,
-    get('pay',[['id',true]]).catch(none2), S?sb.rpc('can_money').then(r => { if (!r.error) return r.data; if (r.error.code === 'PGRST202') return true; throw r.error; }):false]);
+    get('pay',[['id',true]]).catch(none2), S?sb.rpc('can_money').then(r => { if (!r.error) return r.data; if (r.error.code === 'PGRST202') return true; throw r.error; }):false, P?get('camp_people',[['date',true],['created_at',true],['id',true]]).catch(none2):null]);
   const d = blank(), s = sermons[0], r = readings[0], u = urgents.find(x => +new Date(x.until) > Date.now()), hm = t => t ? String(t).slice(0,16) : '';
   const days = prayers[0]?.name.match(MARK); if (days) d.pdays = [...days[1]].map(x => WEEK.indexOf(x)).sort(); prayers.forEach(x => x.name = x.name.replace(MARK,''));
   d.prayers = prayers.map(({name,time,offline,place,zoom,hidden}) => ({time,name:name === '현장 기도회' ? '정시기도회' : name,zoom,offline,place,...(hidden?{hidden:true}:{})})); duty.forEach(x => d.duty[x.day] = x.name);
@@ -401,6 +405,7 @@ async function fetchAll() {
   if (u) d.urgent = {id:u.id, text:u.text, place:u.place, staff:u.staff_only, help:u.help_id||undefined, at:+new Date(u.at), until:+new Date(u.until), going:goings.some(g => g.urgent_id === u.id && g.user_id === uid)};
   d.photos = photos.map(x => ({id:x.id, title:x.title, date:x.date, path:x.path, size:x.size, by:x.user_id})); d.photoBy = options[0]?.photo_by || 'staff';
   d.money = money && money.map(({id,date,kind,what,amount,receipt,size}) => { const gift = what.startsWith(GIFT), due = what.match(/^\[회비 (\d{4}(?:-\d\d)?)\] /); return {id,date,kind,acct:gift?'gift':'dues',...(due?{due:due[1]}:{}),what:gift?what.slice(GIFT.length):due?what.slice(due[0].length):what,amount:+amount,receipt,size}; });
+  d.camped = camped && camped.map(({id,date,name,memo,joined,worship}) => ({id,date,name,memo,joined,worship}));
   d.keep = keep; d.pay = pay && Object.fromEntries(pay.map(({id,...x}) => [id, {...x, month:+x.month, year:+x.year}]));
   d.people = people.map(({id,name,team,lead}) => ({id,name,team,lead})); attend.forEach(x => (d.attend[x.date] ||= {})[x.person_id] = x.marks);
   return d;
@@ -409,7 +414,7 @@ async function fetchAll() {
 /* 바뀐 것만 보내기 */
 const KEYS = {prayers:['slot'], duty:['day'], readings:['date'], sermons:['date'], raised:['only_one'], camp:['only_one'], plans:['slot'], attendance:['date','person_id']};
 const GIFT = '[후원금] ';      // 후원금 계좌의 내역은 저장할 때 내용 앞에 이 표시를 붙여요 (표시가 없으면 회비 계좌)
-const ORDER = ['prayers','duty','readings','sermons','raised','camp','regulars','events','fixed_items','plans','helps','help_names','notices','files','posts','urgents','goings','people','attendance','money','pay','photos'];
+const ORDER = ['prayers','duty','readings','sermons','raised','camp','regulars','events','camp_people','fixed_items','plans','helps','help_names','notices','files','posts','urgents','goings','people','attendance','money','pay','photos'];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function changes() {
   const now = rows(data), out = [];
@@ -591,7 +596,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = 'ff0daa19ef5e';
+const VER = '98f5f99499ff';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -706,6 +711,17 @@ const events = () => [...data.events.map(e => ({...e, own:true})),
   ...data.helps.filter(h => h.date).map(h => ({title:h.what, date:h.date, time:h.time, place:h.place, note:h.note}))].sort((a,b) => (a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
 const eventRow = (e, i) => `<div class="ev${e.star?' star':''}${e.date<key(new Date())?' past':''}" data-date="${e.date}"><span class="d">${i ? `<b>${String(i).padStart(2,'0')}</b>` : `<b>${toDate(e.date).getDate()}<small>일</small></b>(${DAYS[toDate(e.date).getDay()]})`}</span><div>${e.star||e.staff?`<span class="meta">${[e.star?'중요':'',e.staff?'임원만':''].filter(Boolean).join(' · ')}</span>`:''}<b>${esc(e.title)}</b><span>${[e.week?esc(e.when):e.time?clock(e.time):'', esc(e.place||'')].filter(Boolean).join(', ')}</span>${e.note?`<span class="meta">${esc(e.note)}</span>`:''}</div>${staff()&&(e.own||e.camp)?`<button ${e.camp?'data-do="camp"':`data-do="event" data-ev="${esc(e.id)}"`}>고치기</button>`:''}</div>`;
 // 현장캠프: 이름에 "캠프"가 들어간 행사도 함께 모아요
+/* 캠프 기록: 그날 영접한 사람과 새가족반 등록, 예배 참석 */
+const seesCamp = () => poster();
+const campLog = date => {
+  if (!data.camped || !date || !seesCamp()) return '';
+  const l = data.camped.filter(x => x.date === date), n = k => l.filter(x => x[k]).length;
+  return `<div class="log"><div class="logtop"><b>영접한 사람 ${l.length}명</b>${l.length?`<span class="meta">새가족반 ${n('joined')}명, 예배 ${n('worship')}명</span>`:''}</div>${l.map(x => `<div class="logrow"><${staff()?`button class="who" data-do="camped" data-id="${esc(x.id)}"`:'span class="who"'}>${esc(x.name)}${x.memo?`<small>${esc(x.memo)}</small>`:''}</${staff()?'button':'span'}>${[['joined','새가족반'],['worship','예배']].map(([k,t]) => `<button data-do="camptick" data-id="${esc(x.id)}" data-k="${k}" aria-pressed="${!!x[k]}" aria-label="${esc(x.name)} ${t}" ${staff()?'':'disabled'}>${t}</button>`).join('')}</div>`).join('')}${staff()?`<button class="fill" data-do="camped" data-date="${date}">영접한 사람 적기</button>`:''}</div>`;
+};
+const campPast = () => { const on = new Map(), now = key(new Date()), next = camps()[0]?.date; if (!data.camped || !seesCamp()) return [];
+  data.camped.forEach(x => on.set(x.date, {date:x.date, title:'현장캠프', place:''})); events().filter(e => /캠프/.test(e.title) && e.date < now).forEach(e => on.set(e.date, e));
+  camps().forEach(e => on.delete(e.date)); return [...on.values()].sort((a,b) => b.date.localeCompare(a.date)); };
+const campMove = (from, to) => { if (data.camped && from && to && from !== to && !events().some(e => /캠프/.test(e.title) && e.date === from)) data.camped.forEach(x => { if (x.date === from) x.date = to; }); };     // 캠프 날짜를 고치면 기록도 따라가요
 const NOTE = () => data.camped ? 1000 : 100;      // 전할 말 길이: 데이터베이스 자리를 넓힌 뒤에는 길게
 const camps = () => { const l = events().filter(e => /캠프/.test(e.title) && e.date >= key(new Date())), c = camp(); return l.length || !c.place ? l : [{title:'현장캠프', ...c, camp:true}]; };
 const campWhen = (e = camps()[0]) => e?.date ? `${dayName(e.date)}${e.time?' '+clock(e.time):''}` : '날짜 미정';
@@ -1084,9 +1100,10 @@ const draw = {
     <div class="wrap"><div class="cards">
       <section class="card lift"><span class="when">${short(key(at))} ${DAYS[at.getDay()]}요일</span><div class="next"><div><span class="meta" style="font-size:15px">${p.ahead===1?'내일 ':p.ahead?DAYS[at.getDay()]+'요일 ':''}${esc(p.home?p.name:pname(p.name,p.time))}</span>${t?`<span class="big">${t.t}</span>`:''}<span class="now">${p.text}</span>${lead()&&!p.tomorrow&&!p.home?`<span class="meta" style="display:block">오늘 진행 ${esc(lead())}</span>`:''}</div>${p.also?.zoom?`<div class="two-b">${zoomBtn(p,'가정예배 Zoom')}${zoomBtn(p.also,'영어예배 Zoom')}</div>`:p.home&&!HOMESAME&&!p.zoom?'':zoomBtn(p,'Zoom')}</div></section>
       ${poster()?`<div class="staffbar"><a class="btn fill" href="#post">정시기도 글 올리기</a>${staff()?'<button data-do="urgent">급한 알림 띄우기</button>':''}</div>`:''}
-      <div class="tiles">${[               // 순서는 정해 주신 대로: 왼쪽 정시기도, 오른쪽 가정예배, 월별 일정, 회계, 헌신, 갤러리
+      <div class="tiles">${[               // 순서는 정해 주신 대로: 왼쪽 정시기도, 오른쪽 가정예배, 중요한 공지, 월별 일정, 회계, 헌신, 갤러리
         tint('pray', tile('', '정시기도', dayList(prayDays()), '', times || '시간 미정', '#prayer')),
         tint('home', tile('', '가정예배', dayList([...daysOf(homeItem().when)]) || homeItem().when || '요일 미정', '', homeTime() ? `${half(homeTime()).ap}\u00a0${half(homeTime()).t}` : '시간 미정', '#family')),
+        `<div class="mid"><a class="card go none" href="#notices"><span><b>중요한 공지</b>${sorted().some(n => n.pin)?`<span class="meta">${sorted().filter(n => n.pin).length}개 있어요</span>`:''}</span>${ARROW}</a></div>`,      // 내용은 공지 화면에만. 여기서는 창만
         tint('month', tile('', '월별 일정', '', '', '', '#month')),
         ...(['dues','gift'].some(a => payOf(a).number) ? [tint('give', tile('회비와 후원', '돈 보내기', '계좌번호 복사', '', '', '#give'))] : []),
         ...(staff() && data.money ? [tint('money', tile('', '회계', '임원만 보여요', '', '', '#money'))] : []),
@@ -1183,8 +1200,9 @@ const draw = {
   camp() {
     const l = camps(), e = l[0], left = e?.date ? Math.round((toDate(e.date)-toDate(key(new Date())))/864e5) : 0;
     return `<div class="wrap narrow">${head('현장캠프', staff()?'<button class="fill" data-do="event" data-camp="1">캠프 일정 넣기</button>':'')}<div class="cards">
-      ${e ? `<section class="card lift campnext"><span class="meta">다음 캠프${e.date?left?`, ${left}일 남았어요`:', 오늘이에요':''}</span><b>${esc(campWhen(e))}</b><span>${esc(e.place||'장소 미정')}</span>${e.title!=='현장캠프'?`<span>${esc(e.title)}</span>`:''}${e.note?`<p>${esc(e.note)}</p>`:''}${staff()?`<button ${e.camp?'data-do="camp"':`data-do="event" data-ev="${esc(e.id)}"`}>고치기</button>`:''}</section>` : '<section class="card"><p class="empty">다음 캠프 날짜가 정해지면 여기에 보여요.</p></section>'}</div>
-      ${l.length>1?`<div class="top"><h2>그다음 캠프</h2></div><section class="card evs">${l.slice(1).map(x => eventRow(x, 0)).join('')}</section>`:''}</div>`;
+      ${e ? `<section class="card lift campnext"><span class="meta">다음 캠프${e.date?left?`, ${left}일 남았어요`:', 오늘이에요':''}</span><b>${esc(campWhen(e))}</b><span>${esc(e.place||'장소 미정')}</span>${e.title!=='현장캠프'?`<span>${esc(e.title)}</span>`:''}${e.note?`<p>${esc(e.note)}</p>`:''}${staff()?`<button ${e.camp?'data-do="camp"':`data-do="event" data-ev="${esc(e.id)}"`}>고치기</button>`:''}${campLog(e.date)}</section>` : '<section class="card"><p class="empty">다음 캠프 날짜가 정해지면 여기에 보여요.</p></section>'}</div>
+      ${l.length>1?`<div class="top"><h2>그다음 캠프</h2></div><section class="card evs">${l.slice(1).map(x => eventRow(x, 0)).join('')}</section>`:''}
+      ${campPast().length?`<div class="top"><h2>지난 캠프</h2></div><div class="cards">${campPast().map(x => `<section class="card"><b>${nice(x.date)}</b>${x.place?` <span class="meta">${esc(x.place)}</span>`:''}${campLog(x.date)}</section>`).join('')}</div>`:''}</div>`;
   },
   help() {
     const list = helps();
@@ -1307,6 +1325,8 @@ const forms = {
     <label>장소<input id="f-cp" name="place" maxlength="60" value="${esc(v.place||'')}"></label><label>전할 말 (선택)<textarea id="f-cn" name="note" class="short" maxlength="${NOTE()}">${esc(v.note||'')}</textarea></label>`,
   regular: v => `<h2>정기 일정 ${v.id?'고치기':'추가'}</h2><label>일정 이름<input id="f-rt" name="title" required maxlength="40" value="${esc(v.title||'')}"></label><label>언제<input id="f-rw" name="when" maxlength="40" placeholder="예: 매주 월요일 저녁 7시" value="${esc(v.when||'')}"></label><p class="meta">"화요일"이나 "월·수·금"처럼 요일을 적으면 월별 일정의 그 요일마다 저절로 들어가요.</p>
     <label>어디서<input id="f-rp" name="place" maxlength="60" value="${esc(v.place||'')}"></label>${HOME.test(v.title||'')||ENG.test(v.title||'')?`<label>줌 주소${HOMESAME&&!ENG.test(v.title)?' (비워 두면 오후 정시기도와 같은 줌)':''}<input id="f-rn" name="note" type="url" maxlength="100" placeholder="https://" value="${esc(safe(v.note)?v.note:'')}"></label>`:`<label>전할 말 (선택)<textarea id="f-rn" name="note" class="short" maxlength="${NOTE()}">${esc(v.note||'')}</textarea></label>`}${v.id?'<button type="button" data-do="regulardel">이 일정 지우기</button>':''}`,
+  camped: v => `<h2>영접한 사람</h2><p class="meta">${nice(v.date)} 캠프. 임원과 팀장만 볼 수 있어요.</p><input type="hidden" name="date" value="${esc(v.date)}"><label>이름<input id="f-pn" name="name" required maxlength="30" value="${esc(v.name||'')}"></label>
+    <label>내용 (선택)<textarea id="f-pm" name="memo" class="short" maxlength="500" placeholder="예: 만난 곳, 기도 제목, 연락할 사람">${esc(v.memo||'')}</textarea></label><label class="check"><input id="f-pj" type="checkbox" name="joined" ${v.joined?'checked':''}>새가족반에 등록했어요</label><label class="check"><input id="f-pw" type="checkbox" name="worship" ${v.worship?'checked':''}>예배에 참석했어요</label>${v.id?'<button type="button" data-do="campeddel">이 기록 지우기</button>':''}`,
   event: v => `<h2>행사 ${v.id?'고치기':'넣기'}</h2><label>행사 이름<input id="f-et" name="title" required maxlength="40" value="${esc(v.title||'')}"></label><div class="two"><label>날짜<input id="f-ed" type="date" name="date" required value="${esc(v.date||'')}"></label><label>시간 (선택)<input id="f-eh" type="time" name="time" value="${esc(v.time||'')}"></label></div>
     <label>장소 (선택)<input id="f-ep" name="place" maxlength="60" value="${esc(v.place||'')}"></label><label>전할 말 (선택)<textarea id="f-en" name="note" class="short" maxlength="${NOTE()}" placeholder="예: 어학당 당번 이름">${esc(v.note||'')}</textarea></label><label class="check"><input id="f-es" type="checkbox" name="star" ${v.star?'checked':''}>놓치면 안 되는 중요 행사</label>${v.id?'<button type="button" data-do="eventdel">이 행사 지우기</button>':''}`,
   duty: v => `<h2>요일별 진행</h2><p class="meta">그날 정시기도를 진행하는 포럼 팀장이에요.</p>${[1,2,3,4,5,6,0].map(i => `<label>${DAYS[i]}요일<input id="f-d${i}" name="d${i}" maxlength="20" value="${esc(v['d'+i]||'')}"></label>`).join('')}`,
@@ -1384,15 +1404,18 @@ $('#dlg').addEventListener('submit', e => {
     clear(); $('#dlg').close(); sendPhotos(v, list); return;
   } else if (type === 'sermon') {
     data.sermon = {date:v.date, items:[0,1,2].map(i => [v['t'+i].trim(), v['r'+i].trim()]), pray:[0,1,2].map(i => v['p'+i].trim())}; data.covOf[0] = +v.of0; data.covOf[2] = +v.of2;
-  } else if (type === 'camp') { data.camp = {date:v.date, time:v.time, place:v.place.trim(), note:v.note.trim()};
+  } else if (type === 'camp') { const was = data.camp?.date; data.camp = {date:v.date, time:v.time, place:v.place.trim(), note:v.note.trim()};  campMove(was, v.date);
   } else if (type === 'regular') {
     if (!v.title.trim()) return toast('모임 이름을 적어 주세요.');
     const old = data.regular.find(x => x.id === v.id), x = {title:v.title.trim(), when:v.when.trim(), place:v.place.trim(), note:v.note.trim()};
     old ? Object.assign(old, x) : data.regular.push({id:newId(), ...x});
+  } else if (type === 'camped') {
+    if (!v.name.trim()) return toast('이름을 적어 주세요.');
+    const old = data.camped.find(x => x.id === v.id), x = {date:v.date, name:v.name.trim(), memo:v.memo.trim(), joined:!!v.joined, worship:!!v.worship}; old ? Object.assign(old, x) : data.camped.push({id:newId(), ...x});
   } else if (type === 'event') {
     if (!v.title.trim()) return toast('행사 이름을 적어 주세요.');
     const old = data.events.find(x => x.id === v.id), x = {title:v.title.trim(), date:v.date, time:v.time, place:v.place.trim(), note:v.note.trim(), star:!!v.star}, d = toDate(v.date), n = new Date();
-    old ? Object.assign(old, x) : data.events.push({id:newId(), ...x}); dayAt = ''; monthAt = (d.getFullYear()-n.getFullYear())*12 + d.getMonth()-n.getMonth();
+    const was = old && /캠프/.test(old.title) ? old.date : ''; old ? Object.assign(old, x) : data.events.push({id:newId(), ...x}); campMove(was, x.date); dayAt = ''; monthAt = (d.getFullYear()-n.getFullYear())*12 + d.getMonth()-n.getMonth();
   } else if (type === 'duty') { data.duty = DAYS.split('').map((_,i) => v['d'+i].trim());
   } else if (type === 'roster') {
     const {list} = pickNames(v); if (!list.length) return toast('넣을 이름이 없어요.');
@@ -1525,6 +1548,9 @@ document.addEventListener('click', e => {
     regulardel: () => { const old = data.regular; data.regular = old.filter(x => x.id !== draft.v.id); clear(); $('#dlg').close(); save(); show(); toast('일정을 지웠어요.', () => { data.regular = old; save(); show(); }); },
     up: () => movePlan(-1), down: () => movePlan(1),
     event: () => open('event', d.camp ? {title:'현장캠프', star:true} : {...data.events.find(x => x.id === d.ev)}),
+    camped: () => open('camped', d.id ? {...data.camped.find(x => x.id === d.id)} : {date:d.date}),
+    camptick: () => { const x = data.camped.find(x => x.id === d.id); if (!x || !staff()) return; x[d.k] = !x[d.k]; save(); show(); },
+    campeddel: () => { const old = data.camped; data.camped = old.filter(x => x.id !== draft.v.id); clear(); $('#dlg').close(); save(); show(); toast('기록을 지웠어요.', () => { data.camped = old; save(); show(); }); },
     eventdel: () => { const old = data.events; data.events = old.filter(x => x.id !== draft.v.id); clear(); $('#dlg').close(); save(); show(); toast('행사를 지웠어요.', () => { data.events = old; save(); show(); }); },
     duty: () => open('duty', Object.fromEntries(data.duty.map((x,i) => ['d'+i,x]))),
     fixed: () => open('fixed', {...data.fixed.find(x => x.id === d.fixed)}),
