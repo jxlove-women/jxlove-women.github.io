@@ -291,6 +291,7 @@ textarea.short{min-height:96px}
 
 .over{margin:-8px 0 0;color:#8c2f4e;font-size:15px}
 .payedit{margin-top:14px}.payedit button{min-height:44px!important}
+.home .none .sub1{display:block;font-size:14px;line-height:1.45;font-weight:500;color:#f6eff8}
 
 /* 들어오기와 설정 */
 .out nav{display:none}.gate{max-width:440px;margin:auto;padding:calc(var(--w)*.2) 20px 40px}.motto2{text-align:center;margin-bottom:34px}.motto2 p{color:var(--hot);font-size:15px;font-weight:500;margin-bottom:.8em}.motto2 h2{font:600 26px/1.5 var(--serif);letter-spacing:-.05em}
@@ -640,7 +641,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '8a5b42f6d1f4';
+const VER = '9c7245376771';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false, touched = 0;
 ['pointerdown','keydown'].forEach(x => addEventListener(x, () => touched = Date.now(), true));       // 막 누르거나 쓰는 중이면 새 화면으로 바꾸지 않고 기다려요
@@ -1147,7 +1148,7 @@ const draw = {
       <div class="tiles">${[               // 순서는 정해 주신 대로: 왼쪽 정시기도, 오른쪽 가정예배, 공지, 현장캠프, 일정, 헌신(청소와 다과도 여기에), 회계. 갤러리와 영상은 하단에
         tint('pray', tile('', '정시기도', dayList(prayDays()), '', times || '시간 미정', '#prayer')),
         tint('home', tile('', '가정예배', dayList([...daysOf(homeItem().when)]) || homeItem().when || '요일 미정', '', homeTime() ? `${half(homeTime()).ap}\u00a0${half(homeTime()).t}` : '시간 미정', '#family')),
-        `<div class="mid"><a class="card go none" href="#notices"><span><b>공지</b></span>${ARROW}</a></div>`,
+        `<div class="mid"><a class="card go none" href="#notices"><span><b>공지</b><span class="sub1">모든 공지</span></span>${ARROW}</a></div>`,
         tint('camp', tile('', '현장캠프', camps()[0] ? campWhen() : '', '', camps()[0]?.place || '', '#camp')),
         tint('month', tile('', '일정', '', '', '월별 · 고정 · 특별 일정', '#month')),
         tint('help', tile('', '헌신', '', '', '할게요', '#help')),
