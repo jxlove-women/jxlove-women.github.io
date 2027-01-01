@@ -637,7 +637,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = 'a7edf28b174f';
+const VER = '5e1aa799f9c5';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -1145,8 +1145,8 @@ const draw = {
         tint('home', tile('', '가정예배', dayList([...daysOf(homeItem().when)]) || homeItem().when || '요일 미정', '', homeTime() ? `${half(homeTime()).ap}\u00a0${half(homeTime()).t}` : '시간 미정', '#family')),
         `<div class="mid"><a class="card go none" href="#notices"><span><b>공지</b></span>${ARROW}</a></div>`,
         tint('camp', tile('', '현장캠프', camps()[0] ? campWhen() : '', '', camps()[0]?.place || '', '#camp')),
-        tint('month', tile('', '일정', '', '', '', '#month')),
-        tint('help', tile('', '헌신', '', '', '', '#help')),
+        tint('month', tile('', '일정', '', '', '월별 · 고정 · 특별 일정', '#month')),
+        tint('help', tile('', '헌신', '', '', '할게요', '#help')),
         ...(['dues','gift'].some(a => payOf(a).number) ? [tint('give', tile('회비와 후원', '돈 보내기', '계좌번호 복사', '', '', '#give'))] : []),
         ...(staff() && data.money ? [tint('money', tile('', '회계', '임원만 보여요', '', '', '#money'))] : [])].join('')}</div>
       <a class="card dark wish" href="#mission"><p>“필라델피아 교회의 작은 헌신이<br>대한민국을 살렸듯,<br>이제 우리가 콩고의 내일을 짓습니다.”</p><div><b>콩고에 필라델피아 교회를 세울 1여전도회<br>함께 모을 1억 4천만원</b></div>${picture}</a>
