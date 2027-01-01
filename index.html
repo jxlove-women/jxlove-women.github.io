@@ -278,6 +278,8 @@ form[data-type=notice] .row .fill{background:#6b4a7c;border:1px solid #b08d4f}
 .campnext>*{display:block}.campnext b{font-size:26px;line-height:1.4;font-weight:600;letter-spacing:-.04em;margin:4px 0}.campnext p{white-space:pre-line;margin-top:10px}.campnext button{margin-top:16px}
 .two-b{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .next .two-b{padding-top:30px}
+textarea.short{min-height:96px}
+.ev .meta,.reg .meta,.help+p{white-space:pre-line}
 
 /* 들어오기와 설정 */
 .out nav{display:none}.gate{max-width:440px;margin:auto;padding:calc(var(--w)*.2) 20px 40px}.motto2{text-align:center;margin-bottom:34px}.motto2 p{color:var(--hot);font-size:15px;font-weight:500;margin-bottom:.8em}.motto2 h2{font:600 26px/1.5 var(--serif);letter-spacing:-.05em}
@@ -589,7 +591,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = 'e5385910e87d';
+const VER = 'ff0daa19ef5e';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -704,6 +706,7 @@ const events = () => [...data.events.map(e => ({...e, own:true})),
   ...data.helps.filter(h => h.date).map(h => ({title:h.what, date:h.date, time:h.time, place:h.place, note:h.note}))].sort((a,b) => (a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
 const eventRow = (e, i) => `<div class="ev${e.star?' star':''}${e.date<key(new Date())?' past':''}" data-date="${e.date}"><span class="d">${i ? `<b>${String(i).padStart(2,'0')}</b>` : `<b>${toDate(e.date).getDate()}<small>일</small></b>(${DAYS[toDate(e.date).getDay()]})`}</span><div>${e.star||e.staff?`<span class="meta">${[e.star?'중요':'',e.staff?'임원만':''].filter(Boolean).join(' · ')}</span>`:''}<b>${esc(e.title)}</b><span>${[e.week?esc(e.when):e.time?clock(e.time):'', esc(e.place||'')].filter(Boolean).join(', ')}</span>${e.note?`<span class="meta">${esc(e.note)}</span>`:''}</div>${staff()&&(e.own||e.camp)?`<button ${e.camp?'data-do="camp"':`data-do="event" data-ev="${esc(e.id)}"`}>고치기</button>`:''}</div>`;
 // 현장캠프: 이름에 "캠프"가 들어간 행사도 함께 모아요
+const NOTE = () => data.camped ? 1000 : 100;      // 전할 말 길이: 데이터베이스 자리를 넓힌 뒤에는 길게
 const camps = () => { const l = events().filter(e => /캠프/.test(e.title) && e.date >= key(new Date())), c = camp(); return l.length || !c.place ? l : [{title:'현장캠프', ...c, camp:true}]; };
 const campWhen = (e = camps()[0]) => e?.date ? `${dayName(e.date)}${e.time?' '+clock(e.time):''}` : '날짜 미정';
 const regRows = edit => regs().map(x => `<div><div><b>${esc(x.title)}</b><span>${esc(x.when||'시간 미정')}, ${esc(x.place||'장소 미정')}</span>${x.note&&!safe(x.note)?`<span class="meta">${esc(x.note)}</span>`:''}</div>${edit&&staff()?`<button data-do="regular" ${x.id?`data-reg="${esc(x.id)}"`:'data-home="1"'}>고치기</button>`:''}</div>`).join('');
@@ -1301,11 +1304,11 @@ const forms = {
     ${[0,1,2].map(i => `<fieldset><label>${i+1}부 제목<input id="f-st${i}" name="t${i}" maxlength="80" value="${esc(v['t'+i]||'')}"></label><label>${i+1}부 성경 구절<input id="f-sr${i}" name="r${i}" maxlength="30" placeholder="예: 출 26:15-30" value="${esc(v['r'+i]||'')}"></label><label>${i+1}부 언약기도<textarea id="f-sp${i}" name="p${i}" placeholder="없으면 비워 두세요">${esc(v['p'+i]||'')}</textarea></label></fieldset>`).join('')}
     <div class="two">${[[0,'오전'],[2,'오후']].map(([k,n]) => `<label>${n}에 올릴 언약기도<select id="f-so${k}" name="of${k}">${[0,1,2].map(i => `<option value="${i}" ${i==v['of'+k]?'selected':''}>${i+1}부</option>`).join('')}</select></label>`).join('')}</div>`,
   camp: v => `<h2>현장캠프</h2><p class="meta">현장캠프 화면에 모두에게 보여요. 아직 모르면 비워 두세요.</p><div class="two"><label>날짜<input id="f-cd" type="date" name="date" value="${esc(v.date||'')}"></label><label>시간<input id="f-ct" type="time" name="time" value="${esc(v.time||'')}"></label></div>
-    <label>장소<input id="f-cp" name="place" maxlength="60" value="${esc(v.place||'')}"></label><label>전할 말 (선택)<input id="f-cn" name="note" maxlength="100" value="${esc(v.note||'')}"></label>`,
+    <label>장소<input id="f-cp" name="place" maxlength="60" value="${esc(v.place||'')}"></label><label>전할 말 (선택)<textarea id="f-cn" name="note" class="short" maxlength="${NOTE()}">${esc(v.note||'')}</textarea></label>`,
   regular: v => `<h2>정기 일정 ${v.id?'고치기':'추가'}</h2><label>일정 이름<input id="f-rt" name="title" required maxlength="40" value="${esc(v.title||'')}"></label><label>언제<input id="f-rw" name="when" maxlength="40" placeholder="예: 매주 월요일 저녁 7시" value="${esc(v.when||'')}"></label><p class="meta">"화요일"이나 "월·수·금"처럼 요일을 적으면 월별 일정의 그 요일마다 저절로 들어가요.</p>
-    <label>어디서<input id="f-rp" name="place" maxlength="60" value="${esc(v.place||'')}"></label>${HOME.test(v.title||'')||ENG.test(v.title||'')?`<label>줌 주소${HOMESAME&&!ENG.test(v.title)?' (비워 두면 오후 정시기도와 같은 줌)':''}<input id="f-rn" name="note" type="url" maxlength="100" placeholder="https://" value="${esc(safe(v.note)?v.note:'')}"></label>`:`<label>전할 말 (선택)<input id="f-rn" name="note" maxlength="100" value="${esc(v.note||'')}"></label>`}${v.id?'<button type="button" data-do="regulardel">이 일정 지우기</button>':''}`,
+    <label>어디서<input id="f-rp" name="place" maxlength="60" value="${esc(v.place||'')}"></label>${HOME.test(v.title||'')||ENG.test(v.title||'')?`<label>줌 주소${HOMESAME&&!ENG.test(v.title)?' (비워 두면 오후 정시기도와 같은 줌)':''}<input id="f-rn" name="note" type="url" maxlength="100" placeholder="https://" value="${esc(safe(v.note)?v.note:'')}"></label>`:`<label>전할 말 (선택)<textarea id="f-rn" name="note" class="short" maxlength="${NOTE()}">${esc(v.note||'')}</textarea></label>`}${v.id?'<button type="button" data-do="regulardel">이 일정 지우기</button>':''}`,
   event: v => `<h2>행사 ${v.id?'고치기':'넣기'}</h2><label>행사 이름<input id="f-et" name="title" required maxlength="40" value="${esc(v.title||'')}"></label><div class="two"><label>날짜<input id="f-ed" type="date" name="date" required value="${esc(v.date||'')}"></label><label>시간 (선택)<input id="f-eh" type="time" name="time" value="${esc(v.time||'')}"></label></div>
-    <label>장소 (선택)<input id="f-ep" name="place" maxlength="60" value="${esc(v.place||'')}"></label><label>전할 말 (선택)<input id="f-en" name="note" maxlength="100" placeholder="예: 어학당 당번 이름" value="${esc(v.note||'')}"></label><label class="check"><input id="f-es" type="checkbox" name="star" ${v.star?'checked':''}>놓치면 안 되는 중요 행사</label>${v.id?'<button type="button" data-do="eventdel">이 행사 지우기</button>':''}`,
+    <label>장소 (선택)<input id="f-ep" name="place" maxlength="60" value="${esc(v.place||'')}"></label><label>전할 말 (선택)<textarea id="f-en" name="note" class="short" maxlength="${NOTE()}" placeholder="예: 어학당 당번 이름">${esc(v.note||'')}</textarea></label><label class="check"><input id="f-es" type="checkbox" name="star" ${v.star?'checked':''}>놓치면 안 되는 중요 행사</label>${v.id?'<button type="button" data-do="eventdel">이 행사 지우기</button>':''}`,
   duty: v => `<h2>요일별 진행</h2><p class="meta">그날 정시기도를 진행하는 포럼 팀장이에요.</p>${[1,2,3,4,5,6,0].map(i => `<label>${DAYS[i]}요일<input id="f-d${i}" name="d${i}" maxlength="20" value="${esc(v['d'+i]||'')}"></label>`).join('')}`,
   fixed: v => `<h2>고정 항목 ${v.id?'고치기':'추가'}</h2><label>항목 이름<input id="f-ft" name="title" required maxlength="60" placeholder="예: 이번 주 헌신" value="${esc(v.title||'')}"></label>
     <label>내용<textarea id="f-fx" name="text" style="min-height:220px" placeholder="카톡에 올리던 글을 그대로 붙여 넣으세요">${esc(v.text||'')}</textarea></label>${staff()?`<label class="check"><input id="f-lo" type="checkbox" name="lo" ${v.lo?'checked':''}>올린 글에서도 팀장과 임원에게만 보이기 (7일 뒤 지워져요)</label>`:v.lo?'<p class="meta">이 항목은 올려도 팀장과 임원에게만 보여요.</p>':''}<p class="meta">다른 분의 이름이나 사정은 본인에게 물어본 뒤 적어 주세요.</p>${v.id?'<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" data-do="up">순서 위로</button><button type="button" data-do="down">순서 아래로</button>'+(staff()?'<button type="button" data-do="fixeddel">이 항목 지우기</button>':'')+'</div>':''}`,
@@ -1316,7 +1319,7 @@ const forms = {
     <label>할 일<input id="f-text" name="what" required maxlength="30" value="${esc(v.what||'')}"></label>
     <div class="two"><label>날짜 (늘 모집하면 비워 두세요)<input id="f-hd" type="date" name="date" min="${key(new Date())}" value="${esc(v.date||'')}"></label><label>시간 (선택)<input id="f-ht" type="time" name="time" value="${esc(v.time||'')}"></label></div>
     <div class="two"><label>장소 (선택)<input id="f-hp" name="place" maxlength="40" value="${esc(v.place||'')}"></label><label>필요한 인원 (선택)<input id="f-hn" name="need" type="number" inputmode="numeric" min="1" max="90" value="${esc(v.need||'')}"></label></div>
-    <label>전할 말 (선택)<input id="f-hm" name="note" maxlength="80" value="${esc(v.note||'')}"></label>`,
+    <label>전할 말 (선택)<textarea id="f-hm" name="note" class="short" maxlength="80">${esc(v.note||'')}</textarea></label>`,
   join: v => `<h2>${v.mode==='other'?'신청한 분 이름':'이름을 적어 주세요'}</h2><input type="hidden" name="mode" value="${esc(v.mode||'')}"><label>이름<input id="f-me" name="name" required maxlength="20" autocomplete="name" value="${esc(v.name||'')}"></label>${v.mode==='other'?'':'<p class="meta">처음 한 번만 적으면 다음부터는 한 번만 누르면 돼요. 신청한 이름은 모두에게 보여요.</p>'}`,
   money: v => v.kind === 'start' ? `<h2>${ACCT[acctOf(v)]}에 처음 있던 돈</h2><p class="meta">앱에 회계를 적기 시작할 때 이 계좌에 있던 돈이에요. 한 번만 넣으면 돼요.</p><input type="hidden" name="kind" value="start"><input type="hidden" name="acct" value="${acctOf(v)}"><label>날짜<input id="f-md" type="date" name="date" required value="${esc(v.date||'')}"></label><label>금액 (원)<input id="f-won" name="amount" inputmode="numeric" required autocomplete="off" value="${v.amount===undefined||v.amount===''?'':digits(v.amount).toLocaleString('ko-KR')}"></label>${v.id?'<button type="button" data-do="moneydel">지우기</button>':''}`
     : `<h2>내역 ${v.id?'고치기':'넣기'}</h2><fieldset class="pick2"><legend class="lab">어느 계좌인가요?</legend>${Object.entries(ACCT).map(([k,t]) => `<label><input type="radio" name="acct" value="${k}" ${acctOf(v)===k?'checked':''}><span>${t}</span></label>`).join('')}</fieldset><fieldset class="pick2"><legend class="sr">들어온 돈인지 나간 돈인지</legend>${[['in','들어온 돈'],['out','나간 돈']].map(([k,t]) => `<label><input type="radio" name="kind" value="${k}" ${(v.kind||'out')===k?'checked':''}><span>${t}</span></label>`).join('')}</fieldset>
@@ -1332,6 +1335,11 @@ function open(type, v) {
   if (!$('#dlg').open) $('#dlg').showModal(); loadShots();
 }
 document.addEventListener('toggle', e => { if (e.target.classList?.contains('morebox')) moreOpen = e.target.open; }, true);
+// 한 줄 칸에서 엔터를 눌러도 저장하지 않고 다음 칸으로 가요. 저장은 저장 버튼으로만
+$('#dlg').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return; e.preventDefault(); if (e.isComposing || e.keyCode === 229) return;
+  const l = [...e.target.form.querySelectorAll('input:not([type=checkbox],[type=radio],[type=file],[type=hidden]),textarea')].filter(x => x.offsetParent), x = l[l.indexOf(e.target)+1]; x ? x.focus() : e.target.blur();
+});
 $('#dlg').addEventListener('invalid', e => { const d = e.target.closest('details'); if (d) d.open = true; }, true);
 const clear = () => { draft = null; keep('yw-draft', null); };
 const values = f => ({...(draft?.v.id ? {id:draft.v.id} : {}), ...(draft?.v.files ? {files:draft.v.files} : {}), ...Object.fromEntries(new FormData(f)), ...(f.lead ? {lead:f.lead.checked} : {}), ...(f.pin ? {pin:f.pin.checked, staff:f.staff.checked} : {})});
