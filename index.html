@@ -637,7 +637,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '1a203e1bcbab';
+const VER = 'a7edf28b174f';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -668,7 +668,7 @@ async function getFile(id) {
 
 /* ===== 4. 화면 그리기 ===== */
 const LINK = location.origin + location.pathname;
-const pages = {today:'오늘', gallery:'갤러리', video:'영상', attendance:'출석'};
+const pages = {today:'오늘', attendance:'출석', gallery:'갤러리', video:'영상'};
 const more = {prayer:'today', family:'today', word:'prayer', mission:'today', bundle:'notices', post:'today', notices:'today', money:'today', dues:'money', give:'today', camp:'today', month:'today', help:'today', setup:'today'};     // 안쪽 화면과 돌아갈 곳
 const STAFF = ['attendance','post','money','dues'], GOAL = 140000000;
 const page = () => { const h = location.hash.slice(1).split('/')[0]; return (pages[h] || more[h]) && (!STAFF.includes(h) || staff() || (h === 'post' && poster())) ? h : 'today'; };
