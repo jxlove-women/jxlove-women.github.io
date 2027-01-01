@@ -267,6 +267,8 @@ form[data-type=notice] .row .fill{background:#6b4a7c;border:1px solid #b08d4f}
 .tile.tile:nth-child(-n+2){min-height:124px;padding:22px 14px 20px 22px;justify-content:center}.tile:nth-child(-n+2) b{padding-right:26px;margin-bottom:5px}.tile:nth-child(-n+2) .sub1{line-height:1.6;letter-spacing:-.03em}.tile.tile:nth-child(-n+2) .do{top:27px;bottom:auto;right:18px}
 .tile.tile:nth-child(-n+2){justify-content:flex-start;padding-top:24px}
 @media(max-width:345px){.tile.tile:nth-child(-n+2){padding-inline:18px 10px}.tile.tile:nth-child(-n+2) .do{display:none}.tile:nth-child(-n+2) b{padding-right:0;white-space:nowrap}}
+.tile.tile:nth-child(-n+2){min-height:132px;padding-block:24px 22px}.tile:nth-child(-n+2) b{margin-bottom:6px}.tile:nth-child(-n+2) b+.sub1{font-size:18px;font-weight:600;line-height:1.4;color:#6b4a7c;margin-bottom:3px;letter-spacing:-.02em}
+#toast{pointer-events:none}#toast button{pointer-events:auto}
 
 /* 들어오기와 설정 */
 .out nav{display:none}.gate{max-width:440px;margin:auto;padding:calc(var(--w)*.2) 20px 40px}.motto2{text-align:center;margin-bottom:34px}.motto2 p{color:var(--hot);font-size:15px;font-weight:500;margin-bottom:.8em}.motto2 h2{font:600 26px/1.5 var(--serif);letter-spacing:-.05em}
@@ -578,7 +580,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '772ca4ab5e48';
+const VER = 'b4a5e927cae3';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -1002,8 +1004,8 @@ const draw = {
       ${poster()?`<div class="staffbar"><a class="btn fill" href="#post">정시기도 글 올리기</a>${staff()?'<button data-do="urgent">급한 알림 띄우기</button>':''}</div>`:''}
       ${pins.length?`<div class="top first"><h2>중요한 공지</h2><a class="btn" href="#notices">모두 보기</a></div><div class="pins">${pins.map(noticeHtml).join('')}</div>`:`<a class="card go none" href="#notices"><span><b>중요한 공지</b><span class="meta">지금은 없어요</span></span>${ARROW}</a>`}
       <div class="tiles">${[               // 순서는 정해 주신 대로: 말씀과 기도, 월별 일정, 캠프, 회계, 헌신, 갤러리
-        tint('sun', tile('', '주일 말씀', `${short(data.sermon.date)} 말씀`, '', '제목과 언약기도', '#word')),
-        tint('pray', tile('', '정시기도회', times || '시간 미정', '', dayList(prayDays()), '#prayer')),
+        tint('sun', tile('', '주일 말씀', short(data.sermon.date), '', '제목과 언약기도', '#word')),
+        tint('pray', tile('', '정시기도회', dayList(prayDays()), '', times || '시간 미정', '#prayer')),
         tint('month', tile('', '월별 일정', '', '', '', '#month')),
         tint('camp', tile('', '현장캠프', `${camp().date ? `${dayName(camp().date)}${camp().time?' '+clock(camp().time):''}` : '날짜 미정'}, ${camp().place || '장소 미정'}`, staff() ? `<button data-do="camp">${camp().date?'고치기':'넣기'}</button>` : '', camp().note)),
         ...(['dues','gift'].some(a => payOf(a).number) ? [tint('give', tile('회비와 후원', '돈 보내기', '계좌번호 복사', '', '', '#give'))] : []),
