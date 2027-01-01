@@ -300,6 +300,8 @@ header .wrap>span{display:flex;align-items:center;gap:8px}.music{width:44px;min-
 .mem{flex-wrap:wrap}.mem>span:first-child{flex:1 1 auto}.job{display:inline-block;margin-left:6px;padding:2px 12px;border-radius:99px;background:#6b4a7c;color:#fff;font-size:15px;white-space:nowrap}
 .mem button{min-height:40px;padding:6px 16px;font-size:16px}.mem:has([data-keeper])>span:first-child{flex-basis:100%}.mem+.meta{margin-top:12px}
 .gear{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fffc;border:1px solid #b08d4f;color:#5b4862;margin-right:-6px}
+
+.bell{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:56px;padding:6px 8px 6px 24px;border:1px solid #b08d4f;border-radius:99px;background:#fffdf9;text-align:left}.bell b{font-weight:600;font-size:16px}.bell span{background:#6b4a7c;color:#fff;border-radius:99px;padding:8px 18px;font-size:15px;font-weight:600}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#e0cfe2"><meta name="apple-mobile-web-app-title" content="JXLOVE Women"><meta property="og:title" content="예수사랑교회 1여전도회"><meta property="og:description" content="공지, 정시기도, 일정, 헌신을 한곳에서"><meta property="og:image" content="https://jxlove-women.github.io/icon-512.png"><meta name="robots" content="noindex">
 <script src="config.js"></script><script src="supabase.js"></script>
@@ -455,7 +457,7 @@ async function send({t, add, set, del, a, b}) {
   if (t === 'goings') { for (const k of del) await ok(sb.from(t).delete().eq('urgent_id', k).eq('user_id', uid)); for (const k of add) await ok(sb.from(t).insert(b[k])); [...del,...add].forEach(done); return; }
   if (del.length > 20 && !KEYS[t]) { for (let i = 0; i < del.length; i += 100) await ok(sb.from(t).delete().in('id', del.slice(i,i+100))); del.forEach(done); }
   else for (const k of del) { await ok(only(sb.from(t).delete(), t, a[k])); done(k); }
-  for (let i = 0; i < add.length; i += 500) { const some = add.slice(i,i+500); await ok(t === 'attendance' ? sb.from(t).upsert(some.map(k => b[k])) : sb.from(t).insert(some.map(k => b[k]))); some.forEach(done); }
+  for (let i = 0; i < add.length; i += 500) { const some = add.slice(i,i+500); await ok(t === 'attendance' ? sb.from(t).upsert(some.map(k => b[k])) : sb.from(t).insert(some.map(k => b[k]))); some.forEach(done); if (t === 'urgents' || t === 'notices') some.forEach(k => bell(t.slice(0,-1), k)); }
   for (const k of set) { await ok(only(sb.from(t).update(b[k]), t, b[k]).select(), 1); done(k); }
 }
 async function push() {
@@ -532,16 +534,47 @@ async function enter(v) {
       if (door === 'new') { const x = await ok(sb.rpc('claim_staff', {code:v.inv})); if (x !== 'ok') doorMsg = x === 'wait' ? wait : '임원 코드가 맞지 않거나 이미 쓴 코드예요.'; }
     }
   } catch (e) { console.error(e); doorMsg = e.status === 429 ? '지금 들어오는 분이 많아요. 잠시 뒤에 다시 해 주세요.' : e.code === 'invalid_credentials' ? '이메일이나 비밀번호가 맞지 않아요.' : e.code === 'weak_password' ? '비밀번호를 8자 이상으로 더 어렵게 해 주세요.' : '들어가지 못했어요. 인터넷을 확인하고 다시 해 주세요.'; }
-  if (!doorMsg) { stamp = ''; await pull(true); if (!role) doorMsg = door === 'mail' ? '아직 임원으로 등록되지 않았어요. "임원 처음 가입"에서 코드를 넣어 주세요.' : '들어가지 못했어요. 다시 해 주세요.'; }
+  if (!doorMsg) { stamp = ''; await pull(true); if (role) bellStart().catch(e => console.warn(e)); if (!role) doorMsg = door === 'mail' ? '아직 임원으로 등록되지 않았어요. "임원 처음 가입"에서 코드를 넣어 주세요.' : '들어가지 못했어요. 다시 해 주세요.'; }
   if (!role) { const mail = v.mail; show(); if (mail && $('#g-mail')) $('#g-mail').value = mail; }
 }
-async function leave() { await sb.auth.signOut({scope:'local'}); for (const k of ['yw-me','yw-draft','yw-paste','yw-photo']) localStorage.removeItem(k); location.reload(); }
+async function leave() { await bellOff().catch(() => {}); await sb.auth.signOut({scope:'local'}); for (const k of ['yw-me','yw-draft','yw-paste','yw-photo']) localStorage.removeItem(k); location.reload(); }
+
+/* 휴대폰 알림: 이 기기에서 켠 사람에게 급한 알림, 새 공지, 내일 일정을 보내요 */
+let bellKey = null, belled = false, bellBusy = false;          // null: 알림 자리가 아직 없음
+const canBell = () => !!bellKey && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const tell = async body => { const r = await sb.functions.invoke('push', {body}); if (r.error) throw r.error; return r.data; };
+const bell = (kind, id) => { if (bellKey) tell({kind, id}).then(r => { if (r?.sent) toast(`${r.sent}대의 휴대폰에 알림을 보냈어요.`); }).catch(e => { console.warn(e); toast('앱에는 올라갔지만 휴대폰 알림은 보내지 못했어요.'); }); };
+const bellSave = s => { const j = s.toJSON(); return ok(sb.rpc('push_on', {endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth})); };
+const bellSub = async () => (await (await navigator.serviceWorker.getRegistration())?.pushManager?.getSubscription()) || null;
+async function bellOff() { if (!('serviceWorker' in navigator)) return; const s = await bellSub(); if (s) { if (bellKey) await ok(sb.rpc('push_off', {endpoint:s.endpoint})); await s.unsubscribe(); } belled = false; }
+async function bellStart() {                    // 앱을 열 때 한 번
+  const k = await sb.rpc('push_key'); if (k.error || k.data == null) return; bellKey = k.data;
+  if (!bellKey && staff()) { await tell({kind:'key'}); bellKey = await ok(sb.rpc('push_key')) || ''; }      // 처음 한 번, 보내는 장치의 열쇠 만들기
+  if (canBell()) { const s = await bellSub(); if (s && Notification.permission === 'granted') { await bellSave(s); belled = true; } }
+  if (bellKey && !document.activeElement?.matches('input,textarea,select') && !$('#dlg').open) { const y = scrollY; show(); scrollTo(0,y); } bellDaily();
+}
+function bellDaily() {                          // 저녁 5시부터 10시 사이에 누구든 앱을 처음 열면 내일 일정을 한 번 보내요
+  const n = new Date(), t = key(n); if (!bellKey || n.getHours() < 17 || n.getHours() > 21 || load('yw-bell', '') === t) return; keep('yw-bell', t); tell({kind:'daily'}).catch(() => {});
+}
+async function bellOn() {
+  if (bellBusy) return; bellBusy = true;
+  try {
+    if (await Notification.requestPermission() !== 'granted') return toast('휴대폰 설정에서 이 앱의 알림을 허용해 주세요.');
+    await navigator.serviceWorker.register('sw.js'); const reg = await navigator.serviceWorker.ready, raw = Uint8Array.from(atob(bellKey.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
+    const s = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:raw});
+    await bellSave(s); belled = true; show(); toast('알림을 켰어요. 곧 확인 알림이 와요.'); tell({kind:'hello'}).catch(e => console.warn(e));
+  } catch (e) { console.error(e); toast('알림을 켜지 못했어요. 다시 눌러 주세요.'); } finally { bellBusy = false; }
+}
+const bellCard = () => canBell() && !belled ? '<button class="bell" data-bell="on"><b>휴대폰으로 알림 받기</b><span>켜기</span></button>' : '';
+const bellRow = () => canBell() ? `<section class="card"><b>휴대폰 알림</b><p class="meta">급한 알림, 새 공지, 내일 일정을 알려 드려요.</p><button ${belled?'data-bell="off"':'class="fill" data-bell="on"'} style="margin-top:12px">${belled?'알림 끄기':'알림 받기'}</button></section>` : '';
+document.addEventListener('click', e => { const b = e.target.closest('[data-bell]'); if (!b) return; if (b.dataset.bell === 'on') bellOn(); else bellOff().then(() => { show(); toast('알림을 껐어요.'); }).catch(x => { console.error(x); toast('하지 못했어요. 다시 해 주세요.'); }); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && 'go' in e.data) { location.hash = e.data.go || '#today'; pull(true); scrollTo(0,0); } });
 
 /* 설정: 코드와 임원 */
 const GEAR = '<a class="gear" href="#setup" aria-label="설정"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 7.2 19.7l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.2 14H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.3 7.2l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10 3.2V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.2l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.8 10H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>';
 let codes = null, room = null, team5 = null, newCode = '';
 async function setupPage() { if (!staff()) return; try { codes = (await ok(sb.rpc('get_codes')))[0]; room = await ok(sb.rpc('used_bytes')); team5 = boss() ? await ok(sb.from('members').select('*').in('role', ['staff','admin']).order('joined_at')) : null; if (page() === 'setup') $('#main').innerHTML = draw.setup(); } catch (e) { console.error(e); } }
-const setupHtml = () => `<div class="wrap narrow">${head('설정')}<div class="cards"><section class="card"><p>${({member:'회원으',lead:'포럼 팀장으',staff:'임원으',admin:'관리자'})[role]}로 들어와 있어요.</p>${staff() ? '' : '<p class="meta">팀장이면 나간 뒤 팀장 코드로 다시 들어와 주세요.</p>'}<button data-in="leave" style="margin-top:12px">이 기기에서 나가기</button></section>
+const setupHtml = () => `<div class="wrap narrow">${head('설정')}<div class="cards"><section class="card"><p>${({member:'회원으',lead:'포럼 팀장으',staff:'임원으',admin:'관리자'})[role]}로 들어와 있어요.</p>${staff() ? '' : '<p class="meta">팀장이면 나간 뒤 팀장 코드로 다시 들어와 주세요.</p>'}<button data-in="leave" style="margin-top:12px">이 기기에서 나가기</button></section>${bellRow()}
   ${codes ? [['entry','회원 입장 코드','회원 톡방에 알려 주세요.'],['lead','팀장 코드','포럼 팀장에게만 알려 주세요.']].map(([k,n,m]) => `<section class="card"><b>${n}</b><p class="code">${esc(codes[k])}</p><p class="meta">${m}</p><div class="acts" style="padding:12px 0 0"><button class="fill" data-code="${k}">복사</button>${boss()?`<button data-recode="${k}">새 코드로 바꾸기</button>`:''}</div></section>`).join('') : ''}
   ${codes ? `<section class="card"><b>갤러리</b><p>사진은 누가 올릴까요?</p><div class="chips" style="margin-top:8px">${[['staff','임원만'],['lead','팀장까지'],['member','회원 모두']].map(([k,n]) => `<button data-photoby="${k}" aria-pressed="${data.photoBy===k}">${n}</button>`).join('')}</div><p class="meta" style="margin-top:10px">저장 공간 900MB 중 ${Math.ceil(room/1048576)}MB를 썼어요.</p></section>` : ''}
   ${team5 ? `<section class="card"><b>임원과 사역자</b>${team5.map(x => `<div class="mem"><span>${esc(x.name||'')}${x.role==='admin'?' <span class="meta">관리자</span>':x.keeper?' <span class="job">회계 담당</span>':''}</span>${x.user_id===uid?'':`${x.role==='staff'&&'keeper' in x?`<button data-keeper="${esc(x.user_id)}" data-on="${x.keeper?'':'1'}">${x.keeper?'그만 맡기기':'회계 맡기기'}</button>`:''}<button data-kick="${esc(x.user_id)}">내보내기</button>`}</div>`).join('')}<p class="meta">회계는 관리자와 회계 담당 한 명만 고칠 수 있어요. 다른 임원은 보기만 해요. 새로 맡기면 전에 맡던 분은 보기만 해요.</p>
@@ -594,7 +627,7 @@ async function start() {
   // 로그인은 남아 있는데 인터넷이 끊긴 때: 다시 로그인하라고 하지 않고 기다려요
   const lost = () => { $('#main').innerHTML = '<div class="gate"><p>인터넷 연결을 확인해 주세요.</p><button class="fill" data-in="retry">다시 해 보기</button></div>'; }, had = () => localStorage.getItem('yw-login');
   const late = had() && setTimeout(lost, 5000), {data:{session}} = await sb.auth.getSession(); clearTimeout(late); uid = session?.user.id || '';
-  if (uid) await pull(true);
+  if (uid) { await pull(true); if (role) bellStart().catch(e => console.warn(e)); }
   else if (had()) { lost(); return; }
   else show();
   if (uid) navigator.storage?.persist?.().catch(() => {});                       // 휴대폰이 로그인을 지우지 않게 부탁하기
@@ -604,7 +637,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = 'b112f1984499';
+const VER = '44958aab5b98';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -1107,7 +1140,7 @@ const draw = {
     return `<div class="motto"><p>2027년</p><h2>그리스도의 부활을<br>온 세상에 증거하는<br>매력적인 그리스도인</h2><p class="vow">하나님을 쉬지 않게 하는<br>기도를 행동으로 보여주는<br>개인복음화로 인생개혁하는 1여전도회</p></div>
     <div class="wrap"><div class="cards">
       <section class="card lift"><span class="when">${short(key(at))} ${DAYS[at.getDay()]}요일</span><div class="next"><div><span class="meta" style="font-size:15px">${p.ahead===1?'내일 ':p.ahead?DAYS[at.getDay()]+'요일 ':''}${esc(p.home?p.name:pname(p.name,p.time))}</span>${t?`<span class="big">${t.t}</span>`:''}<span class="now">${p.text}</span>${lead()&&!p.tomorrow&&!p.home?`<span class="meta" style="display:block">오늘 진행 ${esc(lead())}</span>`:''}</div>${p.also?.zoom?`<div class="two-b">${zoomBtn(p,'가정예배 Zoom')}${zoomBtn(p.also,'영어예배 Zoom')}</div>`:p.home&&!HOMESAME&&!p.zoom?'':zoomBtn(p,'Zoom')}</div></section>
-      ${poster()?`<div class="staffbar"><a class="btn fill" href="#post">정시기도 글 올리기</a>${staff()?'<button data-do="urgent">급한 알림 띄우기</button>':''}</div>`:''}
+      ${bellCard()}${poster()?`<div class="staffbar"><a class="btn fill" href="#post">정시기도 글 올리기</a>${staff()?'<button class="fill" data-do="urgent">급한 알림 띄우기</button>':''}</div>`:''}
       <div class="tiles">${[               // 순서는 정해 주신 대로: 왼쪽 정시기도, 오른쪽 가정예배, 공지, 회계, 헌신, 갤러리
         tint('pray', tile('', '정시기도', dayList(prayDays()), '', times || '시간 미정', '#prayer')),
         tint('home', tile('', '가정예배', dayList([...daysOf(homeItem().when)]) || homeItem().when || '요일 미정', '', homeTime() ? `${half(homeTime()).ap}\u00a0${half(homeTime()).t}` : '시간 미정', '#family')),
@@ -1167,7 +1200,7 @@ const draw = {
       <section class="card evs"><div class="cal">${[...DAYS].map(d => `<i>${d}</i>`).join('')}${'<span></span>'.repeat(m.getDay())}${Array.from({length:days},(_,i) => cell(i+1)).join('')}</div>
       ${day?`<div class="dayof" id="dayhead"><b>${nice(day)}</b><button class="plain" data-day="">닫기</button></div>${on(day).map((e,i) => eventRow(e, i+1)).join('') || '<p class="empty">이 날은 일정이 없어요.</p>'}`:''}</section>
       ${regs().length||staff()?part('고정 일정', '<button data-do="regular">일정 추가</button>', regRows(true)||'<p class="empty">아직 없어요.</p>'):''}
-      ${part('이 달의 행사', '<button data-do="event">행사 추가</button>', list.filter(e => !e.post && !/캠프/.test(e.title)).map(e => eventRow(e, 0)).join('') || '<p class="empty">이 달에는 아직 넣은 행사가 없어요.</p>')}</div>`;      // 공지로 올린 것과 현장캠프는 달력에만 표시하고 아래에는 되풀이하지 않아요
+      ${part('특별 일정', '<button data-do="event">일정 추가</button>', list.filter(e => e.own && !/캠프/.test(e.title)).map(e => eventRow(e, 0)).join('') || '<p class="empty">이 달에는 아직 특별 일정이 없어요.</p>')}</div>`;      // 공지, 현장캠프, 헌신은 각자 화면이 있으니 달력에만 표시하고 아래에는 되풀이하지 않아요
   },
   money() {
     if (!data.money) return `<div class="wrap narrow">${head('회계')}<section class="card"><p class="empty">회계를 아직 준비하고 있어요.</p></section></div>`;
@@ -1333,8 +1366,8 @@ const forms = {
     <label>어디서<input id="f-rp" name="place" maxlength="60" value="${esc(v.place||'')}"></label>${HOME.test(v.title||'')||ENG.test(v.title||'')?`<label>줌 주소${HOMESAME&&!ENG.test(v.title)?' (비워 두면 오후 정시기도와 같은 줌)':''}<input id="f-rn" name="note" type="url" maxlength="100" placeholder="https://" value="${esc(safe(v.note)?v.note:'')}"></label>`:`<label>전할 말 (선택)<textarea id="f-rn" name="note" class="short" maxlength="${NOTE()}">${esc(v.note||'')}</textarea></label>`}${v.id?'<button type="button" data-do="regulardel">이 일정 지우기</button>':''}`,
   camped: v => `<h2>영접한 사람</h2><p class="meta">${nice(v.date)} 캠프. 임원과 팀장만 볼 수 있어요.</p><input type="hidden" name="date" value="${esc(v.date)}"><label>이름<input id="f-pn" name="name" required maxlength="30" value="${esc(v.name||'')}"></label>
     <label>내용 (선택)<textarea id="f-pm" name="memo" class="short" maxlength="500" placeholder="예: 만난 곳, 기도 제목, 연락할 사람">${esc(v.memo||'')}</textarea></label><label class="check"><input id="f-pj" type="checkbox" name="joined" ${v.joined?'checked':''}>새가족반에 등록했어요</label><label class="check"><input id="f-pw" type="checkbox" name="worship" ${v.worship?'checked':''}>예배에 참석했어요</label>${v.id?'<button type="button" data-do="campeddel">이 기록 지우기</button>':''}`,
-  event: v => `<h2>행사 ${v.id?'고치기':'넣기'}</h2><label>행사 이름<input id="f-et" name="title" required maxlength="40" value="${esc(v.title||'')}"></label><div class="two"><label>날짜<input id="f-ed" type="date" name="date" required value="${esc(v.date||'')}"></label><label>시간 (선택)<input id="f-eh" type="time" name="time" value="${esc(v.time||'')}"></label></div>
-    <label>장소 (선택)<input id="f-ep" name="place" maxlength="60" value="${esc(v.place||'')}"></label><label>전할 말 (선택)<textarea id="f-en" name="note" class="short" maxlength="${NOTE()}" placeholder="예: 어학당 당번 이름">${esc(v.note||'')}</textarea></label><label class="check"><input id="f-es" type="checkbox" name="star" ${v.star?'checked':''}>놓치면 안 되는 중요 행사</label>${v.id?'<button type="button" data-do="eventdel">이 행사 지우기</button>':''}`,
+  event: v => `<h2>${/캠프/.test(v.title||'')?'캠프 일정':'특별 일정'} ${v.id?'고치기':'추가'}</h2><label>일정 이름<input id="f-et" name="title" required maxlength="40" value="${esc(v.title||'')}"></label><div class="two"><label>날짜<input id="f-ed" type="date" name="date" required value="${esc(v.date||'')}"></label><label>시간 (선택)<input id="f-eh" type="time" name="time" value="${esc(v.time||'')}"></label></div>
+    <label>장소 (선택)<input id="f-ep" name="place" maxlength="60" value="${esc(v.place||'')}"></label><label>전할 말 (선택)<textarea id="f-en" name="note" class="short" maxlength="${NOTE()}" placeholder="예: 어학당 당번 이름">${esc(v.note||'')}</textarea></label><label class="check"><input id="f-es" type="checkbox" name="star" ${v.star?'checked':''}>놓치면 안 되는 중요 일정</label>${v.id?'<button type="button" data-do="eventdel">이 일정 지우기</button>':''}`,
   duty: v => `<h2>요일별 진행</h2><p class="meta">그날 정시기도를 진행하는 포럼 팀장이에요.</p>${[1,2,3,4,5,6,0].map(i => `<label>${DAYS[i]}요일<input id="f-d${i}" name="d${i}" maxlength="20" value="${esc(v['d'+i]||'')}"></label>`).join('')}`,
   fixed: v => `<h2>고정 항목 ${v.id?'고치기':'추가'}</h2><label>항목 이름<input id="f-ft" name="title" required maxlength="60" placeholder="예: 이번 주 헌신" value="${esc(v.title||'')}"></label>
     <label>내용<textarea id="f-fx" name="text" style="min-height:220px" placeholder="카톡에 올리던 글을 그대로 붙여 넣으세요">${esc(v.text||'')}</textarea></label>${staff()?`<label class="check"><input id="f-lo" type="checkbox" name="lo" ${v.lo?'checked':''}>올린 글에서도 팀장과 임원에게만 보이기 (7일 뒤 지워져요)</label>`:v.lo?'<p class="meta">이 항목은 올려도 팀장과 임원에게만 보여요.</p>':''}<p class="meta">다른 분의 이름이나 사정은 본인에게 물어본 뒤 적어 주세요.</p>${v.id?'<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" data-do="up">순서 위로</button><button type="button" data-do="down">순서 아래로</button>'+(staff()?'<button type="button" data-do="fixeddel">이 항목 지우기</button>':'')+'</div>':''}`,
@@ -1419,7 +1452,7 @@ $('#dlg').addEventListener('submit', e => {
     if (!v.name.trim()) return toast('이름을 적어 주세요.');
     const old = data.camped.find(x => x.id === v.id), x = {date:v.date, name:v.name.trim(), memo:v.memo.trim(), joined:!!v.joined, worship:!!v.worship}; old ? Object.assign(old, x) : data.camped.push({id:newId(), ...x});
   } else if (type === 'event') {
-    if (!v.title.trim()) return toast('행사 이름을 적어 주세요.');
+    if (!v.title.trim()) return toast('일정 이름을 적어 주세요.');
     const old = data.events.find(x => x.id === v.id), x = {title:v.title.trim(), date:v.date, time:v.time, place:v.place.trim(), note:v.note.trim(), star:!!v.star}, d = toDate(v.date), n = new Date();
     const was = old && /캠프/.test(old.title) ? old.date : ''; old ? Object.assign(old, x) : data.events.push({id:newId(), ...x}); campMove(was, x.date); dayAt = ''; monthAt = (d.getFullYear()-n.getFullYear())*12 + d.getMonth()-n.getMonth();
   } else if (type === 'duty') { data.duty = DAYS.split('').map((_,i) => v['d'+i].trim());
@@ -1557,7 +1590,7 @@ document.addEventListener('click', e => {
     camped: () => open('camped', d.id ? {...data.camped.find(x => x.id === d.id)} : {date:d.date}),
     camptick: () => { const x = data.camped.find(x => x.id === d.id); if (!x || !staff()) return; x[d.k] = !x[d.k]; save(); show(); },
     campeddel: () => { const old = data.camped; data.camped = old.filter(x => x.id !== draft.v.id); clear(); $('#dlg').close(); save(); show(); toast('기록을 지웠어요.', () => { data.camped = old; save(); show(); }); },
-    eventdel: () => { const old = data.events; data.events = old.filter(x => x.id !== draft.v.id); clear(); $('#dlg').close(); save(); show(); toast('행사를 지웠어요.', () => { data.events = old; save(); show(); }); },
+    eventdel: () => { const old = data.events; data.events = old.filter(x => x.id !== draft.v.id); clear(); $('#dlg').close(); save(); show(); toast('일정을 지웠어요.', () => { data.events = old; save(); show(); }); },
     duty: () => open('duty', Object.fromEntries(data.duty.map((x,i) => ['d'+i,x]))),
     fixed: () => open('fixed', {...data.fixed.find(x => x.id === d.fixed)}),
     fixeddel: () => { const old = data.fixed, plan = structuredClone(data.plan), id = draft.v.id; data.fixed = old.filter(x => x.id !== id); data.plan = data.plan.map(l => l.filter(x => x !== id)); clear(); $('#dlg').close(); save(); show(); toast('항목을 지웠어요.', () => { data.fixed = old; data.plan = plan; save(); show(); }); },
