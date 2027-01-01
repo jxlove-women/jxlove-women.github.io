@@ -295,6 +295,8 @@ textarea.short{min-height:96px}
 
 .dot{font-style:normal;font-weight:700;display:inline-block;transform:translateY(.14em) scale(2.1);margin:0 1px}.tile:nth-child(-n+2) .dot{transform:translateY(.1em) scale(1.65)}
 .home .none{min-width:0}.home .none>span{flex:1;min-width:0}.home .none .sub1{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-right:10px}
+#newteam[hidden]{display:none}
+.days .dot,.times .dot,.wk .dot{transform:translateY(.1em) scale(1.8)}
 
 /* 들어오기와 설정 */
 .out nav{display:none}.gate{max-width:440px;margin:auto;padding:calc(var(--w)*.2) 20px 40px}.motto2{text-align:center;margin-bottom:34px}.motto2 p{color:var(--hot);font-size:15px;font-weight:500;margin-bottom:.8em}.motto2 h2{font:600 26px/1.5 var(--serif);letter-spacing:-.05em}
@@ -409,7 +411,7 @@ async function fetchAll() {
     get('pay',[['id',true]]).catch(none2), S?sb.rpc('can_money').then(r => { if (!r.error) return r.data; if (r.error.code === 'PGRST202') return true; throw r.error; }):false, P?get('camp_people',[['date',true],['created_at',true],['id',true]]).catch(none2):null]);
   const d = blank(), s = sermons[0], r = readings[0], u = urgents.find(x => +new Date(x.until) > Date.now()), hm = t => t ? String(t).slice(0,16) : '';
   const days = prayers[0]?.name.match(MARK); if (days) d.pdays = [...days[1]].map(x => WEEK.indexOf(x)).sort(); prayers.forEach(x => x.name = x.name.replace(MARK,''));
-  d.prayers = prayers.map(({name,time,offline,place,zoom,hidden}) => ({time,name:name === '현장 기도회' ? '정시기도회' : name,zoom,offline,place,...(hidden?{hidden:true}:{})})); duty.forEach(x => d.duty[x.day] = x.name);
+  d.prayers = prayers.map(({name,time,offline,place,zoom,hidden}) => ({time,name:/^(현장 기도회|정시기도회)$/.test(name) ? '정시기도' : name,zoom,offline,place,...(hidden?{hidden:true}:{})})); duty.forEach(x => d.duty[x.day] = x.name);
   if (r) d.reading = {date:r.date, text:r.text}; if (s) d.sermon = {date:s.date, items:s.items, pray:s.pray}; if (raised[0]) d.raised = {amount:raised[0].amount, date:raised[0].date};
   if (camp[0]) d.camp = {date:camp[0].date||'', time:camp[0].time, place:camp[0].place, note:camp[0].note};
   d.regular = regulars.map(x => ({id:x.id, title:x.title, when:x.when_text, place:x.place, note:x.note})); d.events = events.map(({id,title,date,time,place,note,star}) => ({id,title,date,time,place,note,star}));
@@ -644,7 +646,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = 'db9171ef1689';
+const VER = '13b650226dca';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false, touched = 0;
 ['pointerdown','keydown'].forEach(x => addEventListener(x, () => touched = Date.now(), true));       // 막 누르거나 쓰는 중이면 새 화면으로 바꾸지 않고 기다려요
@@ -683,7 +685,7 @@ const page = () => { const h = location.hash.slice(1).split('/')[0]; return (pag
 const won = n => Number(n).toLocaleString('ko-KR') + '원';
 const short = k => { const d = toDate(k); return `${d.getMonth()+1}월 ${d.getDate()}일`; };
 // 기도 이름 앞의 오전·오후는 저장된 이름이 아니라 실제 시간으로 정해요. 그래서 언제나 하나만 나와요
-const pname = (name, time) => { if (!time) return name; const bare = name.replace(/\(?(오전|오후)\)?\s*(?:[·,\/&~+-]|와|및)?\s*/g,'').replace(/[\s·,\/&~+-]+$/,'').trim() || '정시기도'; return /새벽|아침|정오|점심|낮|저녁|밤/.test(bare) ? bare : `${half(time).ap} ${bare}`; };
+const pname = (name, time) => { name = name.replace('정시기도회','정시기도'); if (!time) return name; const bare = name.replace(/\(?(오전|오후)\)?\s*(?:[·,\/&~+-]|와|및)?\s*/g,'').replace(/[\s·,\/&~+-]+$/,'').trim() || '정시기도'; return /새벽|아침|정오|점심|낮|저녁|밤/.test(bare) ? bare : `${half(time).ap} ${bare}`; };
 const half = t => { const [h,m] = t.split(':').map(Number); return {ap:h<12?'오전':'오후', t:`${h%12||12}:${String(m).padStart(2,'0')}`}; };
 const svg = (d, s) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24">${d}</svg>`;
 const ARROW = svg('<path d="M9 5l7 7-7 7"/>',20), BACK = svg('<path d="M15 5l-7 7 7 7"/>',22);
@@ -774,7 +776,7 @@ const campMove = (from, to) => { if (data.camped && from && to && from !== to &&
 const NOTE = () => data.camped ? 1000 : 100;      // 전할 말 길이: 데이터베이스 자리를 넓힌 뒤에는 길게
 const camps = () => { const l = events().filter(e => /캠프/.test(e.title) && e.date >= key(new Date())), c = camp(); return l.length || !c.place ? l : [{title:'현장캠프', ...c, camp:true}]; };
 const campWhen = (e = camps()[0]) => e?.date ? `${dayName(e.date)}${e.time?' '+clock(e.time):''}` : '날짜 미정';
-const regRows = edit => regs().map(x => `<div class="ev"><span class="d"><b class="wk">${[1,2,3,4,5,6,0].filter(d => daysOf(x.when).has(d)).map(d => DAYS[d]).join('·')||'수시'}</b></span><div><b>${esc(x.title)}</b><span>${esc(x.when||'시간 미정')}, ${esc(x.place||'장소 미정')}</span>${x.note&&!safe(x.note)?`<span class="meta">${esc(x.note)}</span>`:''}</div>${edit&&staff()?`<button data-do="regular" ${x.id?`data-reg="${esc(x.id)}"`:'data-home="1"'}>고치기</button>`:''}</div>`).join('');
+const regRows = edit => regs().map(x => `<div class="ev"><span class="d"><b class="wk">${dots([1,2,3,4,5,6,0].filter(d => daysOf(x.when).has(d)).map(d => DAYS[d]).join('·')||'수시')}</b></span><div><b>${esc(x.title)}</b><span>${esc(x.when||'시간 미정')}, ${esc(x.place||'장소 미정')}</span>${x.note&&!safe(x.note)?`<span class="meta">${esc(x.note)}</span>`:''}</div>${edit&&staff()?`<button data-do="regular" ${x.id?`data-reg="${esc(x.id)}"`:'data-home="1"'}>고치기</button>`:''}</div>`).join('');
 /* 갤러리: 사진은 휴대폰에서 작게 줄인 뒤에 올려요. 줄이면서 찍은 위치 같은 정보도 빠져요 */
 const canPhoto = () => data.photoBy === 'member' ? !!role : data.photoBy === 'lead' ? poster() : staff();
 const newPhoto = id => ({id, path:uid+'/'+id, by:uid});
@@ -1138,7 +1140,7 @@ const itemRow = x => `<div><label><span>${esc(x.name)}${x.text&&data.fresh?.[x.i
 // 정시기도에서 함께 읽는 글: 주일 말씀, 언약기도, 기도 내용. 가정예배는 매주 주제가 달라서 일정만 보여요
 const readings = () => `<div class="top"><h2>주일 말씀 <small class="days">${short(data.sermon.date)}</small></h2>${sermonBtn()}</div><div class="cards">${wordCards()}</div>
       ${prayCard()}`;
-const homeRow = (x, zoom, same) => `<li>${timeOf(x)?`<time>${timeOf(x)}</time>`:'<span class="meta">시간 미정</span>'}<span>${esc(x.title)}<br><span class="meta">${dayList([...daysOf(x.when)])}</span></span><span class="two-b">${same||zoom?zoomBtn({home:true, i:-1, zoom},'Zoom'):''}${staff()?`<button data-do="regular" ${x.id?`data-reg="${esc(x.id)}"`:`data-home="${ENG.test(x.title)?2:1}"`} aria-label="${esc(x.title)} 고치기">고치기</button>`:''}</span></li>`;
+const homeRow = (x, zoom, same) => `<li>${timeOf(x)?`<time>${timeOf(x)}</time>`:'<span class="meta">시간 미정</span>'}<span>${esc(x.title)}<br><span class="meta">${dots(dayList([...daysOf(x.when)]))}</span></span><span class="two-b">${same||zoom?zoomBtn({home:true, i:-1, zoom},'Zoom'):''}${staff()?`<button data-do="regular" ${x.id?`data-reg="${esc(x.id)}"`:`data-home="${ENG.test(x.title)?2:1}"`} aria-label="${esc(x.title)} 고치기">고치기</button>`:''}</span></li>`;
 const draw = {
   setup: () => setupHtml(),
   today() {
@@ -1238,7 +1240,7 @@ const draw = {
   },
   prayer() {
     const p = nextPrayer();
-    return `<div class="wrap">${head('정시기도')}<div class="top" style="margin-top:0"><h2>기도 시간 <small class="days">${dayList(prayDays())}</small></h2>${staff()?'<button data-do="times">요일·시간 고치기</button>':''}</div>
+    return `<div class="wrap">${head('정시기도')}<div class="top" style="margin-top:0"><h2>기도 시간 <small class="days">${dots(dayList(prayDays()))}</small></h2>${staff()?'<button data-do="times">요일·시간 고치기</button>':''}</div>
       <ul class="times">${data.prayers.map((x,i) => x.hidden ? '' : `<li>${x.time?`<time>${esc(x.time)}</time>`:'<span class="meta">시간 미정</span>'}<span>${esc(pname(x.name,x.time))}${i===p.i?`<br><span class="now">${p.left<=0?'지금':'다음 기도'}</span>`:''}</span>${zoomBtn(x,'Zoom')}</li>`).join('')}</ul>
       ${readings()}
       <a class="card go" style="margin-top:26px" href="https://www.jxlovechurch.com/" target="_blank" rel="noopener"><b>예수사랑교회 홈페이지</b>${ARROW}</a></div>`;
@@ -1398,7 +1400,7 @@ const forms = {
     <label>날짜<input id="f-md" type="date" name="date" required value="${esc(v.date||'')}"></label><div><b class="lab">영수증 (없어도 돼요)</b><div id="slip">${slipHtml(v)}</div></div>${v.id?'<button type="button" data-do="moneydel">이 내역 지우기</button>':''}`,
   raised: v => `<h2>지금까지 모인 금액</h2><label>금액 (원)<input id="f-raised" name="amount" type="number" inputmode="numeric" min="0" step="1" required placeholder="숫자만 적어 주세요" value="${esc(v.amount??'')}"></label><p class="meta">적은 날짜와 함께 모두에게 보여요.</p>`,
   person: v => `<h2>${v.id?'회원 고치기':'회원 추가'}</h2><label>이름<input id="f-name" name="name" required maxlength="20" value="${esc(v.name||'')}"></label>
-    <label>팀<input id="f-team" name="team" maxlength="12" list="teams" value="${esc(v.team||'')}"></label><datalist id="teams">${teams().map(t => `<option>${esc(t)}</option>`).join('')}</datalist>${v.id?'':'<label class="check"><input id="f-yes" type="checkbox" name="yes" required>명단에 넣어도 된다고 동의받았어요</label>'}${v.id?`<label class="check"><input id="f-lead" type="checkbox" name="lead" ${v.lead?'checked':''}>팀장</label><button type="button" data-do="persondel">명단에서 빼기</button>`:''}`
+    <label>팀<select id="f-team" name="team" ${v.id?'':'required'}><option value="">${v.id?'팀 없음':'팀을 골라 주세요'}</option>${[...new Set([...teams(), ...(v.team&&v.team!=='+'?[v.team]:[])])].map(t => `<option ${t===v.team?'selected':''}>${esc(t)}</option>`).join('')}<option value="+" ${v.team==='+'?'selected':''}>새 팀 만들기</option></select></label><label id="newteam" ${v.team==='+'?'':'hidden'}>새 팀 이름<input id="f-newteam" name="newteam" maxlength="12" value="${esc(v.newteam||'')}"></label>${v.id?'':'<label class="check"><input id="f-yes" type="checkbox" name="yes" required>명단에 넣어도 된다고 동의받았어요</label>'}${v.id?`<label class="check"><input id="f-lead" type="checkbox" name="lead" ${v.lead?'checked':''}>팀장</label><button type="button" data-do="persondel">명단에서 빼기</button>`:''}`
 };
 function open(type, v) {
   draft = {type, v}; $('#dlg').innerHTML = `<form data-type="${type}">${forms[type](v)}${buttons}</form>`;
@@ -1424,6 +1426,7 @@ $('#dlg').addEventListener('cancel', e => { if (e.target === $('#dlg')) clear();
 const setPicked = list => { draft.v = {...draft.v, files:list}; keep('yw-draft', draft); $('#picked').innerHTML = picked(list); loadShots(); };
 let busy = 0;                                  // 파일을 넣는 중인지
 $('#dlg').addEventListener('change', async e => {
+  if (e.target.id === 'f-team') { const n = $('#newteam'); if (n) { n.hidden = e.target.value !== '+'; if (!n.hidden) $('#f-newteam').focus(); } return; }
   if (/^f-m\d$/.test(e.target.id)) { const id = e.target.id; open('times', values(e.target.form)); keep('yw-draft', draft); $('#'+id).focus(); return; }
   if (!['f-file','f-pic'].includes(e.target.id)) return; const pic = e.target.id === 'f-pic';
   const mine = [...e.target.files], form = e.target.form; e.target.value = ''; busy++; if (pic && mine.length) toast('사진을 올리는 중이에요.');
@@ -1441,6 +1444,7 @@ $('#dlg').addEventListener('submit', e => {
   e.preventDefault(); if (busy) return toast('파일을 넣는 중이에요. 잠시만 기다려 주세요.');
   const long = [...e.target.querySelectorAll('[data-max]')].find(over); if (long) { const d = long.closest('details'); if (d) d.open = true; long.focus(); return toast("아직 저장하지 않았어요. 글을 조금 줄여 주세요."); }
   const v = values(e.target), type = e.target.dataset.type;
+  if (v.team === '+') { v.team = (v.newteam||'').trim(); if (!v.team) return toast('새 팀 이름을 적어 주세요.', null, 'f-newteam'); }
   if (type === 'notice') {
     const text = {title:v.title.trim(), body:v.body.trim(), kind:data.notices.find(n => n.id === v.id)?.kind || '공지', pin:v.pin, staff:v.staff, when:v.when, place:v.place.trim(), fee:v.fee.trim(), files:v.files||[], link:v.link.trim()};
     if (!text.title) return toast('제목을 적어 주세요.'); if (!text.body && !text.files.length) return toast('사진을 올리거나 내용을 적어 주세요.');
