@@ -401,7 +401,7 @@ async function fetchAll() {
   if (plans.length) for (const f of d.fixed) if (!d.plan.some(l => l.includes(f.id))) d.plan[0].splice(-1, 0, f.id);      // 순서에 빠진 항목도 고칠 수 있게
   d.helps = helps.map(x => ({id:x.id, what:x.what, date:x.date||'', time:x.time, place:x.place, need:x.need ? String(x.need) : '', note:x.note, names:names.filter(n => n.help_id === x.id).map(n => ({id:n.user_id === uid ? uid : n.id, name:n.name}))}));
   d.notices = [...posts.map(x => ({id:x.id, kind:'기도', title:x.title.replace(MARK,''), date:x.date, time:x.time, lead:x.lead, zoom:x.zoom, slot:x.slot, parts:parts.filter(y => y.post_id === x.id).map(y => ({name:y.name, text:y.text, ...(y.leaders_only?{lo:true}:{})})), body:'', pin:false})),
-    ...notices.map(x => ({id:x.id, kind:x.kind, title:x.title, body:x.body.trim(), date:x.date, when:hm(x.when_at), place:x.place||'', fee:x.fee||'', link:x.link||'', pin:x.pin, staff:x.staff_only, edited:x.edited, files:files.filter(f => f.notice_id === x.id).map(f => ({id:f.id, name:f.name, size:f.size, type:f.type}))}))];
+    ...notices.map(x => ({id:x.id, kind:x.kind, title:x.title, body:x.body.trim(), date:x.date, when:hm(x.when_at), place:x.place||'', fee:x.fee||'', link:x.link||'', pin:x.pin, staff:x.staff_only, edited:x.edited, at:x.created_at, files:files.filter(f => f.notice_id === x.id).map(f => ({id:f.id, name:f.name, size:f.size, type:f.type}))}))];
   if (u) d.urgent = {id:u.id, text:u.text, place:u.place, staff:u.staff_only, help:u.help_id||undefined, at:+new Date(u.at), until:+new Date(u.until), going:goings.some(g => g.urgent_id === u.id && g.user_id === uid)};
   d.photos = photos.map(x => ({id:x.id, title:x.title, date:x.date, path:x.path, size:x.size, by:x.user_id})); d.photoBy = options[0]?.photo_by || 'staff';
   d.money = money && money.map(({id,date,kind,what,amount,receipt,size}) => { const gift = what.startsWith(GIFT), due = what.match(/^\[회비 (\d{4}(?:-\d\d)?)\] /); return {id,date,kind,acct:gift?'gift':'dues',...(due?{due:due[1]}:{}),what:gift?what.slice(GIFT.length):due?what.slice(due[0].length):what,amount:+amount,receipt,size}; });
@@ -596,7 +596,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '4a1f50f17318';
+const VER = '6e0f438479cc';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -709,6 +709,10 @@ const events = () => [...data.events.map(e => ({...e, own:true})),
   ...sorted().filter(n => !n.parts && n.when).map(n => ({title:n.title, date:n.when.slice(0,10), time:n.when.slice(11,16), place:n.place, star:n.pin, staff:n.staff})),
   ...(data.camp?.date ? [{title:'현장캠프', ...data.camp, star:true, camp:true}] : []),
   ...data.helps.filter(h => h.date).map(h => ({title:h.what, date:h.date, time:h.time, place:h.place, note:h.note}))].sort((a,b) => (a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+const nextStar = () => events().find(e => e.star && e.date >= key(new Date()));
+const monthLine = () => { const e = nextStar(); return e ? `다음 중요 행사: ${dayName(e.date)} ${esc(e.title)}` : '한 달 행사를 미리 볼 수 있어요'; };
+// 2027년 1월 2일 아침까지 올린 공지는 모두 하단 공지에. 그 뒤에 중요하다고 표시해 올린 것은 메인의 중요한 공지에만 (서로 겹치지 않게)
+const onMain = n => !!n.pin && !(n.at && n.at < '2027-01-01T22:15');
 const eventRow = (e, i) => `<div class="ev${e.star?' star':''}${e.date<key(new Date())?' past':''}" data-date="${e.date}"><span class="d">${i ? `<b>${String(i).padStart(2,'0')}</b>` : `<b>${toDate(e.date).getDate()}<small>일</small></b>(${DAYS[toDate(e.date).getDay()]})`}</span><div>${e.star||e.staff?`<span class="meta">${[e.star?'중요':'',e.staff?'임원만':''].filter(Boolean).join(' · ')}</span>`:''}<b>${esc(e.title)}</b><span>${[e.week?esc(e.when):e.time?clock(e.time):'', esc(e.place||'')].filter(Boolean).join(', ')}</span>${e.note?`<span class="meta">${esc(e.note)}</span>`:''}</div>${staff()&&(e.own||e.camp)?`<button ${e.camp?'data-do="camp"':`data-do="event" data-ev="${esc(e.id)}"`}>고치기</button>`:''}</div>`;
 // 현장캠프: 이름에 "캠프"가 들어간 행사도 함께 모아요
 /* 캠프 기록: 그날 영접한 사람과 새가족반 등록, 예배 참석 */
@@ -1103,7 +1107,7 @@ const draw = {
       <div class="tiles">${[               // 순서는 정해 주신 대로: 왼쪽 정시기도, 오른쪽 가정예배, 중요한 공지, 월별 일정, 회계, 헌신, 갤러리
         tint('pray', tile('', '정시기도', dayList(prayDays()), '', times || '시간 미정', '#prayer')),
         tint('home', tile('', '가정예배', dayList([...daysOf(homeItem().when)]) || homeItem().when || '요일 미정', '', homeTime() ? `${half(homeTime()).ap}\u00a0${half(homeTime()).t}` : '시간 미정', '#family')),
-        `<div class="mid"><a class="card go none" href="#pins"><span><b>중요한 공지</b>${sorted().some(n => n.pin)?`<span class="meta">${sorted().filter(n => n.pin).length}개 있어요</span>`:''}</span>${ARROW}</a></div>`,      // 여기서는 창만. 누르면 중요한 공지만, 하단 공지에는 일반 공지만
+        `<div class="mid"><a class="card go none" href="#pins"><span><b>중요한 공지</b>${sorted().some(onMain)?`<span class="meta">${sorted().filter(onMain).length}개 있어요</span>`:''}</span>${ARROW}</a></div>`,      // 여기서는 창만. 누르면 중요한 공지만, 하단 공지에는 일반 공지만
         tint('month', tile('', '월별 일정', '', '', '', '#month')),
         ...(['dues','gift'].some(a => payOf(a).number) ? [tint('give', tile('회비와 후원', '돈 보내기', '계좌번호 복사', '', '', '#give'))] : []),
         ...(staff() && data.money ? [tint('money', tile('', '회계', '임원만 보여요', '', '', '#money'))] : []),
@@ -1159,7 +1163,7 @@ const draw = {
       <section class="card cal">${[...DAYS].map(d => `<i>${d}</i>`).join('')}${'<span></span>'.repeat(m.getDay())}${Array.from({length:days},(_,i) => cell(i+1)).join('')}</section>
       <div class="top" id="dayhead"><h2>${day?nice(day):'이 달의 행사'}</h2>${day?'<button data-day="">이 달 행사 보기</button>':''}</div>
       <section class="card evs">${rows.map((e,i) => eventRow(e, day ? i+1 : 0)).join('') || `<p class="empty">${day?'이 날은 일정이 없어요.':'이 달에는 아직 넣은 행사가 없어요. 날짜를 누르면 그날 일정을 볼 수 있어요.'}</p>`}</section>
-      ${regs().length||staff()?`<div class="top"><h2>매주 있는 일정</h2>${staff()?'<button data-do="regular">일정 추가</button>':''}</div><section class="card reg">${regRows(true)||'<p class="empty">아직 없어요.</p>'}</section>`:''}</div>`;
+      ${regs().length?`<div class="top"><h2>매주 있는 일정</h2></div><section class="card reg">${regRows()}</section>`:''}</div>`;
   },
   money() {
     if (!data.money) return `<div class="wrap narrow">${head('회계')}<section class="card"><p class="empty">회계를 아직 준비하고 있어요.</p></section></div>`;
@@ -1185,10 +1189,12 @@ const draw = {
   },
   notices() {
     return `<div class="wrap">${head('공지', staff()?'<button class="fill" data-do="write">공지 쓰기</button>':'')}
+      <a class="card go" href="#month" style="margin-bottom:28px"><span><b>월별 일정</b><span class="meta">${monthLine()}</span></span>${ARROW}</a>
+      ${regs().length||staff()?`<div class="top" style="margin-top:0"><h2>정기 일정</h2>${staff()?'<button data-do="regular">일정 추가</button>':''}</div><section class="card reg">${regRows(true)||'<p class="empty">아직 없어요.</p>'}</section><div class="top"><h2>올라온 공지</h2></div>`:''}
       <div class="filters"><input id="find" type="search" placeholder="지난 공지 찾기" aria-label="지난 공지 찾기" value="${esc(find)}">${chips(['전체',...KINDS],kind,'kind')}</div><div id="list"></div></div>`;
   },
   pins() {
-    return `<div class="wrap narrow">${head('중요한 공지')}<div class="cards">${sorted().filter(n => n.pin).map(noticeHtml).join('') || '<section class="card"><p class="empty">지금은 중요한 공지가 없어요.</p></section>'}</div></div>`;
+    return `<div class="wrap narrow">${head('중요한 공지')}<div class="cards">${sorted().filter(onMain).map(noticeHtml).join('') || '<section class="card"><p class="empty">지금은 중요한 공지가 없어요.</p></section>'}</div></div>`;
   },
   prayer() {
     const p = nextPrayer();
@@ -1238,7 +1244,7 @@ function drawList() {                          // 찾기 결과만 다시 그리
   const box = $('#list'); if (!box) return;
   if (page() === 'notices') {
     const word = find.trim();       // 정시기도 글은 정시기도 화면에 있으니 '전체'에는 넣지 않고 '기도'를 누르거나 찾을 때만
-    const hit = sorted().filter(n => (word || !n.pin) && (kind==='전체' ? word || !n.parts : n.kind===kind) && (n.title+(n.body||'')+(n.parts||[]).map(x => x.name+x.text).join('')).includes(word));      // 중요한 공지는 메인의 중요한 공지 창에만. 찾을 때는 모두
+    const hit = sorted().filter(n => (word || !onMain(n)) && (kind==='전체' ? word || !n.parts : n.kind===kind) && (n.title+(n.body||'')+(n.parts||[]).map(x => x.name+x.text).join('')).includes(word));      // 중요한 공지는 메인의 중요한 공지 창에만. 찾을 때는 모두
     box.innerHTML = hit.map(noticeHtml).join('') || '<p class="empty">찾는 공지가 없어요. 다른 말로 찾아보세요.</p>';
   } else {
     const came = data.attend[sunday] || {}, all = data.people.filter(p => !aside(p));
