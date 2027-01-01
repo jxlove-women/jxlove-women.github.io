@@ -281,7 +281,7 @@ form[data-type=notice] .row .fill{background:#6b4a7c;border:1px solid #b08d4f}
 textarea.short{min-height:96px}
 .ev .meta,.reg .meta,.help+p{white-space:pre-line}
 .log{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}.logtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.logtop b{font-size:17px!important;margin:0!important}
-.logrow{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.logrow .who{flex:1;min-width:0;text-align:left;border:0;background:none;padding:4px 0;font-weight:600}.logrow .who small{display:block;font-weight:400;color:var(--soft);font-size:14px;white-space:pre-line}
+.logrow{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.logrow .who{margin:0!important;flex:1;min-width:0;text-align:left;border:0;background:none;padding:4px 0;font-weight:600}.logrow .who small{display:block;background:none;padding:0;margin:2px 0 0;font-weight:400;color:var(--soft);font-size:14px;white-space:pre-line}
 .logrow [data-k]{flex:none;min-height:42px;padding:4px 12px;margin:0!important;font-size:14px;color:var(--soft);opacity:1}.logrow [aria-pressed=true]{background:#6b4a7c;color:#fff;border-color:transparent}.log>.fill{margin-top:16px;width:100%}
 
 /* 들어오기와 설정 */
@@ -457,7 +457,7 @@ async function push() {
     if (slow) { slow = false; toast('이제 저장됐어요.'); }
   } catch (e) {
     if (!e.status || e.status >= 500) { if (!slow) toast('인터넷이 불안정해서 아직 저장하지 못했어요. 이 화면을 열어 두면 다시 저장해요.'); slow = true; setTimeout(push, 5000); }   // 연결되면 다시
-    else { console.error(e); toast(/가득/.test(e.message) ? '저장 공간이 가득 찼어요. 예전 사진을 지워 주세요.' : e.status === 403 || e.code === '42501' ? '저장할 권한이 없어요.' : '저장하지 못했어요. 다시 한번 해 주세요.'); pushing = false; stamp = ''; await pull(true); return; }
+    else { console.error(e.message, e.code, e); toast(/가득/.test(e.message) ? '저장 공간이 가득 찼어요. 예전 사진을 지워 주세요.' : e.status === 403 || e.code === '42501' ? '저장할 권한이 없어요.' : '저장하지 못했어요. 다시 한번 해 주세요.'); pushing = false; stamp = ''; await pull(true); return; }
   }
   pushing = false;
 }
@@ -596,7 +596,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '98f5f99499ff';
+const VER = '0b1687c23497';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
