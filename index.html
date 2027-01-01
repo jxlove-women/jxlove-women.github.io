@@ -11,7 +11,7 @@
 @font-face{font-family:'Nanum Square Round';font-weight:500 600;font-display:swap;src:url(NanumSquareRoundB.woff2) format('woff2')}
 @font-face{font-family:'Nanum Square Round';font-weight:700 900;font-display:swap;src:url(NanumSquareRoundEB.woff2) format('woff2')}
 /* ===== 색깔과 글씨: 밝은 진주빛 한 가지 ===== */
-:root{color-scheme:light;--bg:#f5f0f3;--card:#fff;--ink:#32213a;--soft:#6d5a70;--line:#e4dae2;--tint:#e7dbe5;--main:#32213a;--on:#fff;--hot:#7a5268;--deep:#3d2946;--font:'Nanum Square Round','Apple SD Gothic Neo','Malgun Gothic',sans-serif;--serif:var(--font);--num:var(--font);--w:min(100vw,560px)}
+:root{color-scheme:light;--bg:#f5f0f3;--card:#fff;--ink:#32213a;--soft:#6d5a70;--line:#e4dae2;--tint:#e7dbe5;--main:#6b4a7c;--on:#fff;--hot:#7a5268;--deep:#3d2946;--font:'Nanum Square Round','Apple SD Gothic Neo','Malgun Gothic',sans-serif;--serif:var(--font);--num:var(--font);--w:min(100vw,560px)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--font);overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;padding-bottom:96px}
 h1,h2,h3,p{margin:0}
@@ -144,7 +144,7 @@ summary b{display:block;font-size:18px;line-height:1.45;font-weight:600}
 #urgent span{color:#7a4256;font-weight:600;font-size:15px}
 #urgent .wrap{padding-block:14px;display:grid;gap:10px}
 #urgent:empty{display:none}#urgent b{display:block;font-size:21px;line-height:1.35}
-#urgent .chips button{background:none;border-color:#32213a66}#urgent .chips button:first-child{background:#32213a;color:#fff}
+#urgent .chips button{background:none;border-color:#32213a66}#urgent .chips button:first-child{background:#6b4a7c;color:#fff}
 .files{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
 .files li{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 8px 8px 16px}
 .files img{grid-column:1/-1;width:100%;max-height:420px;object-fit:contain;border-radius:10px;background:var(--bg)}
@@ -159,7 +159,7 @@ label{display:grid;gap:4px;font-weight:600}
 .check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:22px;min-height:22px;accent-color:var(--main)}
 fieldset{display:grid;gap:10px;margin:0;border:1px solid #cfc0cd;border-radius:18px;padding:14px}
 .row{display:flex;gap:8px;justify-content:flex-end}
-#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:#fff;border-radius:22px;padding:10px 20px;display:flex;gap:12px;align-items:center;z-index:9}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:#6b4a7c;color:#fff;border-radius:22px;padding:10px 20px;display:flex;gap:12px;align-items:center;z-index:9}
 #toast[hidden]{display:none}#toast button{background:none;color:#ffd9c6;border:0;padding:4px}
 @media(min-width:900px){.wrap{max-width:920px}.home .lift,.home .staffbar,.home .wish{width:min(100%,560px);margin-inline:auto}.tile{grid-column:auto;min-height:124px}.tile:last-child:nth-child(even){grid-column:1/-1}.tile.tile.shot,.tile:nth-child(-n+2){min-height:154px}.sub .narrow{max-width:592px}}
 .clip{white-space:pre-line;max-height:150px;overflow:auto;margin-top:12px;padding:12px 14px;background:var(--bg);border-radius:14px;font-size:16px}
@@ -644,7 +644,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '2bba6d2fc22e';
+const VER = 'db9171ef1689';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false, touched = 0;
 ['pointerdown','keydown'].forEach(x => addEventListener(x, () => touched = Date.now(), true));       // 막 누르거나 쓰는 중이면 새 화면으로 바꾸지 않고 기다려요
