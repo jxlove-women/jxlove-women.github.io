@@ -166,7 +166,7 @@ fieldset{display:grid;gap:10px;margin:0;border:1px solid #cfc0cd;border-radius:1
 #f-paste{min-height:64px;border:2px dashed #a86f8c;background:var(--bg)}
 .ask{border:2px solid var(--hot)}
 .toggles em{font-style:normal;font-size:13px;font-weight:600;color:#fff;background:var(--hot);border-radius:10px;padding:1px 9px;margin-left:8px;white-space:nowrap}
-.stick{position:sticky;bottom:86px;z-index:3;box-shadow:0 8px 24px #32213a4d;font-size:18px}
+.stick{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:3;box-shadow:0 8px 24px #32213a4d;font-size:18px}
 body[data-page=post] #toast{bottom:160px}
 
 /* 봉사 */
@@ -270,6 +270,11 @@ form[data-type=notice] .row .fill{background:#6b4a7c;border:1px solid #b08d4f}
 .tile.tile:nth-child(-n+2){min-height:132px;padding-block:24px 22px}.tile:nth-child(-n+2) b{margin-bottom:6px}.tile:nth-child(-n+2) b+.sub1{font-size:18px;font-weight:600;line-height:1.4;color:#6b4a7c;margin-bottom:3px;letter-spacing:-.02em}
 #toast{pointer-events:none}#toast button{pointer-events:auto}
 .tiles .mid{grid-column:1/-1;display:grid;gap:10px;min-width:0}
+.prh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.part .prh{white-space:normal;margin-bottom:4px}.prh button{flex:none;min-height:34px;height:34px;padding:0 13px;font-size:14px}
+.morebox{padding-block:4px}.morebox summary{display:flex;align-items:center;min-height:54px;font-weight:600;color:var(--soft);cursor:pointer}.morebox>div:last-of-type{border-bottom:0}
+/* 중요한 공지도 다른 칸과 같은 두 줄 금테, 같은 글씨와 높이 */
+.home .pins details,.home .mid>.none{position:relative;padding:0 24px;outline:1px solid #d9b87899;outline-offset:-7px;border-color:#b08d4f}
+.home .pins summary{display:flex;flex-direction:column;justify-content:center;min-height:110px;padding:18px 0}.home .pins summary b,.home .mid>.none b{font-size:20px;line-height:1.4;font-weight:600;letter-spacing:-.045em}.home .mid>.none{min-height:112px;display:flex}
 
 /* 들어오기와 설정 */
 .out nav{display:none}.gate{max-width:440px;margin:auto;padding:calc(var(--w)*.2) 20px 40px}.motto2{text-align:center;margin-bottom:34px}.motto2 p{color:var(--hot);font-size:15px;font-weight:500;margin-bottom:.8em}.motto2 h2{font:600 26px/1.5 var(--serif);letter-spacing:-.05em}
@@ -474,7 +479,7 @@ let here = false, sent = false, maker;
 const outside = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); };
 addEventListener('online', () => { if ($('[data-in=retry]')) location.reload(); });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); maker = e; const x = $('#maker'); if (x) x.hidden = false; });
-const motto = '<div class="motto2"><p>2027년 표어</p><h2>그리스도의 부활을<br>온 세상에 증거하는<br>매력적인 그리스도인</h2></div>';
+const motto = '<div class="motto2"><p>2027년</p><h2>그리스도의 부활을<br>온 세상에 증거하는<br>매력적인 그리스도인</h2></div>';
 const pic = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const share = pic('M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2'), li = (x, more) => `<li><span>${x}${more ? `<small>${more}</small>` : ''}</span></li>`;
 /* 공유 버튼 자리는 아이폰 버전마다 달라요. 26부터는 iPhone OS 숫자가 멈춰 있어서 사파리의 Version 숫자를 봐요 */
@@ -581,7 +586,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '3c278e02bd9b';
+const VER = '62a57f586839';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -629,7 +634,9 @@ const ICON = {today:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', notices:'<path d
 const coming = () => data.notices.filter(n => !n.staff && !n.parts && n.when && n.when.slice(0,10) >= key(new Date())).sort((a,b) => a.when.localeCompare(b.when)).slice(0,3);
 const titles = () => data.sermon.items.map(([t,r],i) => t ? `${i+1}부  ${t}${r?` (${r})`:''}` : '').filter(Boolean).join('\n');
 const NEWS = ['news','help'];                   // 켰을 때만 함께 올리는 항목
-const items = (i = slot()) => data.plan[i].map(id => {
+// 늘 주일 말씀, 언약기도 먼저. 그 밑에 중보기도와 산업현장 같은 고정 항목
+const TOP2 = ['sermon','covenant'], planOf = i => [...TOP2.filter(k => data.plan[i].includes(k)), ...data.plan[i].filter(k => !TOP2.includes(k))];
+const items = (i = slot()) => planOf(i).map(id => {
   const s = data.sermon, f = data.fixed.find(x => x.id === id), n = s.pray[data.covOf[i]] ? data.covOf[i] : s.pray.findIndex(Boolean);
   if (f) return {id, name:f.title, text:f.text, act:'fixed'};
   return {
@@ -639,7 +646,7 @@ const items = (i = slot()) => data.plan[i].map(id => {
     news:{name:'다가오는 일정', text:coming().map(n => `${n.title}\n${whenText(n.when)}${n.place?', '+n.place:''}`).join('\n\n')},
     help:{name:'헌신 모집', text:helps().map(h => `${h.what}\n${h.date?nice(h.date):'상시 모집'}${h.time?' '+clock(h.time):''}${h.place?', '+h.place:''}`).join('\n\n')}
   }[id];
-}).map((x,k) => ({id:data.plan[i][k], ...x}));
+}).map((x,k) => ({id:planOf(i)[k], ...x}));
 const isOn = (i, id) => NEWS.includes(id) ? !!data.on[i+':'+id] : !data.off[i+':'+id];
 const makePost = (i, id) => { const p = data.prayers[i]; return {id, kind:'기도', title:p.name, date:key(new Date()), time:p.time, lead:lead(), zoom:!p.offline && isOn(i,'zoom'), parts:items(i).filter(x => x.text && isOn(i,x.id)).map(x => { const f = data.fixed.find(y => y.id === x.id); return {name:x.name, text:x.text, ...(f?{item:f.id}:{}), ...(f?.lo?{lo:true}:{})}; }), body:'', pin:false, slot:i+1}; };
 const camp = () => data.camp.date && data.camp.date < key(new Date()) ? {date:'',time:'',place:'',note:''} : data.camp;   // 지난 캠프는 다시 미정으로
@@ -774,7 +781,7 @@ const photoTile = x => `<button class="ph" data-photo="${esc(x.id)}" aria-label=
 const galleryTile = () => { const x = data.photos[0]; return x ? `<a class="tile g shot" href="#gallery"><img alt="" data-src="${esc(x.path)}-s" ${urls[x.path+'-s']?`src="${esc(urls[x.path+'-s'])}"`:''}><b>갤러리</b></a>` : tile('', '갤러리', '', '', '', '#gallery'); };
 const HUE = {'오늘의 말씀':'w', '주일 말씀':'w', '정시기도회':'w', '현장캠프':'c', '월별 일정':'m', '갤러리':'g'};
 /* 첫 화면의 네모 칸: 크기는 모두 같고 색만 달라요 */
-const TINT = {sun:'#f1e8dc', pray:'#e9dfe6', money:'#e5dfee', camp:'#f8f1df', clean:'#f3dfda', tea:'#e3e2d6', month:'#e1e7ea', photo:'#e9dfe6', home:'#f5e3dc', give:'#e0eae2', video:'#f5ecd9'};   // 은은하게, 가까운 칸끼리는 다른 색 (money는 회계 자리)
+const TINT = {pray:'#e9dfe6', home:'#f7e1d8', month:'#dae8e9', camp:'#f9f1d8', give:'#e0eadb', money:'#e3dcee', clean:'#f2dce0', tea:'#ece1d1', video:'#dbe2ef', photo:'#e9dfe6'};   // 은은하게, 칸마다 다른 색. 회계(money)는 임원에게만 보여서, 있을 때도 없을 때도 이웃끼리 달라요
 const tint = (k, html) => html.replace(' class="tile', ` style="--c:${TINT[k]}" class="tile`);
 const tile = (name, big, sub, act, note, to) => `<${to?`a href="${to}"`:'section'} class="tile ${HUE[name]||(/할게요|신청 취소/.test(act||'')?'h':'c')}">${name?`<span class="meta">${esc(name)}</span>`:''}<b>${esc(big)}</b>${sub?`<span class="sub1">${esc(sub)}</span>`:''}${note?`<span class="sub1">${esc(note)}</span>`:''}${act?`<div class="do">${act}</div>`:to?`<i class="do">${ARROW}</i>`:''}</${to?'a':'section'}>`;
 async function fillPhotos() {                   // 화면에 보이는 사진만 불러오기
@@ -933,8 +940,8 @@ function addPaste(raw) {                        // 아는 글은 바로 제자�
   pasted.push(...other); keepPasted();
   known.length ? put(known, other.length) : (show(), toast('어디에 넣을지 아래에서 골라 주세요.'));
 }
-const toPlan = id => { const l = data.plan[slot()], at = l.findIndex(x => ['covenant',...NEWS].includes(x)); l.splice(at < 0 ? l.length : at, 0, id); };   // 새 항목은 언약기도 앞에
-function movePlan(n) { const l = data.plan[slot()], i = l.indexOf(draft.v.id), j = i+n; if (i < 0 || j < 0 || j >= l.length) return toast('더 옮길 수 없어요.'); [l[i], l[j]] = [l[j], l[i]]; save(); show(); toast(`${j+1}번째로 옮겼어요.`); }
+const toPlan = id => { const l = data.plan[slot()], at = l.findIndex(x => ['reading',...NEWS].includes(x)); l.splice(at < 0 ? l.length : at, 0, id); };   // 새 항목은 고정 항목의 맨 끝에
+function movePlan(n) { const l = data.plan[slot()] = planOf(slot()), i = l.indexOf(draft.v.id), j = i+n; if (i < 0 || j < TOP2.filter(k => l.includes(k)).length || j >= l.length) return toast('더 옮길 수 없어요.'); [l[i], l[j]] = [l[j], l[i]]; save(); show(); toast(`${j+1}번째로 옮겼어요.`); }
 function put(list, left = 0) {
   const old = structuredClone(data), before = structuredClone(pasted), got = {}, done = []; let zoomFail = false;
   const fresh = data.fresh ||= {};             // 이번에 새로 넣은 항목
@@ -1000,22 +1007,25 @@ const picture = `<svg role="img" aria-label="예수사랑교회 건물 그림" v
 const head = (h, extra='') => `<div class="head"><h2>${h}</h2>${extra}</div>`;
 // 기도 내용(중보기도, 산업현장 등): 팀장과 임원은 저장된 글을 바로, 회원은 가장 최근에 올린 글을 봐요
 const seesFixed = () => poster();
-let lookAt = null;                             // 기도 화면에서 고른 기도 시간
 const prayTexts = i => {
-  if (seesFixed()) return {list:items(i).map(x => data.fixed.find(f => f.id === x.id)).filter(f => f && f.text).map(f => ({id:f.id, name:f.title, text:f.text, lo:f.lo}))};
+  if (seesFixed()) return items(i).map(x => data.fixed.find(f => f.id === x.id)).filter(f => f && f.text).map(f => ({id:f.id, name:f.title, text:f.text, lo:f.lo}));
   const n = bundles().filter(n => n.title === data.prayers[i].name).sort((a,b) => (b.date+b.time).localeCompare(a.date+a.time))[0];
-  return {list:n ? n.parts.filter(x => !/주일 말씀$|^언약기도$|^오늘의 말씀$|^다가오는 일정$|^헌신 모집$/.test(x.name)) : [], date:n?.date};
+  return n ? n.parts.filter(x => !/주일 말씀$|^언약기도$|^오늘의 말씀$|^다가오는 일정$|^헌신 모집$/.test(x.name)) : [];
 };
+// 따로 올리지 않아도 늘 다 보여요. 다가오는 기도의 내용을 먼저, 나머지를 그 밑에
 const prayCard = () => {
-  const has = data.prayers.map((p,i) => i).filter(i => !data.prayers[i].hidden && prayTexts(i).list.length); if (!has.length) return '';
-  const p = nextPrayer(), last = has[has.length-1], auto = p.home ? last : p.i, at = has.includes(lookAt) ? lookAt : has.includes(auto) ? auto : last, {list, date} = prayTexts(at);
-  return `<div class="top"><h2>기도 내용${date?` <small class="days">${short(date)} 글</small>`:''}</h2></div>${has.length>1?`<div class="chips" style="margin-bottom:12px">${has.map(i => `<button data-look="${i}" aria-pressed="${i===at}">${esc(pname(data.prayers[i].name,data.prayers[i].time))}</button>`).join('')}</div>`:''}
-      <section class="card" style="padding-block:4px">${list.map(x => `<div class="part"><h3>${esc(x.name)}${x.lo?'<small class="lo">팀장과 임원에게만 보여요</small>':''}</h3><div>${esc(x.text)}</div>${x.id?`<button data-do="fixed" data-fixed="${esc(x.id)}" style="margin-top:10px">고치기</button>`:''}</div>`).join('')}</section>${seesFixed()?'<p class="meta" style="margin:10px 4px 0">회원에게는 "정시기도 글 올리기"로 올린 글이 보여요.</p>':''}`;
+  const p = nextPrayer(), all = data.prayers.map((_,i) => i), last = all.reduce((m,i) => data.prayers[i].time > data.prayers[m].time ? i : m, 0), first = p.i >= 0 ? p.i : last;
+  const list = [first, ...all.filter(i => i !== first)].flatMap(prayTexts).filter((x,k,l) => l.findIndex(y => y.name === x.name) === k); if (!list.length) return '';
+  return `<div class="top"><h2>기도 내용</h2></div><section class="card pr" style="padding-block:4px">${list.map(x => `<div class="part"><div class="prh"><h3>${esc(x.name)}${x.lo?'<small class="lo">팀장과 임원에게만 보여요</small>':''}</h3>${x.id?`<button data-do="fixed" data-fixed="${esc(x.id)}" aria-label="${esc(x.name)} 고치기">고치기</button>`:''}</div><div>${esc(x.text)}</div></div>`).join('')}</section>`;
 };
 // 주일 말씀 제목과 언약기도: 정시기도 화면과 주일 말씀 화면에 똑같이 나와요
 const sermonBtn = () => poster()?'<button data-do="sermon">제목과 기도문 고치기</button>':'';
 const wordCards = () => `<section class="card lift words">${data.sermon.items.map(([t,r],i) => t?`<div><span>${i+1}부</span><p class="serif">${esc(t)}<span class="meta" style="letter-spacing:0">${esc(r)}</span></p></div>`:'').join('') || '<p class="empty">아직 말씀 제목이 없어요.</p>'}</section>
       ${data.sermon.pray.map((t,i) => t?`<section class="card dark"><h3 class="serif" style="font-size:22px">언약기도</h3><span class="meta">${short(data.sermon.date)} ${i+1}부 말씀</span><p class="pray">${esc(t)}</p></section>`:'').join('') || '<p class="empty">아직 올라온 기도문이 없어요.</p>'}`;
+// 오늘의 말씀, 다가오는 일정, 헌신 모집은 켰을 때만 위에 나와요
+let moreOpen = false;
+const rare = x => ['reading',...NEWS].includes(x.id) && !(x.text && isOn(slot(),x.id));
+const itemRow = x => `<div><label><span>${esc(x.name)}${x.text&&data.fresh?.[x.id]?'<em>새 글</em>':''}<small>${x.text?esc(x.text.replace(/\s+/g,' ')):'비어 있어서 올라가지 않아요'}</small></span><input type="checkbox" data-item="${esc(x.id)}" ${x.text&&isOn(slot(),x.id)?'checked':''} ${x.text?'':'disabled'}></label>${x.act?`<button data-do="${x.act}" data-fixed="${esc(x.id)}" aria-label="${esc(x.name)} ${x.text?'고치기':'쓰기'}">${x.text?'고치기':'쓰기'}</button>`:''}</div>`;
 const draw = {
   setup: () => setupHtml(),
   today() {
@@ -1023,9 +1033,9 @@ const draw = {
     const at = move(new Date(), p.ahead || 0);      // 크게 보이는 기도의 날짜
     const post = (p.i >= 0 && !p.tomorrow && todays(data.prayers[p.i])) || bundles().find(n => n.date === key(new Date()));
     const times = data.prayers.filter(x => x.time && !x.hidden).sort((a,b) => a.time.localeCompare(b.time)).map(x => `${half(x.time).ap}\u00a0${half(x.time).t}`).join(', ');
-    return `<div class="motto"><p>2027년 표어</p><h2>그리스도의 부활을<br>온 세상에 증거하는<br>매력적인 그리스도인</h2><p class="vow">하나님을 쉬지 않게 하는<br>기도를 행동으로 보여주는<br>개인복음화로 인생개혁하는 1여전도회</p></div>
+    return `<div class="motto"><p>2027년</p><h2>그리스도의 부활을<br>온 세상에 증거하는<br>매력적인 그리스도인</h2><p class="vow">하나님을 쉬지 않게 하는<br>기도를 행동으로 보여주는<br>개인복음화로 인생개혁하는 1여전도회</p></div>
     <div class="wrap"><div class="cards">
-      <section class="card lift"><span class="when">${short(key(at))} ${DAYS[at.getDay()]}요일</span><div class="next"><div><span class="meta" style="font-size:15px">${p.ahead===1?'내일 ':p.ahead?DAYS[at.getDay()]+'요일 ':''}${esc(p.home?p.name:pname(p.name,p.time))}</span>${t?`<span class="big">${t.t}</span>`:''}<span class="now">${p.text}</span>${lead()&&!p.tomorrow&&!p.home?`<span class="meta" style="display:block">오늘 진행 ${esc(lead())}</span>`:''}</div>${p.home&&!HOMESAME&&!p.zoom?'':zoomBtn(p,'줌 입장')}</div>
+      <section class="card lift"><span class="when">${short(key(at))} ${DAYS[at.getDay()]}요일</span><div class="next"><div><span class="meta" style="font-size:15px">${p.ahead===1?'내일 ':p.ahead?DAYS[at.getDay()]+'요일 ':''}${esc(p.home?p.name:pname(p.name,p.time))}</span>${t?`<span class="big">${t.t}</span>`:''}<span class="now">${p.text}</span>${lead()&&!p.tomorrow&&!p.home?`<span class="meta" style="display:block">오늘 진행 ${esc(lead())}</span>`:''}</div>${p.home&&!HOMESAME&&!p.zoom?'':zoomBtn(p,'Zoom')}</div>
         ${post?`<a class="btn wide" style="margin-top:16px" href="#bundle/${esc(post.id)}">${post.title===p.name&&!p.tomorrow?'함께 읽을 글 보기':`오늘 ${esc(pname(post.title,post.time))} 글 보기`}</a>`:''}</section>
       ${poster()?`<div class="staffbar"><a class="btn fill" href="#post">정시기도 글 올리기</a>${staff()?'<button data-do="urgent">급한 알림 띄우기</button>':''}</div>`:''}
       <div class="tiles">${[               // 순서는 정해 주신 대로: 왼쪽 정시기도회, 오른쪽 가정예배, 중요한 공지, 월별 일정, 캠프, 회계, 헌신, 갤러리
@@ -1037,8 +1047,8 @@ const draw = {
         ...(['dues','gift'].some(a => payOf(a).number) ? [tint('give', tile('회비와 후원', '돈 보내기', '계좌번호 복사', '', '', '#give'))] : []),
         ...(staff() && data.money ? [tint('money', tile('', '회계', '임원만 보여요', '', '', '#money'))] : []),
         ...helps().filter(h => !teach(h)).slice(0,2).map((h,i) => tint(i ? 'tea' : 'clean', tile(h.date ? helpWhen(h) : '헌신', h.what, helpCount(h), joinBtn(h)))),
-        tint('video', tile('', '영상', '', '', '', '#video')),
-        tint('photo', galleryTile())].join('')}</div>
+        tint('photo', galleryTile()),
+        tint('video', tile('', '영상', '', '', '', '#video'))].join('')}</div>
       ${soon.length?`<div class="top"><h2>다가오는 일정</h2></div>${soon.map(noticeHtml).join('')}`:''}
       <a class="card dark wish" href="#mission"><p>“필라델피아 교회의 작은 헌신이<br>대한민국을 살렸듯,<br>이제 우리가 콩고의 내일을 짓습니다.”</p><div><b>콩고에 필라델피아 교회를 세울 1여전도회<br>함께 모을 1억 4천만원</b></div>${picture}</a>
       </div></div>`;
@@ -1061,7 +1071,7 @@ const draw = {
     return `<div class="wrap narrow"><div class="head"><p>${esc(pname(n.title,n.time))}</p>${t?`<span class="big">${t.t}</span>`:''}${n.lead?`<p>진행 ${esc(n.lead)}</p>`:''}</div>
       ${poster()?`<div class="acts" style="justify-content:center;padding-bottom:14px"><button class="fill" data-bundle="copy" data-id="${esc(n.id)}">카톡용 문구 복사</button>${staff()||n.date===key(new Date())?`<button data-bundle="del" data-id="${esc(n.id)}">지우기</button>`:''}</div>`:''}
       <section class="card lift" style="padding-bottom:4px">
-      ${n.parts.map(x => `<div class="part"><h3>${esc(x.name)}${x.lo?'<small class="lo">팀장과 임원에게만 보여요</small>':''}</h3><div>${esc(x.text)}</div></div>`).join('')}${n.zoom && p ? `<div class="part">${zoomBtn(p,'줌 입장').replace('btn fill','btn fill wide')}</div>` : ''}</section></div>`;
+      ${n.parts.map(x => `<div class="part"><h3>${esc(x.name)}${x.lo?'<small class="lo">팀장과 임원에게만 보여요</small>':''}</h3><div>${esc(x.text)}</div></div>`).join('')}${n.zoom && p ? `<div class="part">${zoomBtn(p,'Zoom').replace('btn fill','btn fill wide')}</div>` : ''}</section></div>`;
   },
   post() {
     const now = data.prayers[slot()];
@@ -1071,10 +1081,12 @@ const draw = {
       ${pasted.map((x,i) => `<section class="card ask"><label>이 글은 어디에 넣을까요?<select data-to="${i}" id="f-to${i}">${places().map(([k,v]) => `<option value="${esc(k)}" ${k===x.to?'selected':''}>${esc(v)}</option>`).join('')}</select></label>
         ${x.to==='new'?`<label style="margin-top:10px">항목 이름<input data-name="${i}" id="f-nm${i}" maxlength="30" value="${esc(x.title)}"></label>`:''}<div class="clip">${esc(x.text)}</div><div class="row" style="margin-top:12px"><button data-out="${i}">빼기</button><button class="fill" data-put="${i}">넣기</button></div></section>`).join('')}
       <section class="card toggles" style="padding-block:4px">
-      ${items().map(x => `<div><label><span>${esc(x.name)}${x.text&&data.fresh?.[x.id]?'<em>새 글</em>':''}<small>${x.text?esc(x.text.replace(/\s+/g,' ')):'비어 있어서 올라가지 않아요'}</small></span><input type="checkbox" data-item="${esc(x.id)}" ${x.text&&isOn(slot(),x.id)?'checked':''} ${x.text?'':'disabled'}></label>${x.act?`<button data-do="${x.act}" data-fixed="${esc(x.id)}" aria-label="${esc(x.name)} ${x.text?'고치기':'쓰기'}">${x.text?'고치기':'쓰기'}</button>`:''}</div>`).join('')}
-      ${now.offline?'':`<div><label><span>줌 입장 버튼<small>${safe(now.zoom)?'지난번 주소 그대로':'아직 줌 주소가 없어요'}</small></span><input type="checkbox" data-item="zoom" ${isOn(slot(),'zoom')?'checked':''}></label><button data-do="times" aria-label="줌 주소 고치기">고치기</button></div>`}
+      ${items().filter(x => !rare(x)).map(itemRow).join('')}
+      ${now.offline?'':`<div><label><span>Zoom 버튼<small>${safe(now.zoom)?'지난번 주소 그대로':'아직 줌 주소가 없어요'}</small></span><input type="checkbox" data-item="zoom" ${isOn(slot(),'zoom')?'checked':''}></label><button data-do="times" aria-label="줌 주소 고치기">고치기</button></div>`}
       <div><span style="flex:1;font-weight:600">오늘 진행<small>${DAYS[new Date().getDay()]}요일, ${lead()?esc(lead()):'아직 정하지 않았어요'}</small></span><button data-do="duty" aria-label="요일별 진행 고치기">${lead()?'고치기':'쓰기'}</button></div>
-      <button data-do="fixed" style="border:0;width:100%;min-height:58px;color:var(--hot)">+ 고정 항목 추가</button></section>
+      </section>
+      <details class="card toggles morebox" ${moreOpen?'open':''}><summary>더 넣기</summary>${items().filter(rare).map(itemRow).join('')}
+      <button data-do="fixed" style="border:0;width:100%;min-height:58px;color:var(--hot)">+ 고정 항목 추가</button></details>
       <button class="fill wide stick" data-do="postall">한 번에 올리기</button></div></div>`;
   },
   month() {
@@ -1120,12 +1132,12 @@ const draw = {
   prayer() {
     const p = nextPrayer();
     return `<div class="wrap">${head('기도와 모임')}<div class="top" style="margin-top:0"><h2>정시기도 <small class="days">${dayList(prayDays())}</small></h2>${staff()?'<button data-do="times">요일·시간 고치기</button>':''}</div>
-      <ul class="times">${data.prayers.map((x,i) => x.hidden ? '' : `<li>${x.time?`<time>${esc(x.time)}</time>`:'<span class="meta">시간 미정</span>'}<span>${esc(pname(x.name,x.time))}${i===p.i?`<br><span class="now">${p.left<=0?'지금':'다음 기도'}</span>`:''}</span>${zoomBtn(x,'줌 입장')}</li>`).join('')}</ul>
+      <ul class="times">${data.prayers.map((x,i) => x.hidden ? '' : `<li>${x.time?`<time>${esc(x.time)}</time>`:'<span class="meta">시간 미정</span>'}<span>${esc(pname(x.name,x.time))}${i===p.i?`<br><span class="now">${p.left<=0?'지금':'다음 기도'}</span>`:''}</span>${zoomBtn(x,'Zoom')}</li>`).join('')}</ul>
       ${bundles().filter(n => n.date === key(new Date())).map(n => `<a class="btn fill wide" style="margin-top:12px" href="#bundle/${esc(n.id)}">오늘 ${esc(pname(n.title,n.time))} 글 보기</a>`).join('')}
       <div class="top"><h2>가정예배 <small class="days">${dayList([...daysOf(homeItem().when)])}</small></h2>${staff()?`<button data-do="regular" ${homeItem().id?`data-reg="${esc(homeItem().id)}"`:'data-home="1"'}>고치기</button>`:''}</div>
-      <ul class="times"><li>${homeTime()?`<time>${homeTime()}</time>`:'<span class="meta">시간 미정</span>'}<span>${homeTime()?half(homeTime()).ap+' ':''}가정예배${p.home?`<br><span class="now">${p.left<=0?'지금':'다음 예배'}</span>`:''}</span>${HOMESAME||homeZoom()?zoomBtn({home:true, i:-1, zoom:homeZoom()},'줌 입장'):''}</li></ul>
-      ${prayCard()}
+      <ul class="times"><li>${homeTime()?`<time>${homeTime()}</time>`:'<span class="meta">시간 미정</span>'}<span>${homeTime()?half(homeTime()).ap+' ':''}가정예배${p.home?`<br><span class="now">${p.left<=0?'지금':'다음 예배'}</span>`:''}</span>${HOMESAME||homeZoom()?zoomBtn({home:true, i:-1, zoom:homeZoom()},'Zoom'):''}</li></ul>
       <div class="top"><h2>주일 말씀 <small class="days">${short(data.sermon.date)}</small></h2>${sermonBtn()}</div><div class="cards">${wordCards()}</div>
+      ${prayCard()}
       <div class="top"><h2>올라온 파일</h2>${staff()?'<button class="fill" data-do="upload">파일 올리기</button>':''}</div>
       <ul class="files">${sorted().flatMap(n => (n.files||[]).map(x => fileRow(x, n.title+' · '+nice(n.date), getBtn(x)))).join('') || '<p class="empty" style="padding:4px">아직 올라온 파일이 없어요.</p>'}</ul>
       <a class="card go" style="margin-top:26px" href="https://www.jxlovechurch.com/" target="_blank" rel="noopener"><b>예수사랑교회 홈페이지</b>${ARROW}</a></div>`;
@@ -1278,6 +1290,7 @@ function open(type, v) {
   draft = {type, v}; $('#dlg').innerHTML = `<form data-type="${type}">${forms[type](v)}${buttons}</form>`;
   if (!$('#dlg').open) $('#dlg').showModal(); loadShots();
 }
+document.addEventListener('toggle', e => { if (e.target.classList?.contains('morebox')) moreOpen = e.target.open; }, true);
 $('#dlg').addEventListener('invalid', e => { const d = e.target.closest('details'); if (d) d.open = true; }, true);
 const clear = () => { draft = null; keep('yw-draft', null); };
 const values = f => ({...(draft?.v.id ? {id:draft.v.id} : {}), ...(draft?.v.files ? {files:draft.v.files} : {}), ...Object.fromEntries(new FormData(f)), ...(f.lead ? {lead:f.lead.checked} : {}), ...(f.pin ? {pin:f.pin.checked, staff:f.staff.checked} : {})});
@@ -1405,7 +1418,6 @@ document.addEventListener('click', e => {
   if (d.nameIn) { delete roster.out[d.nameIn]; roster.plus[d.nameIn] = true; drawRoster(); }
   if (d.month) { monthAt += +d.month; dayAt = ''; const y = scrollY; show(); scrollTo(0,y); $(`[data-month="${d.month}"]`)?.focus({preventScroll:true}); }
   if (d.day != null) { const y = scrollY; dayAt = d.day; show(); scrollTo(0,y); if (dayAt) { $(`[data-day="${dayAt}"]`)?.focus({preventScroll:true}); $('#dayhead').scrollIntoView({block:'center'}); } }
-  if (d.look) { lookAt = +d.look; show(); return; }
   if (d.slot) { picked_ = +d.slot; show(); }
   if (d.put) { const i = +d.put, x = pasted[i]; if (!x.title.trim()) return toast('항목 이름을 적어 주세요.'); pasted.splice(i,1); keepPasted(); put([x]); }
   if (d.out) { const back = structuredClone(pasted); pasted.splice(+d.out,1); keepPasted(); show(); toast('뺐어요.', () => { pasted = back; keepPasted(); show(); }); }
