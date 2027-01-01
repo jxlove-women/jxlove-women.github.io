@@ -290,6 +290,7 @@ textarea.short{min-height:96px}
 .shot .sub1{position:relative;z-index:2;color:#fff}
 
 .over{margin:-8px 0 0;color:#8c2f4e;font-size:15px}
+.payedit{margin-top:14px}.payedit button{min-height:44px!important}
 
 /* 들어오기와 설정 */
 .out nav{display:none}.gate{max-width:440px;margin:auto;padding:calc(var(--w)*.2) 20px 40px}.motto2{text-align:center;margin-bottom:34px}.motto2 p{color:var(--hot);font-size:15px;font-weight:500;margin-bottom:.8em}.motto2 h2{font:600 26px/1.5 var(--serif);letter-spacing:-.05em}
@@ -639,7 +640,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '556178162f2a';
+const VER = '02c9dd520144';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false, touched = 0;
 ['pointerdown','keydown'].forEach(x => addEventListener(x, () => touched = Date.now(), true));       // 막 누르거나 쓰는 중이면 새 화면으로 바꾸지 않고 기다려요
@@ -819,10 +820,10 @@ const tossUrl = (p, n) => { const q = `send?bank=${encodeURIComponent(p.bank.rep
 const wonWord = n => n % 10000 ? won(n) : `${(n/10000).toLocaleString('ko-KR')}만원`;
 const payLine = (p, n) => [p.number, p.bank.replace(/은행$/,''), p.holder, n ? wonWord(n) : ''].filter(Boolean).join(' ');
 function payHtml(a) {
-  const p = payOf(a), T = (n, t) => `<a class="btn" href="${esc(tossUrl(p,n))}" data-toss="${a}" data-won="${n}">${t}</a>`; if (!p.number) return '';
-  return `<section class="card msum pay"><b class="serif">${ACCT[a]}</b><span class="why">${a==='gift'?'금액과 시기에 상관없이, 자유롭게 하는 후원은 모두 여기로 보내 주세요.':'매달 또는 1년치로 내는 정해진 회비만 보내 주세요.'}</span><p><span>${esc(p.bank)}</span><b>${esc(p.number)}</b></p><p><span>예금주</span><b>${esc(p.holder)}</b></p>
+  const p = payOf(a), T = (n, t) => `<a class="btn" href="${esc(tossUrl(p,n))}" data-toss="${a}" data-won="${n}">${t}</a>`, edit = keeper() && data.pay ? `<div class="row payedit"><button data-do="pay" data-a="${a}">${p.number?'계좌 고치기':'계좌 추가'}</button></div>` : '';
+  return `<section class="card msum pay"><b class="serif">${ACCT[a]}</b><span class="why">${a==='gift'?'금액과 시기에 상관없이, 자유롭게 하는 후원은 모두 여기로 보내 주세요.':'매달 또는 1년치로 내는 정해진 회비만 보내 주세요.'}</span>${p.number?'':`<p class="empty">계좌번호를 준비하고 있어요.</p>${edit}</section>`}${!p.number?'':`<p><span>${esc(p.bank)}</span><b>${esc(p.number)}</b></p><p><span>예금주</span><b>${esc(p.holder)}</b></p>
     ${a==='dues'&&p.month?`<p><span>한 달</span><b>${won(p.month)}</b></p>`:''}${a==='dues'&&p.year?`<p><span>1년치</span><b>${won(p.year)}</b></p>`:''}
-    <div class="send">${(a==='dues' ? [[p.month,'1달'],[p.year,'1년']] : []).filter(x => x[0]).map(([n,w]) => `<button class="fill" data-acctcopy="${a}" data-won="${n}">계좌번호 복사(${w})</button>`).join('') || `<button class="fill" data-acctcopy="${a}">계좌번호 복사</button>`}${phone()?(a==='dues'&&p.month?T(p.month,'토스로 한 달치'):'')+(a==='dues'&&p.year?T(p.year,'토스로 1년치'):'')+(a==='dues'&&(p.month||p.year)?'':T(0,'토스로 열기')):''}${p.kakao?`<a class="btn" href="${esc(p.kakao)}" target="_blank" rel="noopener">카카오페이로 열기</a>`:''}</div></section>`;
+    <div class="send">${(a==='dues' ? [[p.month,'1달'],[p.year,'1년']] : []).filter(x => x[0]).map(([n,w]) => `<button class="fill" data-acctcopy="${a}" data-won="${n}">계좌번호 복사(${w})</button>`).join('') || `<button class="fill" data-acctcopy="${a}">계좌번호 복사</button>`}${phone()?(a==='dues'&&p.month?T(p.month,'토스로 한 달치'):'')+(a==='dues'&&p.year?T(p.year,'토스로 1년치'):'')+(a==='dues'&&(p.month||p.year)?'':T(0,'토스로 열기')):''}${p.kakao?`<a class="btn" href="${esc(p.kakao)}" target="_blank" rel="noopener">카카오페이로 열기</a>`:''}</div>${edit}</section>`}`;
 }
 const payCard = () => { const p = payOf(acct); return !data.pay || !(p.number || p.month || p.year) ? '' : `<section class="card msum paid"><span class="meta">회원에게 보이는 ${ACCT[acct]}</span>${p.number?`<p><span>${esc(p.bank)}</span><b>${esc(p.number)}</b></p><p><span>예금주</span><b>${esc(p.holder)}</b></p>`:''}${acct==='dues'&&p.month?`<p><span>한 달 회비</span><b>${won(p.month)}</b></p>`:''}${acct==='dues'&&p.year?`<p><span>1년치 회비</span><b>${won(p.year)}</b></p>`:''}</section>`; };
 function moneyOf(k, a = acct) {
@@ -1150,7 +1151,7 @@ const draw = {
         tint('camp', tile('', '현장캠프', camps()[0] ? campWhen() : '', '', camps()[0]?.place || '', '#camp')),
         tint('month', tile('', '일정', '', '', '월별 · 고정 · 특별 일정', '#month')),
         tint('help', tile('', '헌신', '', '', '할게요', '#help')),
-        ...(['dues','gift'].some(a => payOf(a).number) ? [tint('give', tile('회비와 후원', '돈 보내기', '계좌번호 복사', '', '', '#give'))] : []),
+        ...(keeper() || ['dues','gift'].some(a => payOf(a).number) ? [tint('give', tile('회비와 후원', '돈 보내기', '계좌번호 복사', '', '', '#give'))] : []),
         ...(staff() && data.money ? [tint('money', tile('', '회계', '임원만 보여요', '', '', '#money'))] : [])].join('')}</div>
       <a class="card dark wish" href="#mission"><p>“필라델피아 교회의 작은 헌신이<br>대한민국을 살렸듯,<br>이제 우리가 콩고의 내일을 짓습니다.”</p><div><b>콩고에 필라델피아 교회를 세울 1여전도회<br>함께 모을 1억 4천만원</b></div>${picture}</a>
       </div></div>`;
@@ -1266,7 +1267,7 @@ const draw = {
       <div class="find2"><input id="duewho" type="search" placeholder="이름 찾기" aria-label="이름 찾기" value="${esc(dueFind)}"><button data-do="dueleft" aria-pressed="${dueLeft}">안 낸 분만</button></div>
       <div id="duebox"></div>${keeper()?'<p class="meta" style="margin:14px 0">낸 만큼 누르면 바로 저장되고 회비 계좌에 더해져요. 한 번 더 누르면 지워져요.</p>':''}</div>`;
   },
-  give() { const l = Object.keys(ACCT).map(payHtml).join(''); return `<div class="wrap narrow">${head('회비와 후원')}<div class="cards">${l || '<section class="card"><p class="empty">아직 계좌를 넣지 않았어요.</p></section>'}${l?`<p class="meta" style="text-align:center">복사한 다음 은행 앱을 열어 보세요. 버튼을 눌러도 바로 돈이 나가지는 않아요.</p>`:''}</div></div>`; },
+  give() { const l = Object.keys(ACCT).map(payHtml).join(''), any = Object.keys(ACCT).some(a => payOf(a).number); return `<div class="wrap narrow">${head('회비와 후원')}<div class="cards">${l}${any?`<p class="meta" style="text-align:center">복사한 다음 은행 앱을 열어 보세요. 버튼을 눌러도 바로 돈이 나가지는 않아요.</p>`:''}</div></div>`; },
   attendance() {
     return `<div class="wrap">${head('주일 출석부','<button class="fill" data-do="roster">명단 붙여넣기</button>')}
       <div class="week"><button data-week="-7">지난주</button><div>${nice(sunday)}<b id="count"></b><span id="forum"></span></div><button data-week="7" ${sunday>=key(lastSunday())?'disabled style="visibility:hidden"':''}>다음 주</button></div>
