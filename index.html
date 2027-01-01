@@ -637,7 +637,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '46a8f3f16a08';
+const VER = '1a203e1bcbab';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -1094,7 +1094,7 @@ async function picUrl(id) { if (!pictures.has(id)) pictures.set(id, URL.createOb
 async function loadShots() {
   for (const b of document.querySelectorAll('[data-shot]')) { const i = b.querySelector('img'), d = b.closest('details'); if (i.src || !(b.closest('summary') || !d || d.open)) continue; try { i.src = await picUrl(b.dataset.shot); } catch (e) { console.warn(e); b.classList.add('off'); b.textContent = '사진을 불러오지 못했어요. 눌러서 다시 보기'; } }
 }
-const noticeHtml = n => n.parts ? bundleRow(n) : `<details data-id="${esc(n.id)}"><summary><span class="meta">${n.pin?'<strong>중요</strong> · ':''}${n.staff?'<strong>임원만</strong> · ':''}${n.kind==='기타'?'':esc(n.kind)+' · '}${n.when ? whenText(n.when) : nice(n.date)}${docs(n).length?` · 파일 ${docs(n).length}개`:''}${n.edited?' · 수정됨':''}</span><b>${esc(n.title)}</b>${n.pin?shots(n):''}</summary>
+const noticeHtml = n => n.parts ? bundleRow(n) : `<details data-id="${esc(n.id)}"><summary><span class="meta">${n.pin?'<strong>중요</strong> · ':''}${n.staff?'<strong>임원만</strong> · ':''}${n.when ? whenText(n.when) : nice(n.date)}${docs(n).length?` · 파일 ${docs(n).length}개`:''}${n.edited?' · 수정됨':''}</span><b>${esc(n.title)}</b>${n.pin?shots(n):''}</summary>
   ${factList(n).length?`<dl class="facts">${factList(n).map(([k,v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}
   ${n.pin?'':shots(n)}${n.body?`<div class="body">${esc(n.body)}</div>`:''}
   ${safe(n.link)?`<div class="acts"><a class="btn fill" href="${esc(n.link)}" target="_blank" rel="noopener">링크 열기</a></div>`:''}
@@ -1225,7 +1225,7 @@ const draw = {
   },
   notices() {
     return `<div class="wrap">${head('공지', staff()?'<button class="fill" data-do="write">공지 쓰기</button>':'')}
-      <div class="filters"><input id="find" type="search" placeholder="지난 공지 찾기" aria-label="지난 공지 찾기" value="${esc(find)}">${chips(['전체',...KINDS],kind,'kind')}</div><div id="list"></div></div>`;
+      <div class="filters"><input id="find" type="search" placeholder="지난 공지 찾기" aria-label="지난 공지 찾기" value="${esc(find)}"></div><div id="list"></div></div>`;
   },
   prayer() {
     const p = nextPrayer();
@@ -1275,8 +1275,8 @@ function drawList() {                          // 찾기 결과만 다시 그리
   const box = $('#list'); if (!box) return;
   if (page() === 'notices') {
     const word = find.trim();       // 정시기도 글은 정시기도 화면에 있으니 '전체'에는 넣지 않고 '기도'를 누르거나 찾을 때만
-    const hit = sorted().filter(n => (kind==='전체' ? word || !n.parts : n.kind===kind) && (n.title+(n.body||'')+(n.parts||[]).map(x => x.name+x.text).join('')).includes(word)).sort((a,b) => !!b.pin-!!a.pin);      // 중요한 공지가 맨 위
-    box.innerHTML = hit.map(noticeHtml).join('') || '<p class="empty">찾는 공지가 없어요. 다른 말로 찾아보세요.</p>';
+    const hit = sorted().filter(n => (word || !n.parts) && (n.title+(n.body||'')+(n.parts||[]).map(x => x.name+x.text).join('')).includes(word)).sort((a,b) => !!b.pin-!!a.pin);      // 중요한 공지가 맨 위
+    box.innerHTML = hit.map(noticeHtml).join('') || `<p class="empty">${find.trim()?'찾는 공지가 없어요. 다른 말로 찾아보세요.':'아직 올린 공지가 없어요.'}</p>`;
   } else {
     const came = data.attend[sunday] || {}, all = data.people.filter(p => !aside(p));
     const hit = data.people.filter(p => (who.trim() || (team==='전체' ? !aside(p) : team==='안 온 분' ? !aside(p) && !/[123]/.test(came[p.id]||'') : p.team===team)) && p.name.includes(who.trim())), by = new Map();
@@ -1332,7 +1332,6 @@ const forms = {
     <label>내용<textarea id="f-body" name="body">${esc(v.body||'')}</textarea></label>
     <label class="check"><input id="f-pin" type="checkbox" name="pin" ${v.pin?'checked':''}>중요한 공지로 맨 위에 보이기</label>
     <details class="more" ${v.when||v.place||v.fee||v.link||v.staff?'open':''}><summary>더 적기 (일시, 장소, 링크, 파일)</summary><div>
-    <label>종류<select id="f-kind" name="kind">${KINDS.map(k => `<option ${k===v.kind?'selected':''}>${k}</option>`).join('')}</select></label>
     <div class="two"><label>일시<input id="f-when" type="datetime-local" name="when" value="${esc(v.when||'')}"></label><label>장소<input id="f-place" name="place" maxlength="40" value="${esc(v.place||'')}"></label></div>
     <label>회비<input id="f-fee" name="fee" maxlength="30" placeholder="예: 15,000원" value="${esc(v.fee||'')}"></label>
     <label>영상·신청서 링크<input id="f-link" type="url" name="link" pattern="https://.*" placeholder="https:// 로 시작하는 주소" value="${esc(v.link||'')}"></label>
@@ -1423,7 +1422,7 @@ $('#dlg').addEventListener('submit', e => {
   e.preventDefault(); if (busy) return toast('파일을 넣는 중이에요. 잠시만 기다려 주세요.');
   const v = values(e.target), type = e.target.dataset.type;
   if (type === 'notice') {
-    const text = {title:v.title.trim(), body:v.body.trim(), kind:v.kind, pin:v.pin, staff:v.staff, when:v.when, place:v.place.trim(), fee:v.fee.trim(), files:v.files||[], link:v.link.trim()};
+    const text = {title:v.title.trim(), body:v.body.trim(), kind:data.notices.find(n => n.id === v.id)?.kind || '공지', pin:v.pin, staff:v.staff, when:v.when, place:v.place.trim(), fee:v.fee.trim(), files:v.files||[], link:v.link.trim()};
     if (!text.title) return toast('제목을 적어 주세요.'); if (!text.body && !text.files.length) return toast('사진을 올리거나 내용을 적어 주세요.');
     const old = data.notices.find(n => n.id === v.id);
     old ? Object.assign(old, text, {edited:true}) : data.notices.unshift({id:newId(), date:key(new Date()), ...text});
@@ -1609,7 +1608,7 @@ document.addEventListener('click', e => {
     close: () => { clear(); $('#dlg').close(); },
     del: () => { const old = data.notices; data.notices = old.filter(x => x !== n); save(); show(); toast('공지를 지웠어요.', () => { data.notices = old; save(); show(); }); },
     copy: () => {
-      const text = `[${n.kind==="기타"?"공지":n.kind}] ${n.title}\n${factList(n).map(([k,v]) => `${k}: ${v}\n`).join('')}${n.files?.length?`파일 ${n.files.length}개\n`:''}자세한 내용은 예수사랑교회 1여전도회 앱에서 확인해 주세요.\n${LINK}`;
+      const text = `[공지] ${n.title}\n${factList(n).map(([k,v]) => `${k}: ${v}\n`).join('')}${n.files?.length?`파일 ${n.files.length}개\n`:''}자세한 내용은 예수사랑교회 1여전도회 앱에서 확인해 주세요.\n${LINK}`;
       copyText(text, n.staff);
     }
   }[d.do]; act?.();
