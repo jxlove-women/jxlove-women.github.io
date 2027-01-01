@@ -277,7 +277,7 @@ form[data-type=notice] .row .fill{background:#6b4a7c;border:1px solid #b08d4f}
 .home .pins summary{display:flex;flex-direction:column;justify-content:center;min-height:110px;padding:18px 0}.home .pins summary b,.home .mid>.none b{font-size:20px;line-height:1.4;font-weight:600;letter-spacing:-.045em}.home .mid>.none{min-height:112px;display:flex}
 .campnext>*{display:block}.campnext b{font-size:26px;line-height:1.4;font-weight:600;letter-spacing:-.04em;margin:4px 0}.campnext p{white-space:pre-line;margin-top:10px}.campnext button{margin-top:16px}
 .two-b{display:flex;flex-direction:column;gap:8px;align-items:stretch}
-.next .two-b{padding-top:20px}
+.next .two-b{padding-top:30px}
 
 /* 들어오기와 설정 */
 .out nav{display:none}.gate{max-width:440px;margin:auto;padding:calc(var(--w)*.2) 20px 40px}.motto2{text-align:center;margin-bottom:34px}.motto2 p{color:var(--hot);font-size:15px;font-weight:500;margin-bottom:.8em}.motto2 h2{font:600 26px/1.5 var(--serif);letter-spacing:-.05em}
@@ -589,7 +589,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '2c8777c68e23';
+const VER = 'e5385910e87d';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -621,7 +621,7 @@ async function getFile(id) {
 /* ===== 4. 화면 그리기 ===== */
 const LINK = location.origin + location.pathname;
 const pages = {today:'오늘', notices:'공지', camp:'현장캠프', help:'헌신', attendance:'출석'};
-const more = {prayer:'today', family:'today', word:'prayer', mission:'today', bundle:'notices', post:'today', month:'notices', money:'today', dues:'money', give:'today', video:'today', gallery:'today', setup:'today'};     // 안쪽 화면과 돌아갈 곳
+const more = {prayer:'today', family:'today', word:'prayer', mission:'today', bundle:'notices', post:'today', month:'today', money:'today', dues:'money', give:'today', video:'today', gallery:'today', setup:'today'};     // 안쪽 화면과 돌아갈 곳
 const STAFF = ['attendance','post','money','dues'], GOAL = 140000000;
 const page = () => { const h = location.hash.slice(1).split('/')[0]; return (pages[h] || more[h]) && (!STAFF.includes(h) || staff() || (h === 'post' && poster())) ? h : 'today'; };
 const won = n => Number(n).toLocaleString('ko-KR') + '원';
@@ -698,12 +698,10 @@ const timeOf = x => {           // "밤 9시 30분"이나 "21:30"에서 시간�
 };
 const worship = day => [[homeItem(),homeZoom()],[engItem(),engZoom()]].filter(([x]) => timeOf(x) && daysOf(x.when).has(day)).map(([x,zoom]) => ({name:x.title, time:timeOf(x), i:-1, home:true, zoom})).reduce((l,x) => { const y = l.find(y => y.time === x.time); y ? Object.assign(y, {name:y.name+', '+x.name, also:x}) : l.push(x); return l; }, []);      // 토요일처럼 같은 시간이면 한 칸에 함께
 const weekly = k => { const w = toDate(k).getDay(); return regs().filter(x => daysOf(x.when).has(w)).map(x => ({title:x.title.replace(/ *\(.*요일.*\)| *\(.*주일.*\)/,''), when:x.when, place:x.place, note:safe(x.note)?'':x.note, date:k, week:true})); };   // "매주 화요일"이라고 적힌 일정을 그 요일마다
-const monthLine = () => { const e = nextStar(); return e ? `다음 중요 행사: ${dayName(e.date)} ${esc(e.title)}` : '한 달 행사를 미리 볼 수 있어요'; };
 const events = () => [...data.events.map(e => ({...e, own:true})),
   ...sorted().filter(n => !n.parts && n.when).map(n => ({title:n.title, date:n.when.slice(0,10), time:n.when.slice(11,16), place:n.place, star:n.pin, staff:n.staff})),
   ...(data.camp?.date ? [{title:'현장캠프', ...data.camp, star:true, camp:true}] : []),
   ...data.helps.filter(h => h.date).map(h => ({title:h.what, date:h.date, time:h.time, place:h.place, note:h.note}))].sort((a,b) => (a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
-const nextStar = () => events().find(e => e.star && e.date >= key(new Date()));
 const eventRow = (e, i) => `<div class="ev${e.star?' star':''}${e.date<key(new Date())?' past':''}" data-date="${e.date}"><span class="d">${i ? `<b>${String(i).padStart(2,'0')}</b>` : `<b>${toDate(e.date).getDate()}<small>일</small></b>(${DAYS[toDate(e.date).getDay()]})`}</span><div>${e.star||e.staff?`<span class="meta">${[e.star?'중요':'',e.staff?'임원만':''].filter(Boolean).join(' · ')}</span>`:''}<b>${esc(e.title)}</b><span>${[e.week?esc(e.when):e.time?clock(e.time):'', esc(e.place||'')].filter(Boolean).join(', ')}</span>${e.note?`<span class="meta">${esc(e.note)}</span>`:''}</div>${staff()&&(e.own||e.camp)?`<button ${e.camp?'data-do="camp"':`data-do="event" data-ev="${esc(e.id)}"`}>고치기</button>`:''}</div>`;
 // 현장캠프: 이름에 "캠프"가 들어간 행사도 함께 모아요
 const camps = () => { const l = events().filter(e => /캠프/.test(e.title) && e.date >= key(new Date())), c = camp(); return l.length || !c.place ? l : [{title:'현장캠프', ...c, camp:true}]; };
@@ -1069,31 +1067,29 @@ const wordCards = () => `<section class="card lift words">${data.sermon.items.ma
 let moreOpen = false;
 const rare = x => ['reading',...NEWS].includes(x.id) && !(x.text && isOn(slot(),x.id));
 const itemRow = x => `<div><label><span>${esc(x.name)}${x.text&&data.fresh?.[x.id]?'<em>새 글</em>':''}<small>${x.text?esc(x.text.replace(/\s+/g,' ')):'비어 있어서 올라가지 않아요'}</small></span><input type="checkbox" data-item="${esc(x.id)}" ${x.text&&isOn(slot(),x.id)?'checked':''} ${x.text?'':'disabled'}></label>${x.act?`<button data-do="${x.act}" data-fixed="${esc(x.id)}" aria-label="${esc(x.name)} ${x.text?'고치기':'쓰기'}">${x.text?'고치기':'쓰기'}</button>`:''}</div>`;
-// 정시기도와 가정예배에서 함께 읽는 글: 주일 말씀, 언약기도, 기도 내용
+// 정시기도에서 함께 읽는 글: 주일 말씀, 언약기도, 기도 내용. 가정예배는 매주 주제가 달라서 일정만 보여요
 const readings = () => `<div class="top"><h2>주일 말씀 <small class="days">${short(data.sermon.date)}</small></h2>${sermonBtn()}</div><div class="cards">${wordCards()}</div>
       ${prayCard()}`;
 const homeRow = (x, zoom, same) => `<li>${timeOf(x)?`<time>${timeOf(x)}</time>`:'<span class="meta">시간 미정</span>'}<span>${esc(x.title)}<br><span class="meta">${dayList([...daysOf(x.when)])}</span></span><span class="two-b">${same||zoom?zoomBtn({home:true, i:-1, zoom},'Zoom'):''}${staff()?`<button data-do="regular" ${x.id?`data-reg="${esc(x.id)}"`:`data-home="${ENG.test(x.title)?2:1}"`} aria-label="${esc(x.title)} 고치기">고치기</button>`:''}</span></li>`;
 const draw = {
   setup: () => setupHtml(),
   today() {
-    const p = nextPrayer(), t = p.time ? half(p.time) : null, pins = sorted().filter(n => n.pin).slice(0,3), soon = sorted().filter(n => !n.parts && !pins.includes(n) && n.when && n.when.slice(0,10) >= key(new Date())).sort((a,b) => a.when.localeCompare(b.when)).slice(0,3);
+    const p = nextPrayer(), t = p.time ? half(p.time) : null;
     const at = move(new Date(), p.ahead || 0);      // 크게 보이는 기도의 날짜
     const times = data.prayers.filter(x => x.time && !x.hidden).sort((a,b) => a.time.localeCompare(b.time)).map(x => `${half(x.time).ap}\u00a0${half(x.time).t}`).join(', ');
     return `<div class="motto"><p>2027년</p><h2>그리스도의 부활을<br>온 세상에 증거하는<br>매력적인 그리스도인</h2><p class="vow">하나님을 쉬지 않게 하는<br>기도를 행동으로 보여주는<br>개인복음화로 인생개혁하는 1여전도회</p></div>
     <div class="wrap"><div class="cards">
       <section class="card lift"><span class="when">${short(key(at))} ${DAYS[at.getDay()]}요일</span><div class="next"><div><span class="meta" style="font-size:15px">${p.ahead===1?'내일 ':p.ahead?DAYS[at.getDay()]+'요일 ':''}${esc(p.home?p.name:pname(p.name,p.time))}</span>${t?`<span class="big">${t.t}</span>`:''}<span class="now">${p.text}</span>${lead()&&!p.tomorrow&&!p.home?`<span class="meta" style="display:block">오늘 진행 ${esc(lead())}</span>`:''}</div>${p.also?.zoom?`<div class="two-b">${zoomBtn(p,'가정예배 Zoom')}${zoomBtn(p.also,'영어예배 Zoom')}</div>`:p.home&&!HOMESAME&&!p.zoom?'':zoomBtn(p,'Zoom')}</div></section>
       ${poster()?`<div class="staffbar"><a class="btn fill" href="#post">정시기도 글 올리기</a>${staff()?'<button data-do="urgent">급한 알림 띄우기</button>':''}</div>`:''}
-      <div class="tiles">${[               // 순서는 정해 주신 대로: 왼쪽 정시기도, 오른쪽 가정예배, 중요한 공지, 월별 일정, 회계, 헌신, 갤러리
+      <div class="tiles">${[               // 순서는 정해 주신 대로: 왼쪽 정시기도, 오른쪽 가정예배, 월별 일정, 회계, 헌신, 갤러리
         tint('pray', tile('', '정시기도', dayList(prayDays()), '', times || '시간 미정', '#prayer')),
         tint('home', tile('', '가정예배', dayList([...daysOf(homeItem().when)]) || homeItem().when || '요일 미정', '', homeTime() ? `${half(homeTime()).ap}\u00a0${half(homeTime()).t}` : '시간 미정', '#family')),
-        `<div class="mid">${pins.length?`<div class="top first"><h2>중요한 공지</h2><a class="btn" href="#notices">모두 보기</a></div><div class="pins">${pins.map(noticeHtml).join('')}</div>`:`<a class="card go none" href="#notices"><span><b>중요한 공지</b><span class="meta">지금은 없어요</span></span>${ARROW}</a>`}</div>`,
         tint('month', tile('', '월별 일정', '', '', '', '#month')),
         ...(['dues','gift'].some(a => payOf(a).number) ? [tint('give', tile('회비와 후원', '돈 보내기', '계좌번호 복사', '', '', '#give'))] : []),
         ...(staff() && data.money ? [tint('money', tile('', '회계', '임원만 보여요', '', '', '#money'))] : []),
         ...helps().filter(h => !teach(h)).slice(0,2).map((h,i) => tint(i ? 'tea' : 'clean', tile(h.date ? helpWhen(h) : '헌신', h.what, helpCount(h), joinBtn(h)))),
         tint('photo', galleryTile()),
         tint('video', tile('', '영상', '', '', '', '#video'))].join('')}</div>
-      ${soon.length?`<div class="top"><h2>다가오는 일정</h2></div>${soon.map(noticeHtml).join('')}`:''}
       <a class="card dark wish" href="#mission"><p>“필라델피아 교회의 작은 헌신이<br>대한민국을 살렸듯,<br>이제 우리가 콩고의 내일을 짓습니다.”</p><div><b>콩고에 필라델피아 교회를 세울 1여전도회<br>함께 모을 1억 4천만원</b></div>${picture}</a>
       </div></div>`;
   },
@@ -1143,7 +1139,7 @@ const draw = {
       <section class="card cal">${[...DAYS].map(d => `<i>${d}</i>`).join('')}${'<span></span>'.repeat(m.getDay())}${Array.from({length:days},(_,i) => cell(i+1)).join('')}</section>
       <div class="top" id="dayhead"><h2>${day?nice(day):'이 달의 행사'}</h2>${day?'<button data-day="">이 달 행사 보기</button>':''}</div>
       <section class="card evs">${rows.map((e,i) => eventRow(e, day ? i+1 : 0)).join('') || `<p class="empty">${day?'이 날은 일정이 없어요.':'이 달에는 아직 넣은 행사가 없어요. 날짜를 누르면 그날 일정을 볼 수 있어요.'}</p>`}</section>
-      ${regs().length?`<div class="top"><h2>매주 있는 일정</h2></div><section class="card reg">${regRows()}</section>`:''}</div>`;
+      ${regs().length||staff()?`<div class="top"><h2>매주 있는 일정</h2>${staff()?'<button data-do="regular">일정 추가</button>':''}</div><section class="card reg">${regRows(true)||'<p class="empty">아직 없어요.</p>'}</section>`:''}</div>`;
   },
   money() {
     if (!data.money) return `<div class="wrap narrow">${head('회계')}<section class="card"><p class="empty">회계를 아직 준비하고 있어요.</p></section></div>`;
@@ -1169,8 +1165,6 @@ const draw = {
   },
   notices() {
     return `<div class="wrap">${head('공지', staff()?'<button class="fill" data-do="write">공지 쓰기</button>':'')}
-      <a class="card go" href="#month" style="margin-bottom:28px"><span><b>월별 일정</b><span class="meta">${monthLine()}</span></span>${ARROW}</a>
-      ${regs().length||staff()?`<div class="top" style="margin-top:0"><h2>정기 일정</h2>${staff()?'<button data-do="regular">일정 추가</button>':''}</div><section class="card reg">${regRows(true)||'<p class="empty">아직 없어요.</p>'}</section><div class="top"><h2>올라온 공지</h2></div>`:''}
       <div class="filters"><input id="find" type="search" placeholder="지난 공지 찾기" aria-label="지난 공지 찾기" value="${esc(find)}">${chips(['전체',...KINDS],kind,'kind')}</div><div id="list"></div></div>`;
   },
   prayer() {
@@ -1178,13 +1172,10 @@ const draw = {
     return `<div class="wrap">${head('정시기도')}<div class="top" style="margin-top:0"><h2>기도 시간 <small class="days">${dayList(prayDays())}</small></h2>${staff()?'<button data-do="times">요일·시간 고치기</button>':''}</div>
       <ul class="times">${data.prayers.map((x,i) => x.hidden ? '' : `<li>${x.time?`<time>${esc(x.time)}</time>`:'<span class="meta">시간 미정</span>'}<span>${esc(pname(x.name,x.time))}${i===p.i?`<br><span class="now">${p.left<=0?'지금':'다음 기도'}</span>`:''}</span>${zoomBtn(x,'Zoom')}</li>`).join('')}</ul>
       ${readings()}
-      <div class="top"><h2>올라온 파일</h2>${staff()?'<button class="fill" data-do="upload">파일 올리기</button>':''}</div>
-      <ul class="files">${sorted().flatMap(n => (n.files||[]).map(x => fileRow(x, n.title+' · '+nice(n.date), getBtn(x)))).join('') || '<p class="empty" style="padding:4px">아직 올라온 파일이 없어요.</p>'}</ul>
       <a class="card go" style="margin-top:26px" href="https://www.jxlovechurch.com/" target="_blank" rel="noopener"><b>예수사랑교회 홈페이지</b>${ARROW}</a></div>`;
   },
   family() {
-    return `<div class="wrap">${head('가정예배')}<ul class="times">${homeRow(homeItem(), homeZoom(), HOMESAME)}${homeRow(engItem(), engZoom())}</ul>
-      ${readings()}</div>`;
+    return `<div class="wrap">${head('가정예배')}<ul class="times">${homeRow(homeItem(), homeZoom(), HOMESAME)}${homeRow(engItem(), engZoom())}</ul></div>`;
   },
   camp() {
     const l = camps(), e = l[0], left = e?.date ? Math.round((toDate(e.date)-toDate(key(new Date())))/864e5) : 0;
@@ -1223,7 +1214,7 @@ function drawList() {                          // 찾기 결과만 다시 그리
   const box = $('#list'); if (!box) return;
   if (page() === 'notices') {
     const word = find.trim();       // 정시기도 글은 정시기도 화면에 있으니 '전체'에는 넣지 않고 '기도'를 누르거나 찾을 때만
-    const hit = sorted().filter(n => (kind==='전체' ? word || !n.parts : n.kind===kind) && (n.title+(n.body||'')+(n.parts||[]).map(x => x.name+x.text).join('')).includes(word));
+    const hit = sorted().filter(n => (kind==='전체' ? word || !n.parts : n.kind===kind) && (n.title+(n.body||'')+(n.parts||[]).map(x => x.name+x.text).join('')).includes(word)).sort((a,b) => !!b.pin-!!a.pin);      // 중요한 공지가 맨 위
     box.innerHTML = hit.map(noticeHtml).join('') || '<p class="empty">찾는 공지가 없어요. 다른 말로 찾아보세요.</p>';
   } else {
     const came = data.attend[sunday] || {}, all = data.people.filter(p => !aside(p));
@@ -1279,7 +1270,7 @@ const forms = {
     <label>제목<input id="f-title" name="title" required maxlength="60" value="${esc(v.title||'')}"></label>
     <div><b class="lab">사진 (있으면 내용은 비워도 돼요)</b><label class="btn addpic">사진 올리기<input id="f-pic" class="sr" type="file" accept="image/*" multiple></label><ul class="files" id="picked">${picked(v.files)}</ul></div>
     <label>내용<textarea id="f-body" name="body">${esc(v.body||'')}</textarea></label>
-    <label class="check"><input id="f-pin" type="checkbox" name="pin" ${v.pin?'checked':''}>중요한 공지로 첫 화면에 보이기</label>
+    <label class="check"><input id="f-pin" type="checkbox" name="pin" ${v.pin?'checked':''}>중요한 공지로 맨 위에 보이기</label>
     <details class="more" ${v.when||v.place||v.fee||v.link||v.staff?'open':''}><summary>더 적기 (일시, 장소, 링크, 파일)</summary><div>
     <label>종류<select id="f-kind" name="kind">${KINDS.map(k => `<option ${k===v.kind?'selected':''}>${k}</option>`).join('')}</select></label>
     <div class="two"><label>일시<input id="f-when" type="datetime-local" name="when" value="${esc(v.when||'')}"></label><label>장소<input id="f-place" name="place" maxlength="40" value="${esc(v.place||'')}"></label></div>
@@ -1309,7 +1300,7 @@ const forms = {
   sermon: v => `<h2>주일 말씀과 언약기도</h2><label>주일 날짜<input id="f-sd" type="date" name="date" required value="${esc(v.date||'')}"></label>
     ${[0,1,2].map(i => `<fieldset><label>${i+1}부 제목<input id="f-st${i}" name="t${i}" maxlength="80" value="${esc(v['t'+i]||'')}"></label><label>${i+1}부 성경 구절<input id="f-sr${i}" name="r${i}" maxlength="30" placeholder="예: 출 26:15-30" value="${esc(v['r'+i]||'')}"></label><label>${i+1}부 언약기도<textarea id="f-sp${i}" name="p${i}" placeholder="없으면 비워 두세요">${esc(v['p'+i]||'')}</textarea></label></fieldset>`).join('')}
     <div class="two">${[[0,'오전'],[2,'오후']].map(([k,n]) => `<label>${n}에 올릴 언약기도<select id="f-so${k}" name="of${k}">${[0,1,2].map(i => `<option value="${i}" ${i==v['of'+k]?'selected':''}>${i+1}부</option>`).join('')}</select></label>`).join('')}</div>`,
-  camp: v => `<h2>현장캠프</h2><p class="meta">첫 화면에 모두에게 보여요. 아직 모르면 비워 두세요.</p><div class="two"><label>날짜<input id="f-cd" type="date" name="date" value="${esc(v.date||'')}"></label><label>시간<input id="f-ct" type="time" name="time" value="${esc(v.time||'')}"></label></div>
+  camp: v => `<h2>현장캠프</h2><p class="meta">현장캠프 화면에 모두에게 보여요. 아직 모르면 비워 두세요.</p><div class="two"><label>날짜<input id="f-cd" type="date" name="date" value="${esc(v.date||'')}"></label><label>시간<input id="f-ct" type="time" name="time" value="${esc(v.time||'')}"></label></div>
     <label>장소<input id="f-cp" name="place" maxlength="60" value="${esc(v.place||'')}"></label><label>전할 말 (선택)<input id="f-cn" name="note" maxlength="100" value="${esc(v.note||'')}"></label>`,
   regular: v => `<h2>정기 일정 ${v.id?'고치기':'추가'}</h2><label>일정 이름<input id="f-rt" name="title" required maxlength="40" value="${esc(v.title||'')}"></label><label>언제<input id="f-rw" name="when" maxlength="40" placeholder="예: 매주 월요일 저녁 7시" value="${esc(v.when||'')}"></label><p class="meta">"화요일"이나 "월·수·금"처럼 요일을 적으면 월별 일정의 그 요일마다 저절로 들어가요.</p>
     <label>어디서<input id="f-rp" name="place" maxlength="60" value="${esc(v.place||'')}"></label>${HOME.test(v.title||'')||ENG.test(v.title||'')?`<label>줌 주소${HOMESAME&&!ENG.test(v.title)?' (비워 두면 오후 정시기도와 같은 줌)':''}<input id="f-rn" name="note" type="url" maxlength="100" placeholder="https://" value="${esc(safe(v.note)?v.note:'')}"></label>`:`<label>전할 말 (선택)<input id="f-rn" name="note" maxlength="100" value="${esc(v.note||'')}"></label>`}${v.id?'<button type="button" data-do="regulardel">이 일정 지우기</button>':''}`,
