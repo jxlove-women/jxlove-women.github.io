@@ -596,7 +596,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '6e0f438479cc';
+const VER = '6478de0f92e5';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false;
 async function fresh() {
@@ -706,11 +706,9 @@ const timeOf = x => {           // "밤 9시 30분"이나 "21:30"에서 시간�
 const worship = day => [[homeItem(),homeZoom()],[engItem(),engZoom()]].filter(([x]) => timeOf(x) && daysOf(x.when).has(day)).map(([x,zoom]) => ({name:x.title, time:timeOf(x), i:-1, home:true, zoom})).reduce((l,x) => { const y = l.find(y => y.time === x.time); y ? Object.assign(y, {name:y.name+', '+x.name, also:x}) : l.push(x); return l; }, []);      // 토요일처럼 같은 시간이면 한 칸에 함께
 const weekly = k => { const w = toDate(k).getDay(); return regs().filter(x => daysOf(x.when).has(w)).map(x => ({title:x.title.replace(/ *\(.*요일.*\)| *\(.*주일.*\)/,''), when:x.when, place:x.place, note:safe(x.note)?'':x.note, date:k, week:true})); };   // "매주 화요일"이라고 적힌 일정을 그 요일마다
 const events = () => [...data.events.map(e => ({...e, own:true})),
-  ...sorted().filter(n => !n.parts && n.when).map(n => ({title:n.title, date:n.when.slice(0,10), time:n.when.slice(11,16), place:n.place, star:n.pin, staff:n.staff})),
+  ...sorted().filter(n => !n.parts && n.when).map(n => ({title:n.title, date:n.when.slice(0,10), time:n.when.slice(11,16), place:n.place, star:n.pin, staff:n.staff, post:true})),
   ...(data.camp?.date ? [{title:'현장캠프', ...data.camp, star:true, camp:true}] : []),
   ...data.helps.filter(h => h.date).map(h => ({title:h.what, date:h.date, time:h.time, place:h.place, note:h.note}))].sort((a,b) => (a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
-const nextStar = () => events().find(e => e.star && e.date >= key(new Date()));
-const monthLine = () => { const e = nextStar(); return e ? `다음 중요 행사: ${dayName(e.date)} ${esc(e.title)}` : '한 달 행사를 미리 볼 수 있어요'; };
 // 2027년 1월 2일 아침까지 올린 공지는 모두 하단 공지에. 그 뒤에 중요하다고 표시해 올린 것은 메인의 중요한 공지에만 (서로 겹치지 않게)
 const onMain = n => !!n.pin && !(n.at && n.at < '2027-01-01T22:15');
 const eventRow = (e, i) => `<div class="ev${e.star?' star':''}${e.date<key(new Date())?' past':''}" data-date="${e.date}"><span class="d">${i ? `<b>${String(i).padStart(2,'0')}</b>` : `<b>${toDate(e.date).getDate()}<small>일</small></b>(${DAYS[toDate(e.date).getDay()]})`}</span><div>${e.star||e.staff?`<span class="meta">${[e.star?'중요':'',e.staff?'임원만':''].filter(Boolean).join(' · ')}</span>`:''}<b>${esc(e.title)}</b><span>${[e.week?esc(e.when):e.time?clock(e.time):'', esc(e.place||'')].filter(Boolean).join(', ')}</span>${e.note?`<span class="meta">${esc(e.note)}</span>`:''}</div>${staff()&&(e.own||e.camp)?`<button ${e.camp?'data-do="camp"':`data-do="event" data-ev="${esc(e.id)}"`}>고치기</button>`:''}</div>`;
@@ -1157,13 +1155,13 @@ const draw = {
     const now = new Date(), m = new Date(now.getFullYear(), now.getMonth()+monthAt, 1), k = key(m).slice(0,7), list = events().filter(e => e.date.startsWith(k)), days = new Date(m.getFullYear(), m.getMonth()+1, 0).getDate();
     const on = x => [...list.filter(e => e.date === x), ...weekly(x)];
     const cell = d => { const x = k+'-'+String(d).padStart(2,'0'), es = on(x); return `<button class="${x===key(now)?'now':''}" data-day="${x}" aria-pressed="${x===dayAt}" aria-label="${d}일 ${esc(es.map(e => e.title).join(', ')||'일정 없음')}"><b>${d}</b>${es.slice(0,3).map(e => `<small class="${e.star?'star':e.week?'':'has'}">${esc(e.title.replace(/ *\(.*?\) */g,''))}</small>`).join('')}${es.length>3?`<small>+${es.length-3}</small>`:''}</button>`; };
-    const day = dayAt.startsWith(k) ? dayAt : '', rows = day ? on(day) : list;
+    const day = dayAt.startsWith(k) ? dayAt : '', rows = day ? on(day) : list.filter(e => !e.post);      // 공지로 올린 것은 달력 칸에만 표시하고, 아래 목록에는 되풀이하지 않아요
     return `<div class="wrap narrow">${head('월별 일정', staff()?'<button class="fill" data-do="event">행사 넣기</button>':'')}
       <div class="week"><button data-month="-1">지난달</button><div><b>${m.getFullYear()===now.getFullYear()?'':m.getFullYear()+'년 '}${m.getMonth()+1}월</b></div><button data-month="1">다음 달</button></div>
       <section class="card cal">${[...DAYS].map(d => `<i>${d}</i>`).join('')}${'<span></span>'.repeat(m.getDay())}${Array.from({length:days},(_,i) => cell(i+1)).join('')}</section>
       <div class="top" id="dayhead"><h2>${day?nice(day):'이 달의 행사'}</h2>${day?'<button data-day="">이 달 행사 보기</button>':''}</div>
       <section class="card evs">${rows.map((e,i) => eventRow(e, day ? i+1 : 0)).join('') || `<p class="empty">${day?'이 날은 일정이 없어요.':'이 달에는 아직 넣은 행사가 없어요. 날짜를 누르면 그날 일정을 볼 수 있어요.'}</p>`}</section>
-      ${regs().length?`<div class="top"><h2>매주 있는 일정</h2></div><section class="card reg">${regRows()}</section>`:''}</div>`;
+      ${regs().length||staff()?`<div class="top"><h2>고정 일정</h2>${staff()?'<button data-do="regular">고정 일정 추가</button>':''}</div><section class="card reg">${regRows(true)||'<p class="empty">아직 없어요.</p>'}</section>`:''}</div>`;
   },
   money() {
     if (!data.money) return `<div class="wrap narrow">${head('회계')}<section class="card"><p class="empty">회계를 아직 준비하고 있어요.</p></section></div>`;
@@ -1189,8 +1187,6 @@ const draw = {
   },
   notices() {
     return `<div class="wrap">${head('공지', staff()?'<button class="fill" data-do="write">공지 쓰기</button>':'')}
-      <a class="card go" href="#month" style="margin-bottom:28px"><span><b>월별 일정</b><span class="meta">${monthLine()}</span></span>${ARROW}</a>
-      ${regs().length||staff()?`<div class="top" style="margin-top:0"><h2>정기 일정</h2>${staff()?'<button data-do="regular">일정 추가</button>':''}</div><section class="card reg">${regRows(true)||'<p class="empty">아직 없어요.</p>'}</section><div class="top"><h2>올라온 공지</h2></div>`:''}
       <div class="filters"><input id="find" type="search" placeholder="지난 공지 찾기" aria-label="지난 공지 찾기" value="${esc(find)}">${chips(['전체',...KINDS],kind,'kind')}</div><div id="list"></div></div>`;
   },
   pins() {
@@ -1332,7 +1328,7 @@ const forms = {
     <div class="two">${[[0,'오전'],[2,'오후']].map(([k,n]) => `<label>${n}에 올릴 언약기도<select id="f-so${k}" name="of${k}">${[0,1,2].map(i => `<option value="${i}" ${i==v['of'+k]?'selected':''}>${i+1}부</option>`).join('')}</select></label>`).join('')}</div>`,
   camp: v => `<h2>현장캠프</h2><p class="meta">현장캠프 화면에 모두에게 보여요. 아직 모르면 비워 두세요.</p><div class="two"><label>날짜<input id="f-cd" type="date" name="date" value="${esc(v.date||'')}"></label><label>시간<input id="f-ct" type="time" name="time" value="${esc(v.time||'')}"></label></div>
     <label>장소<input id="f-cp" name="place" maxlength="60" value="${esc(v.place||'')}"></label><label>전할 말 (선택)<textarea id="f-cn" name="note" class="short" maxlength="${NOTE()}">${esc(v.note||'')}</textarea></label>`,
-  regular: v => `<h2>정기 일정 ${v.id?'고치기':'추가'}</h2><label>일정 이름<input id="f-rt" name="title" required maxlength="40" value="${esc(v.title||'')}"></label><label>언제<input id="f-rw" name="when" maxlength="40" placeholder="예: 매주 월요일 저녁 7시" value="${esc(v.when||'')}"></label><p class="meta">"화요일"이나 "월·수·금"처럼 요일을 적으면 월별 일정의 그 요일마다 저절로 들어가요.</p>
+  regular: v => `<h2>고정 일정 ${v.id?'고치기':'추가'}</h2><label>일정 이름<input id="f-rt" name="title" required maxlength="40" value="${esc(v.title||'')}"></label><label>언제<input id="f-rw" name="when" maxlength="40" placeholder="예: 매주 월요일 저녁 7시" value="${esc(v.when||'')}"></label><p class="meta">"화요일"이나 "월·수·금"처럼 요일을 적으면 월별 일정의 그 요일마다 저절로 들어가요.</p>
     <label>어디서<input id="f-rp" name="place" maxlength="60" value="${esc(v.place||'')}"></label>${HOME.test(v.title||'')||ENG.test(v.title||'')?`<label>줌 주소${HOMESAME&&!ENG.test(v.title)?' (비워 두면 오후 정시기도와 같은 줌)':''}<input id="f-rn" name="note" type="url" maxlength="100" placeholder="https://" value="${esc(safe(v.note)?v.note:'')}"></label>`:`<label>전할 말 (선택)<textarea id="f-rn" name="note" class="short" maxlength="${NOTE()}">${esc(v.note||'')}</textarea></label>`}${v.id?'<button type="button" data-do="regulardel">이 일정 지우기</button>':''}`,
   camped: v => `<h2>영접한 사람</h2><p class="meta">${nice(v.date)} 캠프. 임원과 팀장만 볼 수 있어요.</p><input type="hidden" name="date" value="${esc(v.date)}"><label>이름<input id="f-pn" name="name" required maxlength="30" value="${esc(v.name||'')}"></label>
     <label>내용 (선택)<textarea id="f-pm" name="memo" class="short" maxlength="500" placeholder="예: 만난 곳, 기도 제목, 연락할 사람">${esc(v.memo||'')}</textarea></label><label class="check"><input id="f-pj" type="checkbox" name="joined" ${v.joined?'checked':''}>새가족반에 등록했어요</label><label class="check"><input id="f-pw" type="checkbox" name="worship" ${v.worship?'checked':''}>예배에 참석했어요</label>${v.id?'<button type="button" data-do="campeddel">이 기록 지우기</button>':''}`,
