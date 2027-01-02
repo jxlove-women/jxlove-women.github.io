@@ -175,7 +175,7 @@ ${open1(c)?`<h3>함께 가는 분 ${head(c)}명</h3><p class="over">팀 멤버�
 ${c.men.some(m=>!yes(m))?`<h3>계속 만날 분</h3>${c.men.filter(m=>!yes(m)).map(m=>prow(m,c)).join('')}`:''}
 ${met2(c).length?`<h3>다시 만난 분 ${met2(c).length}명</h3>${met2(c).map(x=>prow(x.m,x.c)).join('')}`:''}
 <h3>캠프 내용</h3><p class="txt">${E(c.text)||'적은 내용이 없어요.'}</p>${pics(c)}
-<h3>목사님 답글</h3>${c.says.map(t=>`<p class="say txt">${E(t)}</p>`).join('')||'<p class="s">아직 답글이 없어요.</p>'}${role==='pastor'?`<form id="reply"><label for="say">답글 쓰기</label><textarea id="say" required maxlength="500"></textarea><button class="fill">답글 올리기</button></form>`:''}`}${may(c)?`<div class="seg" style="margin-top:28px"><button class="line" data-edit="${c.id}">고치기</button><button class="line" data-erase="${c.id}">${sure===true?'정말 지울까요?':'지우기'}</button></div>`:''}${note?`<p role="alert">${E(note)}</p>`:''}</div>`};
+<h3>담임목사님 답글</h3>${c.says.map(t=>`<p class="say txt">${E(t)}</p>`).join('')||'<p class="s">아직 답글이 없어요.</p>'}${role==='pastor'?`<form id="reply"><label for="say">답글 쓰기</label><textarea id="say" required maxlength="500"></textarea><button class="fill">답글 올리기</button></form>`:''}`}${may(c)?`<div class="seg" style="margin-top:28px"><button class="line" data-edit="${c.id}">고치기</button><button class="line" data-erase="${c.id}">${sure===true?'정말 지울까요?':'지우기'}</button></div>`:''}${note?`<p role="alert">${E(note)}</p>`:''}</div>`};
 const areas=()=>[...new Set([...S.camps,...S.sites].map(x=>x.area).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
 const mates=()=>S.teams.find(t=>t.name===S.draft.team)?.names||[],whos=()=>S.draft.who.split(',').map(x=>x.trim()).filter(Boolean);
 const sum=n=>{const l=S.camps.filter(c=>c.team===n&&c.kind==='done');return {won:l.reduce((n,c)=>n+won(c),0),met:l.reduce((n,c)=>n+(Number(c.met)||0),0),camps:l.length}};
@@ -256,7 +256,7 @@ $('main').addEventListener('compositionend',e=>{if(e.target.id==='pick0')setTime
 addEventListener('hashchange',()=>{steps++;draw();scrollTo(0,0)});
 const boot=async()=>{$('note').hidden=true;$('main').innerHTML='<p>여는 중이에요.</p>';document.querySelector('nav').hidden=true;try{uid=(await sb.auth.getSession()).data.session?.user.id||'';if(uid){role=await ok(sb.rpc('my_role'))||'';if(role)await pull()}draw()}catch(e){console.error(e);$('main').innerHTML='<p>인터넷 연결을 확인하고 다시 열어 주세요.</p>'}};
 const start=d=>{if(d?.camps)S=d;draw()};if(live)boot();else window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
-}</script><script>(()=>{const V='1798894359',busy=()=>/report|form|person/.test(location.hash)||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');
+}</script><script>(()=>{const V='1798894470',busy=()=>/report|form|person/.test(location.hash)||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');
 const look=async()=>{if(document.hidden||busy())return;try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();if(n&&n!==V&&sessionStorage.v!==n&&!busy()){sessionStorage.v=n;location.replace(location.pathname+'?'+n+location.hash)}}catch{}};
 setInterval(look,15000);addEventListener('visibilitychange',look);addEventListener('hashchange',look)})()</script><script>(()=>{const u=navigator.userAgent,url=location.origin+location.pathname,kakao=/KAKAOTALK/i.test(u),inapp=kakao||/NAVER\(inapp|FBAN|FBAV|Instagram|Line\/|; wv\)/i.test(u)||(/iPhone|iPad/.test(u)&&!/Safari\//.test(u)&&!navigator.standalone);
 if(!inapp||matchMedia('(display-mode: standalone)').matches||sessionStorage.hideopen)return;
