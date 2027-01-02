@@ -658,7 +658,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '3301d959e5a5';
+const VER = '4e5234406b44';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false, touched = 0;
 ['pointerdown','keydown'].forEach(x => addEventListener(x, () => touched = Date.now(), true));       // 막 누르거나 쓰는 중이면 새 화면으로 바꾸지 않고 기다려요
@@ -1454,7 +1454,7 @@ const forms = {
     ${v.a==='dues'?`<div class="two">${[['month','한 달 회비 (원)'],['year','1년치 회비 (원)']].map(([k,t]) => `<label>${t}<input id="f-${k}" class="wonin" name="${k}" inputmode="numeric" autocomplete="off" value="${digits(v[k]||0)?digits(v[k]).toLocaleString('ko-KR'):''}"></label>`).join('')}</div>`:''}
     <label>카카오페이 송금 주소 (없어도 돼요)<input id="f-kakao" name="kakao" maxlength="200" autocomplete="off" placeholder="https://qr.kakaopay.com/" value="${esc(v.kakao||'')}"></label>`,
   zoom: v => `<h2>${data.zooms?esc(zoomName(v.z)):v.z==='eng'?'영어예배':'정시기도'} 줌 주소</h2><input type="hidden" name="z" value="${esc(v.z)}"><input type="hidden" name="day" value="${esc(v.day||'')}">${data.zooms?`<p><b>${nice(v.day)} ${clock(zoomTime(v.z))}</b></p><p class="meta">이 모임에만 쓰고, 시작하고 ${(n => n === 60 ? '1시간' : n+'분')(lasts(zoomTime(v.z), toDate(v.day).getDay()))} 뒤에 저절로 지워져요.</p>`:v.z==='eng'?'':'<p class="meta">오전과 오후 정시기도, 가정예배가 같이 써요.</p>'}
-    <label>줌 주소<textarea id="f-zurl" name="url" class="short" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="줌 초대 글을 통째로 붙여 넣어도 돼요">${esc(v.url||'')}</textarea></label>${sameHome(v)?`<label class="check"><input id="f-zhome" type="checkbox" name="withhome" ${v.withhome?'checked':''}>${clock(homeTime())} 가정예배도 같은 주소</label>`:''}`,
+    <label>줌 주소<textarea id="f-zurl" name="url" class="short" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="줌 초대 글을 통째로 붙여 넣어도 돼요">${esc(v.url||'')}</textarea></label>${data.zooms&&zoomOf(v.z,v.day)?'<button type="button" data-do="zoomdel">주소 지우기</button>':''}${sameHome(v)?`<label class="check"><input id="f-zhome" type="checkbox" name="withhome" ${v.withhome?'checked':''}>${clock(homeTime())} 가정예배도 같은 주소</label>`:''}`,
   photos: v => `<h2>${data.clipMax?'사진·영상':'사진'} 올리기</h2><label>${data.clipMax?'사진과 영상 (여러 개 고를 수 있어요)':'사진 (여러 장 고를 수 있어요)'}<input id="f-photos" type="file" accept="image/*${data.clipMax?',video/*':''}" multiple required></label>${data.clipMax?`<p class="meta">영상은 하나에 1분까지예요. 더 긴 영상은 유튜브 채널에 올려 주세요.</p>`:''}
     <label>제목 (선택)<input id="f-pt" name="title" maxlength="40" placeholder="예: 여전도회 헌신예배" value="${esc(v.title||'')}"></label><label>날짜<input id="f-pd" type="date" name="date" required value="${esc(v.date||key(new Date()))}"></label>
     <p class="meta">모두에게 보여요. 얼굴이 크게 나온 분이나 아이 사진은 먼저 물어보고 올려 주세요.</p>`,
@@ -1705,6 +1705,7 @@ document.addEventListener('click', e => {
     camped: () => open('camped', d.id ? {...data.camped.find(x => x.id === d.id)} : {date:d.date}),
     camptick: () => { const x = data.camped.find(x => x.id === d.id); if (!x || !staff()) return; x[d.k] = !x[d.k]; save(); show(); },
     campeddel: () => { const old = data.camped; data.camped = old.filter(x => x.id !== draft.v.id); clear(); $('#dlg').close(); save(); show(); toast('기록을 지웠어요.', () => { data.camped = old; save(); show(); }); },
+    zoomdel: () => { const old = data.zooms, {z, day} = draft.v; data.zooms = old.filter(x => x.kind !== z || x.day !== day); clear(); $('#dlg').close(); save(); show(); toast('줌 주소를 지웠어요.', () => { data.zooms = old; save(); show(); }); },
     eventdel: () => { const old = data.events; data.events = old.filter(x => x.id !== draft.v.id); clear(); $('#dlg').close(); save(); show(); toast('일정을 지웠어요.', () => { data.events = old; save(); show(); }); },
     duty: () => open('duty', Object.fromEntries(data.duty.map((x,i) => ['d'+i,x]))),
     fixed: () => open('fixed', {...data.fixed.find(x => x.id === d.fixed)}),
