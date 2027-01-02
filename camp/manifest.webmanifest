@@ -1,1 +1,1 @@
-{"name":"JX 전도캠프","short_name":"JX 전도캠프","start_url":"./","scope":"./","display":"standalone","background_color":"#e5faf9","theme_color":"#9fe2e9","lang":"ko","icons":[{"src":"icon-192.png?8","sizes":"192x192","type":"image/png"},{"src":"icon-512.png?8","sizes":"512x512","type":"image/png"}]}
+{"name":"전도캠프","short_name":"전도캠프","start_url":"./","scope":"./","display":"standalone","background_color":"#e5faf9","theme_color":"#9fe2e9","lang":"ko","icons":[{"src":"icon-192.png?8","sizes":"192x192","type":"image/png"},{"src":"icon-512.png?8","sizes":"512x512","type":"image/png"}]}
