@@ -658,7 +658,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = 'd8e4d70bf496';
+const VER = '3301d959e5a5';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false, touched = 0;
 ['pointerdown','keydown'].forEach(x => addEventListener(x, () => touched = Date.now(), true));       // 막 누르거나 쓰는 중이면 새 화면으로 바꾸지 않고 기다려요
@@ -766,8 +766,10 @@ const timeOf = x => {           // "밤 9시 30분"이나 "21:30"에서 시간�
   return h > 23 || n > 59 ? '' : `${String(h).padStart(2,'0')}:${String(n).padStart(2,'0')}`;
 };
 const engDay = d => timeOf(engItem()) === timeOf(homeItem()) && daysOf(engItem().when).has(d);      // 토요일 가정예배는 영어예배로 드려요
-// 그 예배를 드리는 가장 가까운 날 (시작하고 1시간까지는 오늘)
-const nextDay = (time, on) => { const n = new Date(), [h,m] = (time||'23:00').split(':').map(Number), late = n.getHours()*60+n.getMinutes() >= h*60+m+60; for (let k = late ? 1 : 0; k < 9; k++) { const d = new Date(n.getFullYear(), n.getMonth(), n.getDate()+k); if (on(d.getDay())) return key(d); } return key(n); };
+// 그 예배를 드리는 가장 가까운 날 (끝날 때까지는 오늘)
+// 그 요일에 드리는 예배 시간들
+const meets = day => [homeItem(),engItem()].filter((x,i) => timeOf(x) && daysOf(x.when).has(day) && (i || !engDay(day))).map(timeOf);
+const nextDay = (time, on) => { const n = new Date(), [h,m] = (time||'23:00').split(':').map(Number), late = n.getHours()*60+n.getMinutes() >= h*60+m+lasts(time, n.getDay()); for (let k = late ? 1 : 0; k < 9; k++) { const d = new Date(n.getFullYear(), n.getMonth(), n.getDate()+k); if (on(d.getDay())) return key(d); } return key(n); };
 const homeNext = () => nextDay(homeTime(), d => daysOf(homeItem().when).has(d) && !engDay(d)), engNext = () => nextDay(timeOf(engItem()), d => daysOf(engItem().when).has(d)), prayNext = i => nextDay(data.prayers[i].time, d => prayDays().includes(d));
 const worship = (day, date) => [[homeItem(),homeZoom(date)],[engItem(),engZoom(date)]].filter(([x],i) => timeOf(x) && daysOf(x.when).has(day) && (i || !engDay(day))).map(([x,zoom]) => ({name:x.title, time:timeOf(x), i:-1, home:true, day:date, zoom}));
 const weekly = k => { const w = toDate(k).getDay(); return regs().filter(x => daysOf(x.when).has(w)).map(x => ({title:x.title.replace(/ *\(.*요일.*\)| *\(.*주일.*\)/,''), when:x.when, place:x.place, note:safe(x.note)?'':x.note, date:k, week:true})); };   // "매주 화요일"이라고 적힌 일정을 그 요일마다
@@ -1143,16 +1145,19 @@ const slot = () => {
 function nextPrayer() {
   const n = new Date(), mins = n.getHours()*60 + n.getMinutes();
   const on_ = ahead => { const day = (n.getDay()+ahead)%7, date = key(new Date(n.getFullYear(), n.getMonth(), n.getDate()+ahead)); return [...(prayDays().includes(day) ? data.prayers.map((p,i) => ({...p, i, day:date, ...(data.zooms && !p.offline ? {zoom:zoomOf('p'+(i+1), date)} : {})})) : []), ...worship(day, date)].filter(p => p.time && !p.hidden).map(p => { const [h,m] = p.time.split(':').map(Number); return {...p, left:h*60+m-mins+ahead*1440, ...(ahead?{tomorrow:true,ahead}:{})}; }).sort((a,b) => a.left-b.left); };
-  const today = on_(0), on = today.find(p => p.left <= 0 && p.left > -30);
+  const today = on_(0), on = today.find(p => p.left <= 0 && p.left > -lasts(p.time, n.getDay()));
   if (on) return {...on, text:on.home ? '지금 예배 시간이에요' : '지금 기도 시간이에요'};
   let p = today.find(x => x.left > 0); for (let k = 1; !p && k < 8; k++) p = on_(k)[0];
   if (!p) return {time:'', i:-1, name:'기도 시간을 준비하고 있어요', text:''};
   const d = Math.floor(p.left/1440), h = Math.floor(p.left%1440/60), m = p.left%60;
   return {...p, text:`${d ? d+'일 ' : ''}${h ? h+'시간 ' : ''}${m && !d ? m+'분 ' : ''}남았어요`};
 }
+// 모임은 1시간 뒤에 끝난 것으로 봐요. 그날 다음 모임이 곧 이어지면 그 10분 전에 끝나요 (9시 정시기도는 9시 30분 예배가 있어서 9시 20분)
+const mins_ = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
+const lasts = (time, day) => { if (!time) return 60; const list = [...(prayDays().includes(day) ? data.prayers.filter(x => x.time && !x.hidden).map(x => x.time) : []), ...meets(day)].map(mins_).filter(t => t > mins_(time)); return Math.max(5, Math.min(60, Math.min(...list) - mins_(time) - 10)); };
 const safe = u => /^https:\/\//.test(u || '');
 const zoomAt = p => p.home ? /영어/.test(p.name||'') ? 'eng' : 'home' : 'p'+((p.i||0)+1);      // 모임마다 주소가 따로예요
-// 줌 주소는 모임 하나에만 쓰고, 시작하고 1시간이 지나면 없어져요 (data.zooms). 그 자리가 아직 없는 저장소에서는 예전처럼 정해 둔 주소를 써요
+// 줌 주소는 모임 하나에만 쓰고, 모임이 끝나면 없어져요 (data.zooms). 그 자리가 아직 없는 저장소에서는 예전처럼 정해 둔 주소를 써요
 // 종류: p1, p2, p3은 정시기도 순서, home은 가정예배, eng는 영어예배
 const alive = () => (data.zooms||[]).filter(x => Date.parse(x.ends) > Date.now());
 const zoomOf = (kind, day) => alive().find(x => x.kind === kind && x.day === day)?.url || '';
@@ -1207,7 +1212,7 @@ const readings = () => `<div class="top"><h2>주일 말씀 <small class="days">$
       ${prayCard()}`;
 const zoomTime = kind => (kind === 'home' ? homeTime() : kind === 'eng' ? timeOf(engItem()) : data.prayers[+kind[1]-1]?.time) || '23:00';
 const zoomName = kind => kind === 'home' ? homeItem().title : kind === 'eng' ? engItem().title : (x => pname(x.name, x.time))(data.prayers[+kind[1]-1]);
-const zoomEnds = (kind, day) => new Date(Date.parse(`${day}T${zoomTime(kind)}:00`) + 3600000).toISOString();
+const zoomEnds = (kind, day) => new Date(Date.parse(`${day}T${zoomTime(kind)}:00`) + lasts(zoomTime(kind), toDate(day).getDay())*60000).toISOString();
 const setZoom = (kind, day, url) => { data.zooms = [...data.zooms.filter(x => x.kind !== kind || x.day !== day), {kind, day, url, ends:zoomEnds(kind, day)}]; };
 // 모임 시간을 고치면 이미 넣어 둔 주소가 없어지는 때도 함께 옮겨요
 const reEnd = () => { const live = alive(); live.forEach(x => { const e = zoomEnds(x.kind, x.day); if (Date.parse(e) > Date.now()) x.ends = e; }); };
@@ -1221,7 +1226,7 @@ const draw = {
   setup: () => setupHtml(),
   today() {
     // 토요일 밤: 정시기도와 영어예배의 줌이 달라서, 아침 기도가 끝난 뒤부터 영어예배가 끝날 때까지 이름을 붙여 둘 다 보여요
-    const p0 = nextPrayer(), today_ = new Date().getDay(), eve = data.prayers.findIndex(x => x.time >= '12:00' && !x.hidden && !x.offline), late = !p0.ahead && p0.time >= '12:00' && eve >= 0;
+    const p0 = nextPrayer(), today_ = new Date().getDay(), eve = data.prayers.findIndex(x => x.time >= '12:00' && !x.hidden && !x.offline), late = !p0.ahead && eve >= 0 && p0.i === eve;
     const eng = late && timeOf(engItem()) && daysOf(engItem().when).has(today_), one = late && !eng && data.zooms && zoomOf('p'+(eve+1), p0.day), two = one && homeZoom(p0.day);      // 평일에는 저녁 기도와 가정예배의 줌이 서로 다를 때만 두 개
     const both = eng || one && two && one !== two ? `<div class="pair">${zoomBtn({i:eve, day:p0.day, zoom:data.zooms ? zoomOf('p'+(eve+1), p0.day) : prayZoom()}, '정시기도 Zoom').replace('줌 주소', '정시기도 줌')}${eng ? zoomBtn({home:true, i:-1, name:engItem().title, day:p0.day, zoom:engZoom(p0.day)}, '영어예배 Zoom').replace('줌 주소', '영어예배 줌') : zoomBtn({home:true, i:-1, name:homeItem().title, day:p0.day, zoom:two}, '가정예배 Zoom')}</div>` : '';
     const p = nextPrayer(), t = p.time ? half(p.time) : null;
@@ -1448,7 +1453,7 @@ const forms = {
     <label>계좌번호<input id="f-num" name="number" maxlength="30" inputmode="text" autocomplete="off" value="${esc(v.number||'')}"></label><label>예금주<input id="f-hold" name="holder" maxlength="30" autocomplete="off" value="${esc(v.holder||'')}"></label>
     ${v.a==='dues'?`<div class="two">${[['month','한 달 회비 (원)'],['year','1년치 회비 (원)']].map(([k,t]) => `<label>${t}<input id="f-${k}" class="wonin" name="${k}" inputmode="numeric" autocomplete="off" value="${digits(v[k]||0)?digits(v[k]).toLocaleString('ko-KR'):''}"></label>`).join('')}</div>`:''}
     <label>카카오페이 송금 주소 (없어도 돼요)<input id="f-kakao" name="kakao" maxlength="200" autocomplete="off" placeholder="https://qr.kakaopay.com/" value="${esc(v.kakao||'')}"></label>`,
-  zoom: v => `<h2>${data.zooms?esc(zoomName(v.z)):v.z==='eng'?'영어예배':'정시기도'} 줌 주소</h2><input type="hidden" name="z" value="${esc(v.z)}"><input type="hidden" name="day" value="${esc(v.day||'')}">${data.zooms?`<p><b>${nice(v.day)} ${clock(zoomTime(v.z))}</b></p><p class="meta">이 모임에만 쓰고, 시작하고 1시간 뒤에 저절로 지워져요.</p>`:v.z==='eng'?'':'<p class="meta">오전과 오후 정시기도, 가정예배가 같이 써요.</p>'}
+  zoom: v => `<h2>${data.zooms?esc(zoomName(v.z)):v.z==='eng'?'영어예배':'정시기도'} 줌 주소</h2><input type="hidden" name="z" value="${esc(v.z)}"><input type="hidden" name="day" value="${esc(v.day||'')}">${data.zooms?`<p><b>${nice(v.day)} ${clock(zoomTime(v.z))}</b></p><p class="meta">이 모임에만 쓰고, 시작하고 ${(n => n === 60 ? '1시간' : n+'분')(lasts(zoomTime(v.z), toDate(v.day).getDay()))} 뒤에 저절로 지워져요.</p>`:v.z==='eng'?'':'<p class="meta">오전과 오후 정시기도, 가정예배가 같이 써요.</p>'}
     <label>줌 주소<textarea id="f-zurl" name="url" class="short" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="줌 초대 글을 통째로 붙여 넣어도 돼요">${esc(v.url||'')}</textarea></label>${sameHome(v)?`<label class="check"><input id="f-zhome" type="checkbox" name="withhome" ${v.withhome?'checked':''}>${clock(homeTime())} 가정예배도 같은 주소</label>`:''}`,
   photos: v => `<h2>${data.clipMax?'사진·영상':'사진'} 올리기</h2><label>${data.clipMax?'사진과 영상 (여러 개 고를 수 있어요)':'사진 (여러 장 고를 수 있어요)'}<input id="f-photos" type="file" accept="image/*${data.clipMax?',video/*':''}" multiple required></label>${data.clipMax?`<p class="meta">영상은 하나에 1분까지예요. 더 긴 영상은 유튜브 채널에 올려 주세요.</p>`:''}
     <label>제목 (선택)<input id="f-pt" name="title" maxlength="40" placeholder="예: 여전도회 헌신예배" value="${esc(v.title||'')}"></label><label>날짜<input id="f-pd" type="date" name="date" required value="${esc(v.date||key(new Date()))}"></label>
