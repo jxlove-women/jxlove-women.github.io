@@ -320,7 +320,7 @@ header .wrap>span{display:flex;align-items:center;gap:8px}.music{width:44px;min-
 
 .bell{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:56px;padding:6px 8px 6px 24px;border:1px solid #b08d4f;border-radius:99px;background:#fffdf9;text-align:left}.bell b{font-weight:600;font-size:16px}.bell span{background:#6b4a7c;color:#fff;border-radius:99px;padding:8px 18px;font-size:15px;font-weight:600}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#e0cfe2"><meta name="apple-mobile-web-app-title" content="1여전도회"><meta property="og:title" content="예수사랑교회 1여전도회"><meta property="og:description" content="공지, 정시기도, 일정, 헌신을 한곳에서"><meta property="og:image" content="https://jxlove-women.github.io/icon-512.png"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#e0cfe2"><meta name="apple-mobile-web-app-title" content="JXLOVE Women"><meta property="og:title" content="예수사랑교회 1여전도회"><meta property="og:description" content="공지, 정시기도, 일정, 헌신을 한곳에서"><meta property="og:image" content="https://jxlove-women.github.io/icon-512.png"><meta name="robots" content="noindex">
 <script src="config.js"></script><script src="supabase.js"></script>
 </head>
 <body>
@@ -658,7 +658,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '90c1df3a69fa';
+const VER = '4e5234406b44';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false, touched = 0;
 ['pointerdown','keydown'].forEach(x => addEventListener(x, () => touched = Date.now(), true));       // 막 누르거나 쓰는 중이면 새 화면으로 바꾸지 않고 기다려요
