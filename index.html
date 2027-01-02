@@ -301,6 +301,9 @@ textarea.short{min-height:96px}
 .days .dot,.times .dot,.wk .dot{transform:translateY(.1em) scale(1.8)}
 .home .none .newest{display:flex;gap:6px}.newest>span{overflow:hidden;text-overflow:ellipsis;min-width:0}.newest em{flex:none;font-style:normal;font-weight:700;color:#f6dfae}
 .nozoom{white-space:nowrap}.times [data-do=zoomset]{padding-inline:14px;font-size:15px}.next [data-do=zoomset]{white-space:nowrap;border-color:#b08d4f}
+/* 토요일 밤 줌 두 개: 보이는 높이 36, 손가락이 닿는 자리는 서로 겹치지 않게 44 */
+.next:has(.pair){flex-wrap:nowrap}.pair{display:grid;gap:8px;flex:none}.home .pair.pair.pair>.btn{position:relative;display:grid;place-items:center;height:36px;min-height:36px!important;padding:0 12px;border-radius:99px;font-size:14px;line-height:1;white-space:nowrap}.pair>.btn::after{content:"";position:absolute;inset:-5px}.pair>.nozoom{justify-self:center;font-size:14px;line-height:36px}
+@media (max-width:359px){.next:has(.pair){gap:6px}.home .pair.pair.pair>.btn{padding:0 8px}}
 
 /* 들어오기와 설정 */
 .out nav{display:none}.gate{max-width:440px;margin:auto;padding:calc(var(--w)*.2) 20px 40px}.motto2{text-align:center;margin-bottom:34px}.motto2 p{color:var(--hot);font-size:15px;font-weight:500;margin-bottom:.8em}.motto2 h2{font:600 26px/1.5 var(--serif);letter-spacing:-.05em}
@@ -651,7 +654,7 @@ async function start() {
 }
 
 /* 새 버전: 앱을 열거나 다시 볼 때 확인하고, 하던 일이 없을 때만 새 화면으로 바꿔요 */
-const VER = '3f4bb10d98d8';
+const VER = 'ab5d44c3f132';
 const idle = () => !pushing && !sending && !playing() && !(base && changes().length) && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input,textarea,select') && ![...document.querySelectorAll('main input:not([type=checkbox],[type=radio],[type=hidden]),main textarea')].some(x => x.value !== x.defaultValue);
 let checking = false, touched = 0;
 ['pointerdown','keydown'].forEach(x => addEventListener(x, () => touched = Date.now(), true));       // 막 누르거나 쓰는 중이면 새 화면으로 바꾸지 않고 기다려요
@@ -1195,12 +1198,14 @@ const homeRow = (x, zoom) => `<li>${timeOf(x)?`<time>${timeOf(x)}</time>`:'<span
 const draw = {
   setup: () => setupHtml(),
   today() {
+    // 토요일 밤: 정시기도와 영어예배의 줌이 달라서, 아침 기도가 끝난 뒤부터 영어예배가 끝날 때까지 이름을 붙여 둘 다 보여요
+    const p0 = nextPrayer(), eng = engItem(), both = !p0.ahead && daysOf(eng.when).has(new Date().getDay()) && timeOf(eng) && p0.time >= '12:00' && data.prayers.some(x => x.time >= '12:00' && !x.hidden && !x.offline) ? `<div class="pair">${zoomBtn({i:0, zoom:prayZoom()}, '정시기도 Zoom')}${zoomBtn({home:true, i:-1, name:eng.title, zoom:engZoom()}, '영어예배 Zoom').replace('줌 주소', '영어예배 줌')}</div>` : '';
     const p = nextPrayer(), t = p.time ? half(p.time) : null;
     const at = move(new Date(), p.ahead || 0);      // 크게 보이는 기도의 날짜
     const times = data.prayers.filter(x => x.time && !x.hidden).sort((a,b) => a.time.localeCompare(b.time)).map(x => `${half(x.time).ap}\u00a0${half(x.time).t}`).join(', ');
     return `<div class="motto"><p>2027년</p><h2>그리스도의 부활을<br>온 세상에 증거하는<br>매력적인 그리스도인</h2><p class="vow">하나님을 쉬지 않게 하는<br>기도를 행동으로 보여주는<br>개인복음화로 인생개혁하는 1여전도회</p></div>
     <div class="wrap"><div class="cards">
-      <section class="card lift"><span class="when">${short(key(at))} ${DAYS[at.getDay()]}요일</span><div class="next"><div><span class="meta" style="font-size:15px">${p.ahead===1?'내일 ':p.ahead?DAYS[at.getDay()]+'요일 ':''}${esc(p.home?p.name:pname(p.name,p.time))}</span>${t?`<span class="big">${t.t}</span>`:''}<span class="now">${p.text}</span>${lead()&&!p.tomorrow&&!p.home?`<span class="meta" style="display:block">오늘 진행 ${esc(lead())}</span>`:''}</div>${zoomBtn(p,'Zoom')}</div></section>
+      <section class="card lift"><span class="when">${short(key(at))} ${DAYS[at.getDay()]}요일</span><div class="next"><div><span class="meta" style="font-size:15px">${p.ahead===1?'내일 ':p.ahead?DAYS[at.getDay()]+'요일 ':''}${esc(p.home?p.name:pname(p.name,p.time))}</span>${t?`<span class="big">${t.t}</span>`:''}<span class="now">${p.text}</span>${lead()&&!p.tomorrow&&!p.home?`<span class="meta" style="display:block">오늘 진행 ${esc(lead())}</span>`:''}</div>${both||zoomBtn(p,'Zoom')}</div></section>
       ${bellCard()}${poster()?`<div class="staffbar"><a class="btn fill" href="#post">정시기도 글 올리기</a>${staff()?'<button class="fill" data-do="urgent">급한 알림 띄우기</button>':''}</div>`:''}
       <div class="tiles">${[               // 순서는 정해 주신 대로: 왼쪽 정시기도, 오른쪽 가정예배, 공지, 현장캠프, 일정, 헌신(청소와 다과도 여기에), 회계. 갤러리와 영상은 하단에
         tint('pray', tile('', '정시기도', dayList(prayDays()), '', times || '시간 미정', '#prayer')),
@@ -1209,7 +1214,7 @@ const draw = {
         tint('camp', tile('', '현장캠프', '', '', '1여전도회 모든 캠프', '#camp')),
         tint('month', tile('', '일정', '', '', '월별 · 고정 · 특별 일정', '#month')),
         tint('help', tile('', '헌신', '', '', '할게요', '#help')),
-        ...(keeper() || ['dues','gift'].some(a => payOf(a).number) ? [tint('give', tile('회비와 후원', '돈 보내기', '계좌번호 복사', '', '', '#give'))] : []),
+        ...(keeper() || ['dues','gift'].some(a => payOf(a).number) ? [tint('give', tile('', '회비와 후원', '', '', '계좌번호 복사', '#give'))] : []),
         ...(staff() && data.money ? [tint('money', tile('', '회계', '임원만 보여요', '', '', '#money'))] : [])].join('')}</div>
       <a class="card dark wish" href="#mission"><p>“필라델피아 교회의 작은 헌신이<br>대한민국을 살렸듯,<br>이제 우리가 콩고의 내일을 짓습니다.”</p><div><b>콩고에 필라델피아 교회를 세울 1여전도회<br>함께 모을 1억 4천만원</b></div>${picture}</a>
       </div></div>`;
@@ -1716,8 +1721,10 @@ document.addEventListener('toggle', e => { if (e.target.open && e.target.matches
 start();
 setInterval(() => { if (!document.hidden) pull(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); }); addEventListener('online', () => { push(); pull(); });
-let shown = nextPrayer().text;                 // 남은 시간 갱신
-setInterval(() => { if (!base) return; drawUrgent(); const t = nextPrayer().text; if (t !== shown && page()==='today' && !document.querySelector('details[open]')) { shown = t; show(); } }, 20000);
+const nowKey = () => { const p = nextPrayer(); return [key(new Date()), p.name, p.time, p.text].join(); };
+let shown = nowKey();                 // 남은 시간과 줌 버튼 갱신. 오래 열어 두었다가 돌아와도 곧바로 지금 것으로 바꿔요
+const tick = () => { if (!base || document.hidden) return; drawUrgent(); const t = nowKey(); if (t !== shown && page()==='today' && !document.querySelector('main details[open]')) { shown = t; const y = scrollY; show(); scrollTo(0,y); } };
+setInterval(tick, 20000); document.addEventListener('visibilitychange', tick); ['pageshow','focus'].forEach(x => addEventListener(x, tick));
 }
 </script>
 </body>
