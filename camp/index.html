@@ -73,7 +73,7 @@ body{background:var(--ground);padding-bottom:132px}
 main.w{padding-inline:14px}main>div{padding-block:22px 0}
 main>div>h2,main>div>h2:not(:first-child){padding:4px 8px 0;margin:0 0 14px}
 .box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 18px;box-shadow:0 10px 26px #05468514}.box+.box{margin-top:14px}
-.box>h2,.box>h3{margin:0 0 6px!important;font-size:20px}.box{overflow:hidden}.box>h2:first-child,.box>h3:first-child{margin:-22px -18px 12px!important;padding:13px 18px;background:color-mix(in srgb,var(--mint) 42%,#fff);color:var(--deep);font-size:21.5px;font-weight:700}.box>:first-child+.over{margin-top:0}
+.box>h2,.box>h3{margin:0 0 6px!important;font-size:20px}.box{overflow:hidden}.box>h2:first-child,.box>h3:first-child{margin:-22px -18px 12px!important;padding:7px 18px;background:color-mix(in srgb,var(--mint) 42%,#fff);color:var(--deep);font-size:21.5px;font-weight:700}.box>:first-child+.over{margin-top:0}
 .box{border:1.5px solid color-mix(in srgb,var(--mint) 75%,#fff)}.box.todo{border-color:var(--lilac)}.box.todo>h2:first-child{background:color-mix(in srgb,var(--lilac) 36%,#fff)}
 .box>h2>svg,.box>h3>svg{width:25px;height:25px;margin-right:9px;vertical-align:-5px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -277,7 +277,7 @@ $('main').addEventListener('compositionend',e=>{if(e.target.id==='pick0')setTime
 addEventListener('hashchange',()=>{steps++;draw();scrollTo(0,0)});
 const boot=async()=>{$('note').hidden=true;$('main').innerHTML='<p>여는 중이에요.</p>';document.querySelector('nav').hidden=true;try{uid=(await sb.auth.getSession()).data.session?.user.id||'';if(uid){role=await ok(sb.rpc('my_role'))||'';if(role)await pull()}draw()}catch(e){console.error(e);$('main').innerHTML='<p>인터넷 연결을 확인하고 다시 열어 주세요.</p>'}};
 const start=d=>{if(d?.camps)S=d;draw()};if(live)boot();else window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
-}</script><script>(()=>{const V='1798895432',busy=()=>/report|form|person/.test(location.hash)||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');
+}</script><script>(()=>{const V='1798895458',busy=()=>/report|form|person/.test(location.hash)||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');
 const look=async()=>{if(document.hidden||busy())return;try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=(await r.text()).trim();if(n&&n!==V&&sessionStorage.v!==n&&!busy()){sessionStorage.v=n;location.replace(location.pathname+'?'+n+location.hash)}}catch{}};
 setInterval(look,15000);addEventListener('visibilitychange',look);addEventListener('hashchange',look)})()</script><script>(()=>{const u=navigator.userAgent,url=location.origin+location.pathname,kakao=/KAKAOTALK/i.test(u),inapp=kakao||/NAVER\(inapp|FBAN|FBAV|Instagram|Line\/|; wv\)/i.test(u)||(/iPhone|iPad/.test(u)&&!/Safari\//.test(u)&&!navigator.standalone);
 if(!inapp||matchMedia('(display-mode: standalone)').matches||sessionStorage.hideopen)return;
